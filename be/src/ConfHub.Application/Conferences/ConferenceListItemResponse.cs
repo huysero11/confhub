@@ -8,4 +8,7 @@ public sealed record ConferenceListItemResponse(
     string Status,
     DateOnly FirstDate,
     DateOnly LastDate,
-    int RoomCount);
+    int RoomCount,
+    int SessionCount,
+    int InvitedSpeakerCount,
+    int AcceptedSpeakerCount);

@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using ConfHub.Application.Common.Email;
 using MailKit.Net.Smtp;
@@ -56,6 +57,63 @@ public sealed class SmtpEmailSender(
             """;
 
         return SendAsync(email, fullName, "Đặt lại mật khẩu ConfHub / Reset your ConfHub password", body, cancellationToken);
+    }
+
+    public Task SendSpeakerInvitationEmailAsync(SpeakerInvitationEmail invitation, CancellationToken cancellationToken)
+    {
+        var link = frontendOptions.Value.BaseUrl.TrimEnd('/') + "/me/speaking";
+
+        // Mọi chữ do người dùng nhập (tên hội nghị, tiêu đề phiên, họ tên) đều HtmlEncode như email G1.
+        var encodedName = WebUtility.HtmlEncode(invitation.FullName);
+        var encodedOrganizer = WebUtility.HtmlEncode(invitation.OrganizerName);
+        var encodedConferenceVi = WebUtility.HtmlEncode(invitation.ConferenceNameVi);
+        var encodedConferenceEn = WebUtility.HtmlEncode(invitation.ConferenceNameEn);
+        var encodedTitleVi = WebUtility.HtmlEncode(invitation.SessionTitleVi);
+        var encodedTitleEn = WebUtility.HtmlEncode(invitation.SessionTitleEn);
+        var firstDate = invitation.FirstDate.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture);
+        var lastDate = invitation.LastDate.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture);
+
+        var body = $"""
+            <p>Xin chào {encodedName},</p>
+            <p>{encodedOrganizer} mời bạn trình bày tại hội nghị <b>{encodedConferenceVi}</b> ({firstDate} – {lastDate}).</p>
+            <p>Phiên: <b>{encodedTitleVi}</b> — {invitation.DurationMinutes} phút.</p>
+            <p><a href="{link}">Xem lời mời</a></p>
+            <hr>
+            <p>Hello {encodedName},</p>
+            <p>{encodedOrganizer} invites you to speak at <b>{encodedConferenceEn}</b> ({firstDate} – {lastDate}).</p>
+            <p>Session: <b>{encodedTitleEn}</b> — {invitation.DurationMinutes} minutes.</p>
+            <p><a href="{link}">View invitation</a></p>
+            """;
+        var subject = $"Lời mời trình bày / Speaking invitation: {invitation.ConferenceNameEn}";
+
+        return SendAsync(invitation.Email, invitation.FullName, subject, body, cancellationToken);
+    }
+
+    public Task SendSpeakerRemovedEmailAsync(SpeakerRemovedEmail removal, CancellationToken cancellationToken)
+    {
+        var link = frontendOptions.Value.BaseUrl.TrimEnd('/') + "/me/speaking";
+
+        var encodedName = WebUtility.HtmlEncode(removal.FullName);
+        var encodedOrganizer = WebUtility.HtmlEncode(removal.OrganizerName);
+        var encodedConferenceVi = WebUtility.HtmlEncode(removal.ConferenceNameVi);
+        var encodedConferenceEn = WebUtility.HtmlEncode(removal.ConferenceNameEn);
+        var encodedTitleVi = WebUtility.HtmlEncode(removal.SessionTitleVi);
+        var encodedTitleEn = WebUtility.HtmlEncode(removal.SessionTitleEn);
+
+        var body = $"""
+            <p>Xin chào {encodedName},</p>
+            <p>{encodedOrganizer} đã gỡ bạn khỏi phiên <b>{encodedTitleVi}</b> tại hội nghị <b>{encodedConferenceVi}</b>.
+            Bạn không còn trình bày phiên này.</p>
+            <p><a href="{link}">Xem các lời mời còn lại</a></p>
+            <hr>
+            <p>Hello {encodedName},</p>
+            <p>{encodedOrganizer} has removed you from the session <b>{encodedTitleEn}</b> at <b>{encodedConferenceEn}</b>.
+            You are no longer speaking in this session.</p>
+            <p><a href="{link}">View your other invitations</a></p>
+            """;
+        var subject = $"Thay đổi lời mời trình bày / Speaking invitation update: {removal.ConferenceNameEn}";
+
+        return SendAsync(removal.Email, removal.FullName, subject, body, cancellationToken);
     }
 
     // VD: http://localhost:5173/verify-email?token=abc

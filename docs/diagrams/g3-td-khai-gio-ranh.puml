@@ -12,15 +12,15 @@ database "SQL Server" as DB
 
 DG -> FE : Mở trang khai giờ rảnh của hội nghị
 FE -> API : GET /api/me/speaking/conferences/{conferenceId}/availability
-API -> H : GetAvailabilityQuery (SpeakerId = người gọi)
+API -> H : GetMyAvailabilityQuery (SpeakerId = người gọi)
 H -> DB : Có lời mời Pending / Accepted? Ngày, khung nghỉ, giờ rảnh
 H -> H : Suy ra chế độ từng ngày:\nkhông có dòng nào → mọi ngày AllDay (declared = false)\nngày không dòng → Unavailable\n1 dòng = giờ của ngày → AllDay, còn lại → Ranges
 API --> FE : 200 { declared, days[], warnings }
 
 DG -> FE : Ngày 1: Một số khung giờ 09:00–11:00\nNgày 2: Không tham gia
 FE -> API : PUT .../availability { days: [{dayId, mode, ranges}] }
-API -> H : SetAvailabilityCommand
-H -> H : Validator: mọi ngày có mặt, khoảng trong giờ ngày,\nbội số 15 phút, bắt đầu < kết thúc
+API -> H : SetMyAvailabilityCommand
+H -> H : Validator: chế độ hợp lệ, bội số 15 phút, bắt đầu < kết thúc;\nSpeakerAvailabilityService: đủ mọi ngày, khoảng trong giờ ngày
 alt sai
   API --> FE : 400 Validation
 else đúng định dạng
@@ -28,7 +28,7 @@ else đúng định dạng
   alt vi phạm
     API --> FE : 422 AvailabilityOverlap / NoAvailability
   else hợp lệ
-    H -> H : Đổi lựa chọn → các dòng\n(mọi ngày AllDay → không dòng nào)
+    H -> H : Đổi lựa chọn → các dòng\n(AllDay → 1 dòng bằng giờ ngày)
     H -> DB : Xóa giờ rảnh cũ + thêm dòng mới\n(một giao dịch, BR39)
     H -> H : Tính cảnh báo NoRangeLongEnough (BR40)
     API --> FE : 200 { declared, days[], warnings }

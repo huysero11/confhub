@@ -15,7 +15,7 @@ state "Lời mời trình bày một phiên" as Invitation {
   Declined --> Pending : BTC mời lại (UC05)\n/ gửi lại email
 }
 [*] --> Invitation
-Invitation --> [*] : BTC gỡ khỏi phiên (UC05),\ntừ bất kỳ trạng thái nào
+Invitation --> [*] : BTC gỡ khỏi phiên (UC05),\ntừ bất kỳ trạng thái nào\n/ email báo gỡ nếu Pending, Accepted
 
 note right of Accepted
   Chỉ diễn giả Accepted được thuật toán

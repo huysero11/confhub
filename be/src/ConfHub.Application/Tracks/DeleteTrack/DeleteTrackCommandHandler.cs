@@ -3,7 +3,9 @@ using ConfHub.Application.Common.Persistence;
 using ConfHub.Application.Common.Security;
 using ConfHub.Application.Conferences;
 using ConfHub.Application.Conferences.Specifications;
+using ConfHub.Application.Sessions.Specifications;
 using ConfHub.Domain.Conferences;
+using ConfHub.Domain.Sessions;
 using MediatR;
 
 namespace ConfHub.Application.Tracks.DeleteTrack;
@@ -11,7 +13,8 @@ namespace ConfHub.Application.Tracks.DeleteTrack;
 public sealed class DeleteTrackCommandHandler(
     IRepository<Conference> conferenceRepository,
     ICurrentUser currentUser,
-    IRepository<Track> trackRepository) : IRequestHandler<DeleteTrackCommand>
+    IRepository<Track> trackRepository,
+    IReadRepository<Session> sessionRepository) : IRequestHandler<DeleteTrackCommand>
 {
     public async Task Handle(DeleteTrackCommand request, CancellationToken cancellationToken)
     {
@@ -24,6 +27,11 @@ public sealed class DeleteTrackCommandHandler(
         if (track is null || track.ConferenceId != conference.Id)
         {
             throw new NotFoundException(nameof(Track), request.TrackId);
+        }
+
+        if (await sessionRepository.AnyAsync(new SessionsByTrackSpec(track.Id), cancellationToken))
+        {
+            throw new ConflictException(ConferenceErrorCodes.TrackInUse, "The track is used by sessions.");
         }
 
         await trackRepository.DeleteAsync(track, cancellationToken);

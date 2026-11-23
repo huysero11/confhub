@@ -80,6 +80,17 @@ public sealed class Conference : BaseEntity, IAggregateRoot
         return OwnerId == userId;
     }
 
+    public int LongestFreeMinutes()
+    {
+        var longestMinutes = 0;
+        foreach (var day in _days)
+        {
+            longestMinutes = Math.Max(longestMinutes, day.LongestFreeMinutes());
+        }
+
+        return longestMinutes;
+    }
+
     // ---------- NGÀY TỔ CHỨC ----------
     public ConferenceDay? FindDay(Guid dayId)
     {

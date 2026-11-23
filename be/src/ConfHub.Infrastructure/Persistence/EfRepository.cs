@@ -42,6 +42,13 @@ public sealed class EfRepository<T> : RepositoryBase<T>, IRepository<T>, IReadRe
         }
     }
 
+    public async Task ReplaceRangeAsync(IEnumerable<T> removed, IEnumerable<T> added, CancellationToken cancellationToken = default)
+    {
+        _dbContext.Set<T>().RemoveRange(removed);
+        _dbContext.Set<T>().AddRange(added);
+        await SaveChangesAsync(cancellationToken);
+    }
+
     private static bool IsUniqueViolation(DbUpdateException exception)
     {
         return exception.InnerException is SqlException sqlException

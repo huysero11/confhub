@@ -2,7 +2,9 @@ using ConfHub.Application.Common.Persistence;
 using ConfHub.Application.Common.Security;
 using ConfHub.Application.Conferences.Specifications;
 using ConfHub.Application.Rooms.Specifications;
+using ConfHub.Application.Sessions.Specifications;
 using ConfHub.Domain.Conferences;
+using ConfHub.Domain.Sessions;
 using MediatR;
 
 namespace ConfHub.Application.Conferences.GetMyConferences;
@@ -10,7 +12,8 @@ namespace ConfHub.Application.Conferences.GetMyConferences;
 public sealed class GetMyConferencesQueryHandler(
     ICurrentUser currentUser,
     IReadRepository<Conference> conferenceRepository,
-    IReadRepository<Room> roomRepository) : IRequestHandler<GetMyConferencesQuery, List<ConferenceListItemResponse>>
+    IReadRepository<Room> roomRepository,
+    IReadRepository<Session> sessionRepository) : IRequestHandler<GetMyConferencesQuery, List<ConferenceListItemResponse>>
 {
     public async Task<List<ConferenceListItemResponse>> Handle(GetMyConferencesQuery request, CancellationToken cancellationToken)
     {
@@ -35,13 +38,49 @@ public sealed class GetMyConferencesQueryHandler(
             roomCounts[conferenceId] = count + 1;
         }
 
+        var sessions = await sessionRepository.ListAsync(new SessionsByConferencesSpec(conferenceIds), cancellationToken);
+
         for (var i = 0; i < conferences.Count; i++)
         {
             roomCounts.TryGetValue(conferences[i].Id, out var roomCount);
 
-            conferences[i] = conferences[i] with { RoomCount = roomCount };
+            conferences[i] = CountSessionsAndSpeakers(conferences[i] with { RoomCount = roomCount }, sessions);
         }
 
         return conferences;
+    }
+
+    // Helper của Handle (cùng lớp): Một người ở nhiều phiên chỉ đếm 1 lần (thẻ hội nghị "4/5 DG nhận lời").
+    private static ConferenceListItemResponse CountSessionsAndSpeakers(
+        ConferenceListItemResponse conference,
+        List<Session> sessions)
+    {
+        var sessionCount = 0;
+        var invitedSpeakerIds = new HashSet<Guid>();
+        var acceptedSpeakerIds = new HashSet<Guid>();
+        foreach (var session in sessions)
+        {
+            if (session.ConferenceId != conference.Id)
+            {
+                continue;
+            }
+
+            sessionCount++;
+            foreach (var sessionSpeaker in session.SessionSpeakers)
+            {
+                invitedSpeakerIds.Add(sessionSpeaker.SpeakerId);
+                if (sessionSpeaker.InvitationStatus == InvitationStatus.Accepted)
+                {
+                    acceptedSpeakerIds.Add(sessionSpeaker.SpeakerId);
+                }
+            }
+        }
+
+        return conference with
+        {
+            SessionCount = sessionCount,
+            InvitedSpeakerCount = invitedSpeakerIds.Count,
+            AcceptedSpeakerCount = acceptedSpeakerIds.Count
+        };
     }
 }

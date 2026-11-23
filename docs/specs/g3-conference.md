@@ -145,8 +145,10 @@
   `SessionId` + `SpeakerId`; consumer đọc dữ liệu mới nhất, lời mời không còn `Pending` thì không gửi.
 - **BR34 — Phản hồi:** chỉ chính diễn giả được phản hồi lời mời của mình; chuyển trạng thái theo bảng mục 2.
   Rút lui (Accepted → Declined) giao diện hỏi xác nhận.
-- **BR35 — Gỡ diễn giả:** BTC gỡ được ở mọi trạng thái (gỡ người đã nhận lời thì hỏi xác nhận). Giờ rảnh của người
-  đó trong hội nghị **giữ nguyên** (có thể còn phiên khác, hoặc được mời lại).
+- **BR35 — Gỡ diễn giả:** BTC gỡ được ở mọi trạng thái (gỡ người đã nhận lời thì hỏi xác nhận; gỡ người đã từ chối để
+  dọn danh sách và trả chỗ trong giới hạn 5 người). Gỡ người đang `Pending` / `Accepted` thì **gửi email báo gỡ**;
+  người đã từ chối không cần báo. Giờ rảnh của người đó trong hội nghị **giữ nguyên** (có thể còn phiên khác, hoặc được
+  mời lại).
 
 **Giờ rảnh (UC05, UC07)**
 - **BR36 — Ai được khai:** diễn giả có ít nhất 1 lời mời `Pending` / `Accepted` trong hội nghị (khai được trước khi
@@ -156,7 +158,8 @@
   - *Cả ngày* → lưu 1 khoảng = giờ của ngày.
   - *Không tham gia* → không lưu dòng nào cho ngày đó.
   - *Một số khung giờ* → lưu từng khoảng.
-  - Mọi ngày đều *Cả ngày* → xóa hết dòng (trở về "chưa khai = rảnh mọi lúc", tránh dữ liệu thừa).
+  - Mọi ngày đều *Cả ngày* → vẫn lưu mỗi ngày 1 dòng: **đã khai thì luôn có dòng**, nên "không có dòng nào" chỉ có
+    nghĩa là chưa khai (Huy chốt 2026-11-18; trước đó xóa hết dòng làm giao diện báo "chưa khai" ngay sau khi khai).
 - **BR38 — Khoảng rảnh:** nằm trong giờ của ngày, giờ bắt đầu < giờ kết thúc (BR18); các khoảng trong cùng ngày không
   chồng nhau (chạm đầu mút được). Không được để mọi ngày *Không tham gia* (`NoAvailability`) — vì như vậy sẽ thành
   "chưa khai = rảnh mọi lúc"; không tham gia được thì từ chối lời mời.
@@ -413,6 +416,17 @@ Gốc: `/api/manage/conferences` (viết tắt `…`).
   [{ startTime, endTime }] }], warnings }`; `mode` ∈ `AllDay` · `Unavailable` · `Ranges`. PUT gửi `days: [{ dayId,
   mode, ranges }]` cho **mọi** ngày của hội nghị.
 - Giờ dạng `HH:mm`, ngày dạng `yyyy-MM-dd`, `registrationCloseAt` dạng ISO 8601 có múi giờ.
+- Bổ sung ở T3.2 (chi tiết: `plan/tasks/T3.2.md` mục 3):
+  - Danh sách hội nghị: `invitedSpeakerCount` = số người khác nhau có lời mời (mọi trạng thái),
+    `acceptedSpeakerCount` = số người khác nhau đã nhận ít nhất 1 lời mời.
+  - Chi tiết hội nghị: mỗi ngày thêm `availabilityCount` (số khoảng giờ rảnh của ngày, để báo trước khi xóa ngày).
+  - Mời → `201 { id: speakerId }`; phản hồi → `200 { invitationStatus, availabilityDeclared }`.
+  - Lời mời của tôi: `[{ conferenceId, nameVi, nameEn, venue, firstDate, lastDate, canDeclareAvailability,
+    availabilityDeclared, sessions: [{ sessionId, titleVi, titleEn, durationMinutes, track: { nameVi, nameEn,
+    colorIndex } | null, myStatus, coSpeakers: [{ fullName, invitationStatus }] }] }]`.
+  - Bảng diễn giả: `[{ speakerId, fullName, email, organization, sessions: [{ sessionId, titleVi, titleEn,
+    invitationStatus }], availability }]` — `availability` cùng dạng GET giờ rảnh.
+  - Lỗi 400 theo dữ liệu hội nghị (không phải validator): `TrackNotInConference`, `DaysMismatch`, `RangeOutsideDay`.
 
 **Mã lỗi nghiệp vụ mới (`code`):**
 
@@ -461,15 +475,18 @@ Gốc: `/api/manage/conferences` (viết tắt `…`).
 
 **Sự kiện:**
 
-| Message (RabbitMQ)                  | Phát khi     | Consumer                    |
-|-------------------------------------|--------------|-----------------------------|
-| `SendSpeakerInvitationEmailMessage` | Mời, mời lại | Còn `Pending` thì gửi email |
+| Message (RabbitMQ)                  | Phát khi             | Consumer              |
+|-------------------------------------|----------------------|-----------------------|
+| `SendSpeakerInvitationEmailMessage` | Mời, mời lại         | Còn `Pending` thì gửi |
+| `SendSpeakerRemovedEmailMessage`    | Gỡ người còn lời mời | Chưa mời lại thì gửi  |
 
-- Aggregate phiên phát domain event `SpeakerInvited`; repository đổi thành message trên và publish qua outbox ngay trước
-  `SaveChanges` (cơ chế của T1.1).
+- Aggregate phiên phát domain event `SpeakerInvited` / `SpeakerRemoved`; repository đổi thành message trên và publish
+  qua outbox ngay trước `SaveChanges` (cơ chế của T1.1).
 - Message chỉ có `SessionId`, `SpeakerId` (không có bí mật — khác G1 không cần sinh token).
 - Email song ngữ vi + en: "Bạn được mời trình bày tại {hội nghị}" — tên phiên, thời lượng, ngày tổ chức, tên BTC,
   nút "Xem lời mời" → `{Frontend:BaseUrl}/me/speaking`.
+- Email báo gỡ song ngữ: "{BTC} đã gỡ bạn khỏi phiên {tên phiên} tại {hội nghị}", nút "Xem các lời mời còn lại". Phiên
+  bị xóa ngay sau khi gỡ thì không còn tiêu đề để báo → không gửi (chấp nhận).
 - Không gửi email cho BTC khi diễn giả phản hồi: BTC xem trạng thái ở tab Phiên / Diễn giả; thông báo trong ứng dụng
   làm ở G9 (UC43).
 

@@ -9,6 +9,8 @@ public sealed class FakeEmailSender : IEmailSender
 {
     public const string VerifyEmailKind = "VerifyEmail";
     public const string ResetPasswordKind = "ResetPassword";
+    public const string SpeakerInvitationKind = "SpeakerInvitation";
+    public const string SpeakerRemovedKind = "SpeakerRemoved";
 
     private readonly ConcurrentQueue<SentEmail> _sent = new();
     private int _failuresLeft;
@@ -58,6 +60,17 @@ public sealed class FakeEmailSender : IEmailSender
     public Task SendPasswordResetEmailAsync(string email, string fullName, string rawToken, CancellationToken cancellationToken)
     {
         return RecordAsync(ResetPasswordKind, email, rawToken);
+    }
+
+    // Email mời không có token: ghi tiêu đề phiên (tiếng Anh) để test biết email mời cho phiên nào.
+    public Task SendSpeakerInvitationEmailAsync(SpeakerInvitationEmail invitation, CancellationToken cancellationToken)
+    {
+        return RecordAsync(SpeakerInvitationKind, invitation.Email, invitation.SessionTitleEn);
+    }
+
+    public Task SendSpeakerRemovedEmailAsync(SpeakerRemovedEmail removal, CancellationToken cancellationToken)
+    {
+        return RecordAsync(SpeakerRemovedKind, removal.Email, removal.SessionTitleEn);
     }
 
     private Task RecordAsync(string kind, string email, string token)
