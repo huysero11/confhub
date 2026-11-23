@@ -1,14 +1,18 @@
 using ConfHub.Application.Common.Persistence;
 using ConfHub.Application.Common.Security;
 using ConfHub.Application.Conferences.Specifications;
+using ConfHub.Application.Speakers;
+using ConfHub.Application.Speakers.Specifications;
 using ConfHub.Domain.Conferences;
+using ConfHub.Domain.Speakers;
 using MediatR;
 
 namespace ConfHub.Application.Conferences.GetConference;
 
 public sealed class GetConferenceQueryHandler(
     IReadRepository<Conference> conferenceRepository,
-    ICurrentUser currentUser) : IRequestHandler<GetConferenceQuery, ConferenceDetailResponse>
+    ICurrentUser currentUser,
+    IReadRepository<SpeakerAvailability> availabilityRepository) : IRequestHandler<GetConferenceQuery, ConferenceDetailResponse>
 {
     public async Task<ConferenceDetailResponse> Handle(GetConferenceQuery request, CancellationToken cancellationToken)
     {
@@ -20,6 +24,15 @@ public sealed class GetConferenceQueryHandler(
         // nên phải kiểm tra ownerId của conference đấy có giống userId từ currentUser không
         conference = ConferenceAccess.EnsureOwned(conference, request.ConferenceId, userId);
 
-        return ConferenceDetailResponse.FromConference(conference);
+        var availabilityCounts = new Dictionary<Guid, int>();
+        var availabilityDayIds = await availabilityRepository.ListAsync(
+            new AvailabilityDayIdsSpec(SpeakerAvailabilityService.GetDayIds(conference)), cancellationToken);
+        foreach (var dayId in availabilityDayIds)
+        {
+            availabilityCounts.TryGetValue(dayId, out var count);
+            availabilityCounts[dayId] = count + 1;
+        }
+
+        return ConferenceDetailResponse.FromConference(conference, availabilityCounts);
     }
 }

@@ -1,0 +1,252 @@
+// ConfHub — các bảng hiện có trong CSDL (sau migration T3_2_Sessions)
+// Sinh từ ConfHubDbContextModelSnapshot.cs. Mọi bảng nghiệp vụ có CreatedAt (AuditInterceptor tự gán).
+
+Project ConfHub {
+  database_type: 'SQLServer'
+}
+
+// ---------- TÀI KHOẢN (T1.1) ----------
+
+Table Roles {
+  Id uniqueidentifier [pk]
+  Code nvarchar(30) [not null, unique, note: 'Attendee | Organizer | Supplier | Staff | Admin']
+  Name nvarchar(100) [not null]
+  Permissions nvarchar(max) [not null, note: 'JSON mảng quyền. Organizer: Conference.Manage, Room.Manage, Session.Manage, Speaker.Manage']
+  CreatedAt datetime2 [not null]
+}
+
+Table Users {
+  Id uniqueidentifier [pk]
+  Email nvarchar(256) [not null, unique]
+  PasswordHash nvarchar(256) [not null]
+  FullName nvarchar(100) [not null]
+  Organization nvarchar(200)
+  Bio nvarchar(1000)
+  Status nvarchar(30) [not null, note: 'Unverified | PendingApproval | Active | Locked']
+  RoleId uniqueidentifier [not null]
+  CreatedAt datetime2 [not null]
+
+  Indexes {
+    RoleId
+  }
+}
+
+Table UserTokens {
+  Id uniqueidentifier [pk]
+  UserId uniqueidentifier [not null]
+  Purpose nvarchar(30) [not null, note: 'VerifyEmail | ResetPassword | Refresh']
+  TokenHash nvarchar(64) [not null, unique, note: 'SHA-256 của token, không lưu token gốc']
+  ExpiresAt datetime2 [not null]
+  UsedAt datetime2
+  CreatedAt datetime2 [not null]
+
+  Indexes {
+    (UserId, Purpose)
+  }
+}
+
+// ---------- HỘI NGHỊ (T3.1) ----------
+
+Table Conferences {
+  Id uniqueidentifier [pk]
+  OwnerId uniqueidentifier [not null, note: 'BTC tạo hội nghị']
+  NameVi nvarchar(200) [not null]
+  NameEn nvarchar(200) [not null]
+  DescriptionVi nvarchar(4000)
+  DescriptionEn nvarchar(4000)
+  Venue nvarchar(300) [not null]
+  RegistrationCloseAt datetime2 [not null, note: 'UTC']
+  RequireApproval bit [not null]
+  Status nvarchar(30) [not null, note: 'Draft ở G3']
+  CreatedAt datetime2 [not null]
+
+  Indexes {
+    OwnerId
+  }
+}
+
+Table ConferenceDays {
+  Id uniqueidentifier [pk, note: 'Guid v7 tự cấp trong Domain']
+  ConferenceId uniqueidentifier [not null]
+  Date date [not null]
+  StartTime "time(0)" [not null]
+  EndTime "time(0)" [not null]
+  CreatedAt datetime2 [not null]
+
+  Indexes {
+    (ConferenceId, Date) [unique]
+  }
+}
+
+Table BreakSlots {
+  Id uniqueidentifier [pk, note: 'Guid v7 tự cấp trong Domain']
+  ConferenceDayId uniqueidentifier [not null]
+  Name nvarchar(100) [not null]
+  StartTime "time(0)" [not null]
+  EndTime "time(0)" [not null]
+  CreatedAt datetime2 [not null]
+
+  Indexes {
+    ConferenceDayId
+  }
+}
+
+Table Rooms {
+  Id uniqueidentifier [pk]
+  ConferenceId uniqueidentifier [not null]
+  Name nvarchar(50) [not null]
+  Capacity int [not null, note: '1–10 000']
+  CreatedAt datetime2 [not null]
+
+  Indexes {
+    (ConferenceId, Name) [unique]
+  }
+}
+
+Table Tracks {
+  Id uniqueidentifier [pk]
+  ConferenceId uniqueidentifier [not null]
+  NameVi nvarchar(100) [not null]
+  NameEn nvarchar(100) [not null]
+  CreatedAt datetime2 [not null]
+
+  Indexes {
+    (ConferenceId, NameVi) [unique]
+  }
+}
+
+// ---------- PHIÊN, DIỄN GIẢ (T3.2) ----------
+
+Table Sessions {
+  Id uniqueidentifier [pk]
+  ConferenceId uniqueidentifier [not null]
+  TrackId uniqueidentifier [note: 'null = chưa gán track']
+  TitleVi nvarchar(200) [not null]
+  TitleEn nvarchar(200) [not null]
+  AbstractVi nvarchar(4000)
+  AbstractEn nvarchar(4000)
+  DurationMinutes int [not null, note: '15–240, bội 15']
+  ExpectedSize int [note: 'quy mô dự kiến, null = chưa biết']
+  CreatedAt datetime2 [not null]
+
+  Indexes {
+    ConferenceId
+    TrackId
+  }
+}
+
+Table SessionSpeakers {
+  Id uniqueidentifier [pk]
+  SessionId uniqueidentifier [not null]
+  SpeakerId uniqueidentifier [not null]
+  InvitationStatus nvarchar(20) [not null, note: 'Pending | Accepted | Declined']
+  CreatedAt datetime2 [not null]
+
+  Indexes {
+    (SessionId, SpeakerId) [unique]
+    SpeakerId
+  }
+}
+
+Table SpeakerAvailabilities {
+  Id uniqueidentifier [pk]
+  SpeakerId uniqueidentifier [not null]
+  ConferenceDayId uniqueidentifier [not null]
+  StartTime "time(0)" [not null]
+  EndTime "time(0)" [not null]
+  CreatedAt datetime2 [not null]
+
+  Note: 'Không có dòng nào trong hội nghị = rảnh mọi lúc; đã có dòng thì ngày không có dòng = không tham gia'
+
+  Indexes {
+    (SpeakerId, ConferenceDayId)
+    ConferenceDayId
+  }
+}
+
+// ---------- OUTBOX MASSTRANSIT (T0.4, bảng do thư viện tạo) ----------
+
+Table OutboxState {
+  OutboxId uniqueidentifier [pk]
+  LockId uniqueidentifier [not null]
+  RowVersion rowversion
+  Created datetime2 [not null]
+  Delivered datetime2
+  LastSequenceNumber bigint
+
+  Indexes {
+    Created
+  }
+}
+
+Table OutboxMessage {
+  SequenceNumber bigint [pk, increment]
+  OutboxId uniqueidentifier
+  InboxMessageId uniqueidentifier
+  InboxConsumerId uniqueidentifier
+  MessageId uniqueidentifier [not null]
+  MessageType nvarchar(max) [not null]
+  ContentType nvarchar(256) [not null]
+  Body nvarchar(max) [not null]
+  Headers nvarchar(max)
+  Properties nvarchar(max)
+  ConversationId uniqueidentifier
+  CorrelationId uniqueidentifier
+  InitiatorId uniqueidentifier
+  RequestId uniqueidentifier
+  SourceAddress nvarchar(256)
+  DestinationAddress nvarchar(256)
+  ResponseAddress nvarchar(256)
+  FaultAddress nvarchar(256)
+  SentTime datetime2 [not null]
+  EnqueueTime datetime2
+  ExpirationTime datetime2
+
+  Indexes {
+    EnqueueTime
+    ExpirationTime
+    (OutboxId, SequenceNumber) [unique, note: 'lọc OutboxId IS NOT NULL']
+    (InboxMessageId, InboxConsumerId, SequenceNumber) [unique, note: 'lọc 2 cột Inbox IS NOT NULL']
+  }
+}
+
+Table InboxState {
+  Id bigint [pk, increment]
+  MessageId uniqueidentifier [not null]
+  ConsumerId uniqueidentifier [not null]
+  LockId uniqueidentifier [not null]
+  RowVersion rowversion
+  Received datetime2 [not null]
+  ReceiveCount int [not null]
+  ExpirationTime datetime2
+  Consumed datetime2
+  Delivered datetime2
+  LastSequenceNumber bigint
+
+  Indexes {
+    (MessageId, ConsumerId) [unique, note: 'khóa thay thế, OutboxMessage tham chiếu']
+    Delivered
+  }
+}
+
+// ---------- QUAN HỆ (khóa ngoại + hành vi khi xóa) ----------
+
+Ref: Users.RoleId > Roles.Id [delete: restrict]
+Ref: UserTokens.UserId > Users.Id [delete: cascade]
+
+Ref: Conferences.OwnerId > Users.Id [delete: restrict]
+Ref: ConferenceDays.ConferenceId > Conferences.Id [delete: cascade]
+Ref: BreakSlots.ConferenceDayId > ConferenceDays.Id [delete: cascade]
+Ref: Rooms.ConferenceId > Conferences.Id [delete: cascade]
+Ref: Tracks.ConferenceId > Conferences.Id [delete: cascade]
+
+Ref: Sessions.ConferenceId > Conferences.Id [delete: cascade]
+// NoAction: tránh 2 đường cascade; xóa track còn phiên → 409 TrackInUse
+Ref: Sessions.TrackId > Tracks.Id [delete: no action]
+Ref: SessionSpeakers.SessionId > Sessions.Id [delete: cascade]
+Ref: SessionSpeakers.SpeakerId > Users.Id [delete: restrict]
+Ref: SpeakerAvailabilities.ConferenceDayId > ConferenceDays.Id [delete: cascade]
+Ref: SpeakerAvailabilities.SpeakerId > Users.Id [delete: restrict]
+
+Ref: OutboxMessage.OutboxId > OutboxState.OutboxId
+Ref: OutboxMessage.(InboxMessageId, InboxConsumerId) > InboxState.(MessageId, ConsumerId)

@@ -9,4 +9,6 @@ namespace ConfHub.Application.Common.Persistence;
 public interface IRepository<T> : IRepositoryBase<T>
     where T : class, IAggregateRoot
 {
+    // Xóa + thêm rồi lưu một lần (một giao dịch). DeleteRangeAsync / AddRangeAsync của Ardalis mỗi hàm tự lưu riêng.
+    Task ReplaceRangeAsync(IEnumerable<T> removed, IEnumerable<T> added, CancellationToken cancellationToken = default);
 }

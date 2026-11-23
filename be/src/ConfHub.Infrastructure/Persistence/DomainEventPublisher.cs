@@ -1,6 +1,8 @@
 using ConfHub.Application.Accounts.Messages;
+using ConfHub.Application.Sessions.Messages;
 using ConfHub.Domain.Accounts.Events;
 using ConfHub.Domain.Common;
+using ConfHub.Domain.Sessions.Events;
 using MassTransit;
 using Microsoft.EntityFrameworkCore;
 
@@ -54,6 +56,10 @@ public sealed class DomainEventPublisher(IPublishEndpoint publishEndpoint)
                 return new SendVerificationEmailMessage(verificationRequested.User.Id);
             case PasswordResetRequested passwordResetRequested:
                 return new SendPasswordResetEmailMessage(passwordResetRequested.User.Id);
+            case SpeakerInvited speakerInvited:
+                return new SendSpeakerInvitationEmailMessage(speakerInvited.SessionId, speakerInvited.SpeakerId);
+            case SpeakerRemoved speakerRemoved:
+                return new SendSpeakerRemovedEmailMessage(speakerRemoved.SessionId, speakerRemoved.SpeakerId);
             default:
                 throw new InvalidOperationException(
                     $"No mapping defined for domain event type {domainEvent.GetType().Name}");

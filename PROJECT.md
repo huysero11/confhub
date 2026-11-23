@@ -79,8 +79,8 @@ Dùng kịch bản này làm chuẩn khi thiết kế màn hình và viết báo
 - **BTC sửa được giờ rảnh thay diễn giả** (cần cho biến động trước hội nghị → UC19).
 - **Giờ:** ngày / khung nghỉ / giờ rảnh lưu giờ địa phương; `RegistrationCloseAt` lưu UTC; một múi giờ hệ thống `Asia/Ho_Chi_Minh` (giới hạn).
 - **Chủ sở hữu:** BTC chỉ thấy hội nghị của mình; của người khác trả 404 (không lộ tồn tại). Quyền: `Conference.Manage`, `Room.Manage`, `Session.Manage`, `Speaker.Manage` (seed cho `Organizer`).
-- **Lời mời:** diễn giả phải có tài khoản `Active`; mời / mời lại gửi email qua outbox (message chỉ mang Id); đã từ chối thì chỉ BTC mời lại được.
-- **Giờ rảnh khai theo ngày:** Cả ngày / Không tham gia / Một số khung giờ; mọi ngày "Cả ngày" → xóa hết dòng (= chưa khai = rảnh mọi lúc); cấm mọi ngày "Không tham gia".
+- **Lời mời:** diễn giả phải có tài khoản `Active`; mời / mời lại gửi email qua outbox (message chỉ mang Id); đã từ chối thì chỉ BTC mời lại được; BTC gỡ người đang `Pending` / `Accepted` thì gửi email báo gỡ (Huy chốt 2026-11-18).
+- **Giờ rảnh khai theo ngày:** Cả ngày / Không tham gia / Một số khung giờ; không có dòng nào = chưa khai = rảnh mọi lúc; đã khai thì luôn lưu dòng, kể cả mọi ngày "Cả ngày" (Huy chốt 2026-11-18); cấm mọi ngày "Không tham gia".
 - Tạo hội nghị bằng **khoảng ngày + giờ mặc định** (sinh sẵn các ngày); hội nghị luôn có ≥ 1 ngày; chỉ `Draft` mới xóa được.
 
 ## 4. Phân hệ dịch vụ đi kèm

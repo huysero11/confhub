@@ -14,12 +14,14 @@ public sealed record ConferenceDetailResponse(
     string Status,
     List<ConferenceDayResponse> Days)
 {
-    public static ConferenceDetailResponse FromConference(Conference conference)
+    // availabilityCounts: số dòng giờ rảnh theo Id ngày (BR25: giao diện báo trước khi xóa ngày).
+    public static ConferenceDetailResponse FromConference(Conference conference, Dictionary<Guid, int> availabilityCounts)
     {
         var days = new List<ConferenceDayResponse>();
         foreach (var day in conference.Days.OrderBy(day => day.Date))
         {
-            days.Add(ConferenceDayResponse.FromConferenceDay(day));
+            availabilityCounts.TryGetValue(day.Id, out var availabilityCount);
+            days.Add(ConferenceDayResponse.FromConferenceDay(day, availabilityCount));
         }
 
         return new ConferenceDetailResponse(

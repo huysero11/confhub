@@ -17,7 +17,7 @@ FE -> API : POST /api/manage/conferences/{id}/sessions
 note right of API : [MustHavePermission(Session.Manage)]
 API -> H : CreateSessionCommand
 H -> H : Validator: BR17, BR18, BR29
-H -> DB : Hội nghị tồn tại, OwnerId = người gọi,\nchưa Finished?
+H -> DB : Hội nghị tồn tại, OwnerId = người gọi?\n(chưa Finished: G5)
 alt không
   API --> FE : 404 NotFound / 422 ConferenceFinished
 else có
@@ -35,7 +35,7 @@ end
 == Danh sách phiên kèm cảnh báo ==
 FE -> API : GET /api/manage/conferences/{id}/sessions
 API -> H : GetSessionsQuery
-H -> DB : Đọc phiên + diễn giả (chỉ cột cần, Query.Select)
+H -> DB : Đọc phiên kèm lời mời, họ tên diễn giả (theo lô)
 H -> DB : Đọc phòng lớn nhất, các ngày và khung nghỉ
 loop mỗi phiên
   H -> H : quy mô > phòng lớn nhất → NoRoomBigEnough

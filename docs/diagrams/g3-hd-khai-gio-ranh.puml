@@ -39,13 +39,8 @@ repeat
   không phải mọi ngày "Không tham gia";
   backward :Báo lỗi tại ngày sai;
 repeat while (Hợp lệ?) is (không) not (có)
-if (Mọi ngày "Cả ngày"?) then (có)
-  :Xóa hết giờ rảnh
-  (trở về "rảnh mọi lúc");
-else (không)
-  :Thay toàn bộ giờ rảnh bằng bộ mới
-  (một giao dịch, BR39);
-endif
+:Thay toàn bộ giờ rảnh bằng bộ mới
+(một giao dịch, BR39; "Cả ngày" = 1 dòng bằng giờ ngày);
 :Báo đã lưu, kèm cảnh báo nếu khoảng rảnh
 dài nhất ngắn hơn phiên đã nhận (BR40);
 stop
