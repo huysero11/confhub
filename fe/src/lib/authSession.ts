@@ -22,6 +22,7 @@ export type SessionResponse = {
 // ------------------------------------- DỮ LIỆU TRONG BỘ NHỚ -------------------------------------
 let session: SessionResponse | null = null;
 let revision = 0; // Tăng mỗi lần phiên đổi (đăng nhập, đăng xuất, làm mới)
+let isEndedByLogout = false; // Phiên vừa kết thúc vì người dùng bấm Đăng xuất
 const listeners = new Set<() => void>(); // Danh sách các hàm cần gọi khi session thay đổi
 
 // ------------------------------------------ ĐỌC PHIÊN -------------------------------------------
@@ -37,14 +38,29 @@ export function getSessionRevision() {
   return revision;
 }
 
+// Trang cần đăng nhập (RequireAuth) dùng để phân biệt: vừa đăng xuất → về trang chủ;
+// chưa đăng nhập / hết hạn → mời đăng nhập.
+export function isSessionEndedByLogout() {
+  return isEndedByLogout;
+}
+
 // --------------------------- GHI PHIÊN: ĐĂNG NHẬP, LÀM MỚI, ĐĂNG XUẤT ---------------------------
 export function setSession(nextSession: SessionResponse) {
   session = nextSession;
+  isEndedByLogout = false;
   notifySubscribers();
 }
 
 export function clearSession() {
   session = null;
+  isEndedByLogout = false;
+  notifySubscribers();
+}
+
+// Như clearSession, kèm ghi lại là do người dùng bấm Đăng xuất.
+export function clearSessionByLogout() {
+  session = null;
+  isEndedByLogout = true;
   notifySubscribers();
 }
 

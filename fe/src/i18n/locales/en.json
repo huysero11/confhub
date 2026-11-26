@@ -20,7 +20,8 @@
     "loading": "Loading",
     "userMenu": {
       "label": "{{name}} account",
-      "logout": "Sign out"
+      "logout": "Sign out",
+      "manage": "Management"
     },
     "resendCountdown": "Resend verification email ({{seconds}}s)",
     "verifyEmail": {
@@ -129,7 +130,20 @@
     "organization": "Organization must not exceed 200 characters.",
     "passwordMax": "Password must not exceed 128 characters.",
     "FullNameLength": "Name must be 2–100 characters",
-    "EmailValidator": "Invalid email address"
+    "EmailValidator": "Invalid email address",
+    "maxLength": "At most {{max}} characters.",
+    "NameViLength": "Vietnamese name is required, at most 200 characters.",
+    "NameEnLength": "English name is required, at most 200 characters.",
+    "NameLength": "Name is required and must not exceed the allowed length.",
+    "DescriptionViLength": "Vietnamese description is at most 4000 characters.",
+    "DescriptionEnLength": "English description is at most 4000 characters.",
+    "VenueLength": "Venue is required, at most 300 characters.",
+    "TranslationRequired": "Required because the other language has content.",
+    "EndDateBeforeStart": "End date must be on or after the start date.",
+    "QuarterHourStep": "Times must be multiples of 15 minutes.",
+    "EndNotAfterStart": "End time must be after start time.",
+    "DayTooShort": "A day must last at least 60 minutes.",
+    "CapacityRange": "Capacity must be between 1 and 10,000."
   },
   "errors": {
     "Validation": "Please check the information you entered.",
@@ -152,6 +166,168 @@
     "AccountPending": "Your account is awaiting administrator approval. We will email you once approved.",
     "AccountLocked": "Your account is locked. Please contact an administrator.",
     "TooManyRequests": "Too many attempts. Please try again in a few minutes.",
-    "SessionExpired": "Your session has expired, please sign in again."
+    "SessionExpired": "Your session has expired, please sign in again.",
+    "InvalidTimeRange": "Invalid time range.",
+    "DayDateTaken": "This conference already has this date.",
+    "TooManyDays": "A conference has at most 14 days.",
+    "DayInPast": "Conference dates cannot be in the past.",
+    "LastDayRequired": "A conference must keep at least 1 day.",
+    "RegistrationCloseAfterStart": "Deadline must be before the first day starts.",
+    "RegistrationCloseInPast": "Deadline must be in the future.",
+    "BreakOutsideDay": "A break must be within the day's hours.",
+    "BreakOverlap": "This break overlaps another break on the same day.",
+    "RoomNameTaken": "This conference already has a room with this name."
+  },
+  "common": {
+    "cancel": "Cancel",
+    "save": "Save",
+    "edit": "Edit",
+    "delete": "Delete",
+    "actions": "Actions"
+  },
+  "shellA": {
+    "menuLabel": "Management menu",
+    "openMenu": "Open menu",
+    "conferences": "Conferences",
+    "allConferences": "All conferences",
+    "overview": "Overview",
+    "days": "Days and breaks",
+    "rooms": "Rooms"
+  },
+  "forbidden": {
+    "title": "You don't have access",
+    "subtitle": "This page requires a permission your role doesn't have.",
+    "backHome": "Back to home"
+  },
+  "conference": {
+    "status": {
+      "Draft": "Draft",
+      "RegistrationOpen": "Registration open",
+      "RegistrationClosed": "Registration closed",
+      "Scheduled": "Scheduled",
+      "Finished": "Finished"
+    },
+    "fields": {
+      "nameVi": "Name (Vietnamese)",
+      "nameEn": "Name (English)",
+      "descriptionVi": "Description (Vietnamese, optional)",
+      "descriptionEn": "Description (English)",
+      "venue": "Venue",
+      "dates": "Conference dates (from – to)",
+      "datesHint": "Up to 14 days. Edit each day's hours after creating.",
+      "dayHours": "Default hours per day",
+      "registrationCloseAt": "Registration deadline",
+      "requireApproval": "Organizer must approve registrations",
+      "requireApprovalHint": "Off means registrations are approved automatically (configured in the Registration group)."
+    },
+    "placeholders": {
+      "nameVi": "Công nghệ Xanh 2026",
+      "nameEn": "Green Tech 2026",
+      "descriptionVi": "Hội nghị về công nghệ cho phát triển bền vững…",
+      "descriptionEn": "Required when a Vietnamese description is entered",
+      "venue": "Hall A, Hanoi University of Science and Technology"
+    },
+    "notFoundTitle": "Conference not found",
+    "notFoundSubtitle": "The conference doesn't exist or isn't organized by you.",
+    "backToList": "Back to conferences",
+    "retry": "Retry"
+  },
+  "conferences": {
+    "list": {
+      "title": "My conferences",
+      "create": "New conference",
+      "rooms": "rooms",
+      "sessions": "sessions",
+      "acceptedSpeakers": "speakers accepted",
+      "open": "Open",
+      "openNamed": "Open {{name}}",
+      "emptyTitle": "You have no conferences yet",
+      "emptyDescription": "Create your first conference, then add days, rooms and sessions."
+    },
+    "create": {
+      "title": "New conference",
+      "general": "General information",
+      "time": "Time",
+      "submit": "Create conference",
+      "success": "Conference created."
+    },
+    "overview": {
+      "days": "conference days",
+      "rooms": "rooms · {{seats}} seats",
+      "sessions": "sessions · {{count}} need attention",
+      "speakers": "speakers accepted",
+      "info": "Conference information",
+      "daysNote": "Edit conference days under \"Days and breaks\".",
+      "save": "Save changes",
+      "saved": "Changes saved.",
+      "delete": "Delete conference"
+    },
+    "delete": {
+      "title": "Delete \"{{name}}\"?",
+      "description": "Permanently deletes {{days}} days, {{breaks}} breaks, {{rooms}} rooms, {{tracks}} tracks, {{sessions}} sessions, {{invitations}} invitations and declared availability. Only Draft conferences can be deleted.",
+      "confirmLabel": "Type the conference name to confirm",
+      "success": "Conference deleted."
+    }
+  },
+  "days": {
+    "title": "Days and breaks",
+    "addDay": "Add day",
+    "hint": "Sessions are only scheduled within each day's hours and never across a break. All times are multiples of 15 minutes.",
+    "dayTitle": "Day {{number}} · {{weekday}}, {{date}}",
+    "editDayNamed": "Edit {{name}}",
+    "noBreaks": "No breaks yet",
+    "addBreak": "Break",
+    "addDayTitle": "Add day",
+    "editDayTitle": "Edit Day {{number}}",
+    "saved": "Day saved.",
+    "deleteDayTitle": "Delete Day {{number}} ({{date}})?",
+    "deleteDayWarning": "Also deletes {{items}}.",
+    "deleteDayBreaks_one": "{{count}} break",
+    "deleteDayBreaks_other": "{{count}} breaks",
+    "deleteDayAvailabilities_one": "{{count}} availability range declared by speakers for this day",
+    "deleteDayAvailabilities_other": "{{count}} availability ranges declared by speakers for this day",
+    "and": " and ",
+    "deleteDayNothing": "This day has no breaks or availability yet.",
+    "dayDeleted": "Day deleted.",
+    "addBreakTitle": "Add break · Day {{number}}",
+    "editBreakTitle": "Edit break · Day {{number}}",
+    "breakSaved": "Break saved.",
+    "deleteBreakTitle": "Delete break \"{{name}}\"?",
+    "breakDeleted": "Break deleted.",
+    "breakOverlapWith": "Overlaps \"{{name}}\" ({{startTime}} – {{endTime}})",
+    "dayHoursHint": "Within the day's hours: {{startTime}} – {{endTime}}",
+    "fields": {
+      "date": "Date",
+      "hours": "Time",
+      "breakName": "Break name",
+      "breakHours": "Time"
+    },
+    "placeholders": {
+      "breakName": "Lunch break"
+    }
+  },
+  "rooms": {
+    "title": "Rooms",
+    "add": "Add room",
+    "count": "rooms",
+    "totalSeats": "total seats",
+    "largest": "largest room",
+    "largestNamed": "largest room ({{name}})",
+    "empty": "No rooms yet",
+    "equipmentNote": "Equipment available in rooms (projectors, mics…) is declared in the Services group (G6).",
+    "addTitle": "Add room",
+    "editTitle": "Edit room",
+    "saved": "Room saved.",
+    "deleteTitle": "Delete room \"{{name}}\"?",
+    "deleted": "Room deleted.",
+    "seats": "seats",
+    "capacityHint": "1 – 10,000",
+    "fields": {
+      "name": "Room name",
+      "capacity": "Capacity"
+    },
+    "placeholders": {
+      "name": "P101"
+    }
   }
 }

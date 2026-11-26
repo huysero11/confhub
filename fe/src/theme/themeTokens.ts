@@ -18,6 +18,8 @@ const sharedTokens: ThemeTokens = {
 const colorTokensByMode: Record<ThemeMode, ThemeTokens> = {
   light: {
     colorPrimary: "#0E5A62",
+    // Nút / chữ dạng link (Sửa, Xóa trong bảng) cùng màu chính như mockup, không xanh dương mặc định.
+    colorLink: "#0E5A62",
     colorBgLayout: "#F7F8F7",
     colorBgContainer: "#FFFFFF",
     colorText: "#17232B",
@@ -32,6 +34,7 @@ const colorTokensByMode: Record<ThemeMode, ThemeTokens> = {
   },
   dark: {
     colorPrimary: "#4FB3BF",
+    colorLink: "#4FB3BF",
     colorBgLayout: "#14181A",
     colorBgContainer: "#1D2326",
     colorText: "#E6EAEB",

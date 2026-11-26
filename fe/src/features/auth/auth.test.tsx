@@ -20,7 +20,7 @@ const session: SessionResponse = {
     fullName: "Mai Lan",
     role: "Organizer",
     organization: "ConfHub",
-    permissions: [],
+    permissions: ["Conference.Manage"],
   },
 };
 function fillField(label: string, text: string) {
@@ -132,6 +132,7 @@ describe("tài khoản", () => {
       apiMock.onPost("/auth/login").replyOnce(code === "InvalidCredentials" ? 401 : 403, { code });
     }
     apiMock.onPost("/auth/login").reply(200, session);
+    apiMock.onGet("/manage/conferences").reply(200, []);
     const user = userEvent.setup();
     const { memoryRouter, queryClient } = await renderApp(
       "/login?reason=sessionExpired&returnUrl=//evil.com",
@@ -157,12 +158,13 @@ describe("tài khoản", () => {
     }
     await user.click(form.getByRole("button", { name: viText.auth.header.login }));
     expect(await screen.findByText(session.user.fullName)).toBeInTheDocument();
-    expect(memoryRouter.state.location.pathname).toBe("/");
+    // returnUrl lạ bị bỏ → về trang đầu của BTC.
+    expect(memoryRouter.state.location.pathname).toBe("/manage/conferences");
     expect(window.localStorage.getItem("accessToken")).toBeNull();
     expect(window.sessionStorage.length).toBe(0);
     for (const path of ["/register", "/login", "/forgot-password"]) {
       await act(() => memoryRouter.navigate(path));
-      await waitFor(() => expect(memoryRouter.state.location.pathname).toBe("/"));
+      await waitFor(() => expect(memoryRouter.state.location.pathname).toBe("/manage/conferences"));
     }
     queryClient.setQueryData(["private-data"], { secret: "cached" });
     await user.click(screen.getByRole("button", { name: /Tài khoản của Mai Lan/ }));
