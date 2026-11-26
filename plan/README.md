@@ -5,9 +5,9 @@
 
 ## 0. Đang ở đâu
 
-- **Vừa xong:** T3.1 (BE hội nghị, ngày, khung nghỉ, phòng, track), T3.2 (BE phiên, lời mời diễn giả, giờ rảnh)
+- **Vừa xong:** T3.1 (BE hội nghị, ngày, khung nghỉ, phòng, track), T3.2 (BE phiên, lời mời diễn giả, giờ rảnh), T3.3 (FE Shell A: hội nghị, ngày, khung nghỉ, phòng)
 - **Đang làm:** —
-- **Tiếp theo:** T3.3 (FE Shell A cho BTC) → viết `plan/tasks/T3.3.md`
+- **Tiếp theo:** T3.6 (FE phiên, track, diễn giả) → viết `plan/tasks/T3.6.md`; sau đó T3.4 (FE diễn giả)
 - **Nhánh đang mở:** —
 
 ## 1. Quy trình một task
@@ -176,16 +176,18 @@ Task thiết kế nhóm (D7–D14) chạy trước code; code của nhóm bắt 
 |------|------------------------------------|------------|------------|
 | T3.1 | BE: hội nghị, ngày, phòng, track   | D8, T1.4   | done       |
 | T3.2 | BE: phiên, diễn giả, giờ rảnh      | T3.1       | done       |
-| T3.3 | FE Shell A (BTC)                   | T3.2, T1.2 | todo       |
-| T3.4 | FE diễn giả                        | T3.2, T1.2 | todo       |
+| T3.3 | FE Shell A: hội nghị, ngày, phòng  | T3.2, T1.2 | done       |
+| T3.4 | FE diễn giả                        | T3.6       | todo       |
 | T3.5 | ~~BE: tự dịch tiếng Anh bằng LLM~~ | T3.2       | dropped    |
+| T3.6 | FE BTC: phiên, track, diễn giả     | T3.3       | todo       |
 
 **Chi tiết:**
 - **T3.1** — Conference, ConferenceDay, BreakSlot (chưa có cột dịch vụ), Room, Track; 4 quyền G3 seed cho `Organizer`; route `/api/manage/conferences`. RoomEquipment, ServiceItem dời sang T6.2 (D8). Đặc tả nhóm: `docs/specs/g3-conference.md`.
 - **T3.2** — Session (cảnh báo BR30), SessionSpeaker (mời / mời lại / gỡ, phản hồi, email mời qua outbox), SpeakerAvailability (khai theo ngày, BTC sửa thay); route `/api/me/speaking`.
-- **T3.3** — Hội nghị, ngày, khung nghỉ, phòng, phiên, mời diễn giả. **Kèm (dời từ T1.2):** chặn route cần đăng nhập (`/login?returnUrl=`) và cần quyền (`[MustHavePermission]` phía FE đọc `permissions` của người dùng), trang 403 (`docs/ui/g1-account.html` màn "Không đủ quyền"), mục "Trang quản lý" trong menu tài khoản, sửa `roleLandingPaths` cho BTC.
-- **T3.4** — Lời mời, khai giờ rảnh.
+- **T3.3** — Đặc tả: `plan/tasks/T3.3.md`. Shell A + hội nghị của tôi, tạo, tổng quan (sửa, xóa), ngày và khung nghỉ, phòng (phiên, diễn giả tách sang T3.6 — 2026-11-23). **Kèm (dời từ T1.2):** chặn route cần đăng nhập (`/login?returnUrl=`) và cần quyền (`[MustHavePermission]` phía FE đọc `permissions` của người dùng), trang 403 (`docs/ui/g1-account.html` màn "Không đủ quyền"), mục "Trang quản lý" trong menu tài khoản, sửa `roleLandingPaths` cho BTC.
+- **T3.4** — Lời mời, khai giờ rảnh. Phụ thuộc T3.6 vì dùng chung khung khai giờ rảnh (BTC sửa thay ở T3.6 dựng trước).
 - **T3.5** — dropped 2026-11-06: tự dịch tiếng Anh bằng LLM cần dịch vụ trả phí (Gemini miễn phí giới hạn quá thấp) → Huy chọn bắt buộc nhập tiếng Anh (BR17), sửa trong T3.1.
+- **T3.6** — (tách từ T3.3, 2026-11-23) Track, Phiên (+ drawer phiên: mời / mời lại / gỡ diễn giả), bảng Diễn giả + BTC sửa thay giờ rảnh (modal, component khai giờ rảnh dùng chung với T3.4); thêm mục Phiên, Diễn giả vào sidebar Shell A.
 
 #### G4 — Đăng ký (P1: UC09–UC14)
 
@@ -439,4 +441,9 @@ Chỉ chia task khi P1–P4 xong.
 - 2026-11-18 Kết quả `t32c-check`: thư mục làm việc build 0 cảnh báo; Application 231/231, Infrastructure 29/29; model không đổi; test Api bị ngắt giữa chừng (Ctrl+C) → chạy lại. Bản tham khảo build mới (restore lần đầu) lỗi NU1902 / NU1903: MimeKit 4.18.1 kéo `System.Security.Cryptography.Pkcs` 10.0.0 có 2 lỗ hổng công bố 2026-10-13 (GHSA-846f-f764-76mx, GHSA-2fmv-rv2c-59x7; vá ở 10.0.13) → ghim `System.Security.Cryptography.Pkcs` 10.0.13 trong `ConfHub.Infrastructure.csproj` (bỏ khi MailKit lên bản mới). Tag `ref/T3.2` → `953dc43`; kiểm lại bằng `scratch\t32d-check.cmd`.
 - 2026-11-19 Mục 9 T3.2: thêm dòng **Màn hình (mockup)** đầu mỗi nhóm (nút + trạng thái trong `docs/ui/g3-conference.html`); nhóm 6 đưa Domain giờ rảnh (`SpeakerAvailability`, `AvailabilityMode`, `DayAvailabilityChoice`, `AvailabilityPlan`) lên đầu nhóm (#60–62). Ghi 2 quy ước này vào CLAUDE.md (bước 4 quy trình).
 - 2026-11-19 Đổi tên theo Huy (quy ước đặt tên): biến / tham số chứa `SpeakerAvailability` không gọi là `rows` / `row` nữa → `availabilities` / `availability` (`oldAvailabilities`, `newAvailabilities`, `dayAvailabilities`, `allAvailabilities`, `speakerAvailabilities`); `AvailabilityPlan.ToRows` → `ToAvailabilities`. Sửa cả code Huy đã gõ lẫn bản tham khảo; tag `ref/T3.2` cập nhật.
-- 2026-11-23 T3.2 → `done`: Huy xem hết các nhóm (gõ lại nhóm 0–2 và một phần nhóm 6, còn lại đọc và hỏi). Claude so thư mục làm việc với `ref/T3.2`: chỉ khác cách viết ở 7 file Huy gõ (tên tham số, comment, dòng trống, chuỗi `.Where().Select()`), không thiếu / thừa file. Kiểm cuối `scratch\t32-final-check.cmd`: build 0 cảnh báo, model không đổi so với migration, Application 231/231, Infrastructure 29/29, Api 82/82. Huy commit + merge `--no-ff` vào `main`.
+- 2026-11-23 T3.2 → `done`: Huy xem hết các nhóm (gõ lại nhóm 0–2 và một phần nhóm 6, còn lại đọc và hỏi). Claude so thư mục làm việc với `ref/T3.2`: chỉ khác cách viết ở 7 file Huy gõ (tên tham số, comment, dòng trống, chuỗi `.Where().Select()`), không thiếu / thừa file. Kiểm cuối `scratch\t32-final-check.cmd`: build 0 cảnh báo, model không đổi so với migration, Application 231/231, Infrastructure 29/29, Api 82/82. Huy commit `9c317d8` + merge `--no-ff` vào `main` (`4886080`); Claude kiểm: `main` sạch, nhánh đã merge. Báo cáo tuần G-3 phần 1 (T3.1), phần 2 (T3.2) ở `scratch/bao-cao-tuan-G3-phan*.md`.
+- 2026-11-23 T3.3 → `spec`. Huy chốt **tách T3.3**: T3.3 = Shell A, chặn route (đăng nhập + quyền) + trang 403 (`/forbidden`, Shell B), mục "Trang quản lý", `roleLandingPaths` BTC → `/manage/conferences`, 5 màn (Hội nghị của tôi, Tạo, Tổng quan, Ngày và khung nghỉ, Phòng); task mới **T3.6** = Track, Phiên, mời diễn giả, bảng Diễn giả + sửa thay giờ rảnh; T3.4 phụ thuộc T3.6. Claude chọn trong đặc tả: thêm `dayjs` vào `package.json` (đang chỉ có gián tiếp qua antd); hạn đăng ký gửi kèm `+07:00`, nhận UTC, hiển thị theo giờ nơi tổ chức (hằng `VENUE_UTC_OFFSET_MINUTES` khớp `Venue:TimeZoneId`); mọi mutation invalidate khóa cha `["conferences"]`; số liệu Tổng quan tính từ 3 query có sẵn (chi tiết, phòng, phiên) — không thêm API; form Tổng quan có thêm 2 ô mô tả (mockup thiếu, API sửa có); khung nghỉ chồng kiểm ở FE để báo tên khung bị chồng. Chờ Huy duyệt.
+- 2026-11-25 Huy duyệt T3.3 → Claude tự code trên nhánh `task/T3.3-fe-shell-a` (chạy format / lint / typecheck / test / build trong máy ảo: bản sao `fe` + `npm ci` riêng). Xong: chặn route + 403, Shell A, 5 màn (Hội nghị của tôi, Tạo, Tổng quan, Ngày và khung nghỉ, Phòng), thêm `dayjs`. Thử thật trên trình duyệt tích hợp (API + `npm run dev` ở máy Huy) phát hiện và sửa: lịch antd vẫn tiếng Anh (lỗi từ T1.3: `antd/locale/vi_VN` là CommonJS → import `antd/es/locale`); đăng nhập không về được `returnUrl` (`AuthCard` `guestOnly` chuyển `/` trước `useLogin` → chuyển về cùng đích); đăng xuất ở trang quản lý bị đưa sang `/login` (`clearSessionByLogout` + `isSessionEndedByLogout`); nút link màu xanh dương → `colorLink` = màu chính; ô giờ phải bấm OK → `needConfirm={false}`; hộp nhập liệu `maskClosable={false}` + Enter là lưu; tiêu đề ngày bị cắt ở màn hẹp. `useFormErrors` thêm `options` (`fieldNames`, `codeFields`). Backend chưa có mã `ConferenceNotDraft` / `ConferenceFinished` (G3 luôn `Draft`) → FE chỉ ẩn nút xóa. Kết quả: format, lint 0 cảnh báo, typecheck, test 42/42 (8 file), build đạt. Viết mục 9 (5 nhóm theo use case, 66 mục), gắn tag `ref/T3.3`. T3.3 → `ui-test`.
+- 2026-11-25 Huy chạy `scratch\t33-check.cmd` trên máy: format, lint, typecheck, build đạt; test 40/42: (1) 1 test chặn route quá 5 giây (máy Windows chạy chậm hơn, cả bộ ~200 giây) → thêm thời gian chờ 30 giây cho các test giao diện G3; (2) ngày tiếng Anh lệch 1 ngày khi test trước đổi múi giờ máy (Windows giữ múi giờ cũ cho `Intl`) → `dateText.ts` định dạng ngày không giờ theo UTC (`toUtcDate`, `timeZone: "UTC"`), test kiểm thêm ở nhiều múi giờ. Gắn lại tag `ref/T3.3`.
+- 2026-11-25 Huy chạy lại `scratch\t33-check.cmd`: format, lint, typecheck, build đạt; test 42/42 (8 file, ~255 giây trên máy Windows). Chờ Huy thử giao diện (mục 7) và gõ lại (mục 9).
+- 2026-11-26 T3.3 → `done`: Huy xem hết 5 nhóm (đọc + hỏi: `AuthCard` / `<Navigate>` chuyển trang trong effect, cách viết form + rule trả `Promise`, `useFormErrors`, thanh thời gian ngày, state `breakModal`), chỉ sửa comment đầu `useFormErrors.ts`. Claude so thư mục làm việc với `ref/T3.3`: chỉ khác comment đó và nhật ký này; chạy lại format, lint, typecheck, test 42/42 đạt. Dời `.git/index.lock` rỗng do lệnh đọc git của Claude để lại sang `.git/stale-index-lock-t33` (Huy xóa được). Huy commit + merge `--no-ff` vào `main`.

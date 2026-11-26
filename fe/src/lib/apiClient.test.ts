@@ -5,7 +5,7 @@ import { apiClient, refreshSession } from "./apiClient";
 import { ApiError, isApiError } from "./apiError";
 import { clearSession, getSession, setSession } from "./authSession";
 import type { SessionResponse } from "@/lib/authSession";
-import { resolvePostLoginPath } from "@/features/auth/roleLandingPaths";
+import { resolvePostLoginPath, roleLandingPaths } from "@/features/auth/roleLandingPaths";
 import { forgotPassword, logout } from "@/features/auth/api";
 import { apiMock } from "@/test/apiMock";
 
@@ -242,7 +242,7 @@ describe("apiClient và điều hướng", () => {
     expect(apiMock.history.get).toHaveLength(2);
   });
 
-  it("chỉ nhận returnUrl nội bộ, mọi vai trò hiện về trang chủ", () => {
+  it("chỉ nhận returnUrl nội bộ, không có thì về trang đầu của vai trò", () => {
     expect(resolvePostLoginPath(session.user, "/conferences?id=1#schedule")).toBe(
       "/conferences?id=1#schedule",
     );
@@ -253,10 +253,15 @@ describe("apiClient và điều hướng", () => {
       "/\\evil.com",
       "/\n/evil.com",
     ]) {
-      expect(resolvePostLoginPath(session.user, returnUrl)).toBe("/");
+      expect(resolvePostLoginPath(session.user, returnUrl)).toBe(
+        roleLandingPaths[session.user.role],
+      );
     }
-    for (const role of ["Attendee", "Organizer", "Supplier", "Staff", "Admin"] as const) {
+    for (const role of ["Attendee", "Supplier", "Staff", "Admin"] as const) {
       expect(resolvePostLoginPath({ ...session.user, role }, null)).toBe("/");
     }
+    expect(resolvePostLoginPath({ ...session.user, role: "Organizer" }, null)).toBe(
+      "/manage/conferences",
+    );
   });
 });

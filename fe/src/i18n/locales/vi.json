@@ -20,7 +20,8 @@
     "loading": "Đang tải",
     "userMenu": {
       "label": "Tài khoản của {{name}}",
-      "logout": "Đăng xuất"
+      "logout": "Đăng xuất",
+      "manage": "Trang quản lý"
     },
     "resendCountdown": "Gửi lại email xác thực ({{seconds}}s)",
     "verifyEmail": {
@@ -129,7 +130,20 @@
     "organization": "Đơn vị không được vượt quá 200 ký tự.",
     "passwordMax": "Mật khẩu không được vượt quá 128 ký tự.",
     "FullNameLength": "Họ tên từ 2 đến 100 ký tự",
-    "EmailValidator": "Email không đúng định dạng"
+    "EmailValidator": "Email không đúng định dạng",
+    "maxLength": "Tối đa {{max}} ký tự.",
+    "NameViLength": "Tên tiếng Việt bắt buộc, tối đa 200 ký tự.",
+    "NameEnLength": "Tên tiếng Anh bắt buộc, tối đa 200 ký tự.",
+    "NameLength": "Tên bắt buộc và không quá độ dài cho phép.",
+    "DescriptionViLength": "Mô tả tiếng Việt tối đa 4000 ký tự.",
+    "DescriptionEnLength": "Mô tả tiếng Anh tối đa 4000 ký tự.",
+    "VenueLength": "Địa điểm bắt buộc, tối đa 300 ký tự.",
+    "TranslationRequired": "Đã nhập bản kia thì phải nhập cả bản này.",
+    "EndDateBeforeStart": "Ngày kết thúc phải từ ngày bắt đầu trở đi.",
+    "QuarterHourStep": "Giờ phải là bội số của 15 phút.",
+    "EndNotAfterStart": "Giờ kết thúc phải sau giờ bắt đầu.",
+    "DayTooShort": "Mỗi ngày dài ít nhất 60 phút.",
+    "CapacityRange": "Sức chứa từ 1 đến 10 000."
   },
   "errors": {
     "Validation": "Vui lòng kiểm tra các thông tin đã nhập.",
@@ -152,6 +166,168 @@
     "AccountPending": "Tài khoản đang chờ quản trị viên duyệt. Bạn sẽ nhận email khi được duyệt.",
     "AccountLocked": "Tài khoản đã bị khóa. Vui lòng liên hệ quản trị viên.",
     "TooManyRequests": "Bạn thao tác quá nhanh. Vui lòng thử lại sau ít phút.",
-    "SessionExpired": "Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại."
+    "SessionExpired": "Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.",
+    "InvalidTimeRange": "Khoảng giờ không hợp lệ.",
+    "DayDateTaken": "Hội nghị đã có ngày này.",
+    "TooManyDays": "Hội nghị có tối đa 14 ngày.",
+    "DayInPast": "Ngày tổ chức không được ở quá khứ.",
+    "LastDayRequired": "Hội nghị phải còn ít nhất 1 ngày.",
+    "RegistrationCloseAfterStart": "Hạn đăng ký phải trước giờ bắt đầu ngày đầu tiên.",
+    "RegistrationCloseInPast": "Hạn đăng ký phải ở tương lai.",
+    "BreakOutsideDay": "Khung nghỉ phải nằm trong giờ của ngày.",
+    "BreakOverlap": "Khung nghỉ chồng với khung nghỉ khác trong ngày.",
+    "RoomNameTaken": "Hội nghị đã có phòng tên này."
+  },
+  "common": {
+    "cancel": "Hủy",
+    "save": "Lưu",
+    "edit": "Sửa",
+    "delete": "Xóa",
+    "actions": "Thao tác"
+  },
+  "shellA": {
+    "menuLabel": "Menu quản lý",
+    "openMenu": "Mở menu",
+    "conferences": "Hội nghị",
+    "allConferences": "Tất cả hội nghị",
+    "overview": "Tổng quan",
+    "days": "Ngày và khung nghỉ",
+    "rooms": "Phòng"
+  },
+  "forbidden": {
+    "title": "Bạn không có quyền truy cập",
+    "subtitle": "Trang này cần quyền mà vai trò của bạn không có.",
+    "backHome": "Về trang chủ"
+  },
+  "conference": {
+    "status": {
+      "Draft": "Nháp",
+      "RegistrationOpen": "Đang mở đăng ký",
+      "RegistrationClosed": "Đã đóng đăng ký",
+      "Scheduled": "Đã xếp lịch",
+      "Finished": "Đã kết thúc"
+    },
+    "fields": {
+      "nameVi": "Tên (tiếng Việt)",
+      "nameEn": "Tên (tiếng Anh)",
+      "descriptionVi": "Mô tả (tiếng Việt, tùy chọn)",
+      "descriptionEn": "Mô tả (tiếng Anh)",
+      "venue": "Địa điểm",
+      "dates": "Ngày tổ chức (từ – đến)",
+      "datesHint": "Tối đa 14 ngày. Sửa giờ từng ngày sau khi tạo.",
+      "dayHours": "Giờ mặc định mỗi ngày",
+      "registrationCloseAt": "Hạn đăng ký",
+      "requireApproval": "Cần ban tổ chức duyệt đăng ký tham dự",
+      "requireApprovalHint": "Tắt thì đăng ký được duyệt tự động (cấu hình ở nhóm Đăng ký)."
+    },
+    "placeholders": {
+      "nameVi": "Công nghệ Xanh 2026",
+      "nameEn": "Green Tech 2026",
+      "descriptionVi": "Hội nghị về công nghệ cho phát triển bền vững…",
+      "descriptionEn": "Bắt buộc khi đã nhập mô tả tiếng Việt",
+      "venue": "Hội trường A, ĐH Bách khoa Hà Nội"
+    },
+    "notFoundTitle": "Không tìm thấy hội nghị",
+    "notFoundSubtitle": "Hội nghị không tồn tại hoặc không do bạn tổ chức.",
+    "backToList": "Về danh sách hội nghị",
+    "retry": "Thử lại"
+  },
+  "conferences": {
+    "list": {
+      "title": "Hội nghị của tôi",
+      "create": "Tạo hội nghị",
+      "rooms": "phòng",
+      "sessions": "phiên",
+      "acceptedSpeakers": "DG nhận lời",
+      "open": "Mở",
+      "openNamed": "Mở {{name}}",
+      "emptyTitle": "Bạn chưa có hội nghị nào",
+      "emptyDescription": "Tạo hội nghị đầu tiên, khai ngày tổ chức, phòng và phiên trình bày."
+    },
+    "create": {
+      "title": "Tạo hội nghị",
+      "general": "Thông tin chung",
+      "time": "Thời gian",
+      "submit": "Tạo hội nghị",
+      "success": "Đã tạo hội nghị."
+    },
+    "overview": {
+      "days": "ngày tổ chức",
+      "rooms": "phòng · {{seats}} chỗ",
+      "sessions": "phiên · {{count}} cần xem",
+      "speakers": "diễn giả đã nhận lời",
+      "info": "Thông tin hội nghị",
+      "daysNote": "Ngày tổ chức sửa ở mục \"Ngày và khung nghỉ\".",
+      "save": "Lưu thay đổi",
+      "saved": "Đã lưu thay đổi.",
+      "delete": "Xóa hội nghị"
+    },
+    "delete": {
+      "title": "Xóa hội nghị \"{{name}}\"?",
+      "description": "Xóa vĩnh viễn {{days}} ngày, {{breaks}} khung nghỉ, {{rooms}} phòng, {{tracks}} track, {{sessions}} phiên, {{invitations}} lời mời và giờ rảnh đã khai. Chỉ hội nghị ở trạng thái Nháp mới xóa được.",
+      "confirmLabel": "Gõ lại tên hội nghị để xác nhận",
+      "success": "Đã xóa hội nghị."
+    }
+  },
+  "days": {
+    "title": "Ngày và khung nghỉ",
+    "addDay": "Thêm ngày",
+    "hint": "Thuật toán chỉ xếp phiên trong giờ của ngày và không xếp vắt qua khung nghỉ. Mọi giờ là bội số của 15 phút.",
+    "dayTitle": "Ngày {{number}} · {{weekday}} {{date}}",
+    "editDayNamed": "Sửa {{name}}",
+    "noBreaks": "Chưa có khung nghỉ",
+    "addBreak": "Khung nghỉ",
+    "addDayTitle": "Thêm ngày",
+    "editDayTitle": "Sửa Ngày {{number}}",
+    "saved": "Đã lưu ngày.",
+    "deleteDayTitle": "Xóa Ngày {{number}} ({{date}})?",
+    "deleteDayWarning": "Xóa kèm {{items}}.",
+    "deleteDayBreaks_one": "{{count}} khung nghỉ",
+    "deleteDayBreaks_other": "{{count}} khung nghỉ",
+    "deleteDayAvailabilities_one": "{{count}} khoảng giờ rảnh diễn giả đã khai cho ngày này",
+    "deleteDayAvailabilities_other": "{{count}} khoảng giờ rảnh diễn giả đã khai cho ngày này",
+    "and": " và ",
+    "deleteDayNothing": "Ngày này chưa có khung nghỉ hay giờ rảnh nào.",
+    "dayDeleted": "Đã xóa ngày.",
+    "addBreakTitle": "Thêm khung nghỉ · Ngày {{number}}",
+    "editBreakTitle": "Sửa khung nghỉ · Ngày {{number}}",
+    "breakSaved": "Đã lưu khung nghỉ.",
+    "deleteBreakTitle": "Xóa khung nghỉ \"{{name}}\"?",
+    "breakDeleted": "Đã xóa khung nghỉ.",
+    "breakOverlapWith": "Khung nghỉ chồng với \"{{name}}\" ({{startTime}} – {{endTime}})",
+    "dayHoursHint": "Trong giờ của ngày: {{startTime}} – {{endTime}}",
+    "fields": {
+      "date": "Ngày",
+      "hours": "Giờ",
+      "breakName": "Tên khung nghỉ",
+      "breakHours": "Giờ"
+    },
+    "placeholders": {
+      "breakName": "Nghỉ trưa"
+    }
+  },
+  "rooms": {
+    "title": "Phòng",
+    "add": "Thêm phòng",
+    "count": "phòng",
+    "totalSeats": "tổng số chỗ",
+    "largest": "phòng lớn nhất",
+    "largestNamed": "phòng lớn nhất ({{name}})",
+    "empty": "Chưa có phòng nào",
+    "equipmentNote": "Thiết bị sẵn có tại phòng (máy chiếu, micro…) khai ở nhóm Dịch vụ (G6).",
+    "addTitle": "Thêm phòng",
+    "editTitle": "Sửa phòng",
+    "saved": "Đã lưu phòng.",
+    "deleteTitle": "Xóa phòng \"{{name}}\"?",
+    "deleted": "Đã xóa phòng.",
+    "seats": "chỗ",
+    "capacityHint": "1 – 10 000",
+    "fields": {
+      "name": "Tên phòng",
+      "capacity": "Sức chứa"
+    },
+    "placeholders": {
+      "name": "P101"
+    }
   }
 }

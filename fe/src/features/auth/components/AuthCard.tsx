@@ -1,9 +1,11 @@
 // AuthCard.tsx — component khung thẻ giữa trang cho các trang tài khoản.
-// Chứa tiêu đề, mô tả, nội dung; trang chỉ dành cho khách tự chuyển về trang chủ khi có phiên.
+// Chứa tiêu đề, mô tả, nội dung; trang chỉ dành cho khách tự chuyển đi khi đã có phiên
+// (về returnUrl nếu có, không thì trang đầu của vai trò — cùng đích với useLogin).
 import type { ReactNode } from "react";
 import { Card, Flex, Typography, theme } from "antd";
-import { Navigate } from "react-router";
+import { Navigate, useSearchParams } from "react-router";
 import { useAuthSession } from "../hooks/useAuthSession";
+import { resolvePostLoginPath } from "../roleLandingPaths";
 
 type AuthCardProps = {
   title: string;
@@ -15,9 +17,14 @@ type AuthCardProps = {
 export function AuthCard({ title, description, guestOnly = false, children }: AuthCardProps) {
   const session = useAuthSession();
   const { token } = theme.useToken();
+  const [searchParams] = useSearchParams();
 
+  // Đăng nhập xong trang này vẽ lại trước khi useLogin kịp chuyển trang → phải chuyển về cùng
+  // một đích, nếu không sẽ đè mất returnUrl.
   if (guestOnly && session) {
-    return <Navigate to="/" replace />;
+    return (
+      <Navigate to={resolvePostLoginPath(session.user, searchParams.get("returnUrl"))} replace />
+    );
   }
 
   return (

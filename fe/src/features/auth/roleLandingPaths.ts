@@ -1,12 +1,12 @@
 // roleLandingPaths.ts — bảng điều hướng sau đăng nhập của nhóm tài khoản.
-// useLogin dùng hàm thuần này; chỉ đổi bảng khi các shell quản lý đã được triển khai.
+// Vai trò chưa có trang riêng thì về trang chủ; nhóm sau có shell mới chỉ cần sửa bảng.
 import type { CurrentUser, RoleCode } from "@/lib/authSession";
 
 // ---------------- TRANG MẶC ĐỊNH THEO VAI TRÒ ----------------
 
 export const roleLandingPaths: Record<RoleCode, string> = {
   Attendee: "/",
-  Organizer: "/",
+  Organizer: "/manage/conferences",
   Supplier: "/",
   Staff: "/",
   Admin: "/",

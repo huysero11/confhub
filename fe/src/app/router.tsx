@@ -1,19 +1,30 @@
 // router.tsx — khai báo các route của ứng dụng (react-router).
 // Chứa: appRoutes (danh sách route, test dùng lại) và router (bản dùng thật, theo địa chỉ trình duyệt).
-import { createBrowserRouter, type RouteObject } from "react-router";
+import { createBrowserRouter, Navigate, type RouteObject } from "react-router";
+import { ShellA } from "@/layouts/ShellA/ShellA";
 import { ShellB } from "@/layouts/ShellB/ShellB";
 import { HomePage } from "@/pages/HomePage";
 import { NotFoundPage } from "@/pages/NotFoundPage";
+import { ForbiddenPage } from "@/pages/ForbiddenPage";
 import { RegisterPage } from "@/features/auth/pages/RegisterPage";
 import { CheckEmailPage } from "@/features/auth/pages/CheckEmailPage";
 import { VerifyEmailPage } from "@/features/auth/pages/VerifyEmailPage";
 import { LoginPage } from "@/features/auth/pages/LoginPage";
 import { ForgotPasswordPage } from "@/features/auth/pages/ForgotPasswordPage";
 import { ResetPasswordPage } from "@/features/auth/pages/ResetPasswordPage";
+import { RequireAuth } from "@/features/auth/components/RequireAuth";
+import { RequirePermission } from "@/features/auth/components/RequirePermission";
+import { Permissions } from "@/features/auth/permissions";
+import { MyConferencesPage } from "@/features/conferences/pages/MyConferencesPage";
+import { CreateConferencePage } from "@/features/conferences/pages/CreateConferencePage";
+import { ConferenceOverviewPage } from "@/features/conferences/pages/ConferenceOverviewPage";
+import { ConferenceDaysPage } from "@/features/conferences/pages/ConferenceDaysPage";
+import { RoomsPage } from "@/features/rooms/pages/RoomsPage";
 
 // ---------------- DANH SÁCH ROUTE ----------------
 
 export const appRoutes: RouteObject[] = [
+  // Trang công khai / người tham dự (Shell B)
   {
     path: "/",
     element: <ShellB />,
@@ -30,7 +41,43 @@ export const appRoutes: RouteObject[] = [
       { path: "forgot-password", element: <ForgotPasswordPage /> },
       { path: "reset-password", element: <ResetPasswordPage /> },
 
+      // Đã đăng nhập nhưng thiếu quyền
+      { path: "forbidden", element: <ForbiddenPage /> },
+
       // Đường dẫn không khớp route nào
+      { path: "*", element: <NotFoundPage /> },
+    ],
+  },
+
+  // Trang quản lý (Shell A): phải đăng nhập và có quyền quản lý hội nghị
+  {
+    path: "/manage",
+    element: (
+      <RequireAuth>
+        <RequirePermission permission={Permissions.ConferenceManage}>
+          <ShellA />
+        </RequirePermission>
+      </RequireAuth>
+    ),
+    children: [
+      { index: true, element: <Navigate to="conferences" replace /> },
+
+      // Hội nghị của tôi và tạo hội nghị
+      { path: "conferences", element: <MyConferencesPage /> },
+      { path: "conferences/new", element: <CreateConferencePage /> },
+
+      // Các mục trong một hội nghị
+      { path: "conferences/:conferenceId", element: <ConferenceOverviewPage /> },
+      { path: "conferences/:conferenceId/days", element: <ConferenceDaysPage /> },
+      {
+        path: "conferences/:conferenceId/rooms",
+        element: (
+          <RequirePermission permission={Permissions.RoomManage}>
+            <RoomsPage />
+          </RequirePermission>
+        ),
+      },
+
       { path: "*", element: <NotFoundPage /> },
     ],
   },
