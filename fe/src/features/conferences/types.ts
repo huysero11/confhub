@@ -84,21 +84,3 @@ export type BreakSlotRequest = {
   startTime: string;
   endTime: string;
 };
-
-// ---------- SỐ LIỆU TỔNG QUAN ----------
-
-// Chỉ các trường Tổng quan cần đếm; màn Track / Phiên (T3.6) khai kiểu đầy đủ.
-export type TrackSummary = {
-  id: string;
-};
-
-export type SessionSummary = {
-  id: string;
-  warnings: string[];
-  speakers: SessionSpeakerSummary[];
-};
-
-export type SessionSpeakerSummary = {
-  speakerId: string;
-  invitationStatus: string;
-};

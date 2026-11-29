@@ -1,5 +1,5 @@
 // api.ts — gọi API quản lý hội nghị, ngày, khung nghỉ (mỗi hàm một endpoint).
-// Quyền: Conference.Manage; riêng track, phiên (chỉ để đếm ở Tổng quan) cần Session.Manage.
+// Quyền: Conference.Manage.
 import { apiClient } from "@/lib/apiClient";
 import type {
   BreakSlotRequest,
@@ -9,8 +9,6 @@ import type {
   ConferenceListItem,
   CreateConferenceRequest,
   CreatedIdResponse,
-  SessionSummary,
-  TrackSummary,
 } from "./types";
 
 const conferencesPath = "/manage/conferences";
@@ -81,20 +79,4 @@ export async function updateBreak(
 
 export async function deleteBreak(conferenceId: string, dayId: string, breakId: string) {
   await apiClient.delete(`${conferencesPath}/${conferenceId}/days/${dayId}/breaks/${breakId}`);
-}
-
-// ---------- TRACK, PHIÊN (ĐẾM Ở TỔNG QUAN) ----------
-
-export async function getTrackSummaries(conferenceId: string) {
-  const response = await apiClient.get<TrackSummary[]>(`${conferencesPath}/${conferenceId}/tracks`);
-
-  return response.data;
-}
-
-export async function getSessionSummaries(conferenceId: string) {
-  const response = await apiClient.get<SessionSummary[]>(
-    `${conferencesPath}/${conferenceId}/sessions`,
-  );
-
-  return response.data;
 }

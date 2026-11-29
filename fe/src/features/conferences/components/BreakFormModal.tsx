@@ -132,9 +132,6 @@ export function BreakFormModal({
             style={{ width: "100%" }}
           />
         </Form.Item>
-
-        {/* Nút gửi ẩn: nhấn Enter trong ô là lưu (nút Lưu thật nằm ở chân hộp, ngoài form) */}
-        <button type="submit" hidden />
       </Form>
     </Modal>
   );

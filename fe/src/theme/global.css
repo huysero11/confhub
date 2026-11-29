@@ -10,3 +10,21 @@ body {
   margin: 0;
   font-variant-numeric: tabular-nums;
 }
+
+/* Màu track (PROJECT.md mục 9): track thứ i dùng --track-i. Chọn để phân biệt được khi in đen trắng
+   và với người mù màu; bản tối sáng hơn để đọc được trên nền tối (ThemeProvider gắn data-theme). */
+:root {
+  --track-1: #1f6f8b;
+  --track-2: #7a4e9e;
+  --track-3: #a25a2a;
+  --track-4: #2f7050;
+  --track-5: #8c3b54;
+}
+
+:root[data-theme="dark"] {
+  --track-1: #6fb6d0;
+  --track-2: #b492d8;
+  --track-3: #d69a6b;
+  --track-4: #6fb894;
+  --track-5: #d08aa0;
+}

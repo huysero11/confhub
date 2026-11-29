@@ -20,6 +20,8 @@ import { CreateConferencePage } from "@/features/conferences/pages/CreateConfere
 import { ConferenceOverviewPage } from "@/features/conferences/pages/ConferenceOverviewPage";
 import { ConferenceDaysPage } from "@/features/conferences/pages/ConferenceDaysPage";
 import { RoomsPage } from "@/features/rooms/pages/RoomsPage";
+import { SessionsPage } from "@/features/sessions/pages/SessionsPage";
+import { SpeakersPage } from "@/features/speakers/pages/SpeakersPage";
 
 // ---------------- DANH SÁCH ROUTE ----------------
 
@@ -74,6 +76,22 @@ export const appRoutes: RouteObject[] = [
         element: (
           <RequirePermission permission={Permissions.RoomManage}>
             <RoomsPage />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: "conferences/:conferenceId/sessions",
+        element: (
+          <RequirePermission permission={Permissions.SessionManage}>
+            <SessionsPage />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: "conferences/:conferenceId/speakers",
+        element: (
+          <RequirePermission permission={Permissions.SpeakerManage}>
+            <SpeakersPage />
           </RequirePermission>
         ),
       },
