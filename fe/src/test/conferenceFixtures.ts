@@ -4,6 +4,7 @@ import type { SessionResponse } from "@/lib/authSession";
 import type { ConferenceDetail, ConferenceListItem } from "@/features/conferences/types";
 import type { SessionDetail, SessionListItem, Track } from "@/features/sessions/types";
 import type { Availability, ConferenceSpeaker } from "@/features/speakers/types";
+import type { MyConferenceInvitations } from "@/features/speaking/types";
 
 export const organizerSession: SessionResponse = {
   accessToken: "organizer-token",
@@ -210,5 +211,63 @@ export const conferenceSpeakers: ConferenceSpeaker[] = [
       },
     ],
     availability: undeclaredAvailability,
+  },
+];
+
+// ---------- LỜI MỜI CỦA DIỄN GIẢ (T3.4) ----------
+
+// Hội nghị 1: 1 lời mời chờ phản hồi (có đồng diễn giả), 1 đã nhận lời (90 phút);
+// hội nghị 2: chỉ có lời mời đã từ chối → không khai giờ rảnh được.
+export const myInvitations: MyConferenceInvitations[] = [
+  {
+    conferenceId: "conf-1",
+    nameVi: "Công nghệ Xanh 2027",
+    nameEn: "Green Tech 2027",
+    venue: "Hội trường A",
+    firstDate: "2027-12-02",
+    lastDate: "2027-12-03",
+    canDeclareAvailability: true,
+    availabilityDeclared: false,
+    sessions: [
+      {
+        sessionId: "session-1",
+        titleVi: "AI trong nông nghiệp",
+        titleEn: "AI in agriculture",
+        durationMinutes: 60,
+        track: { nameVi: "Công nghệ", nameEn: "Technology", colorIndex: 0 },
+        myStatus: "Pending",
+        coSpeakers: [{ fullName: "Nguyễn Hoa", invitationStatus: "Pending" }],
+      },
+      {
+        sessionId: "session-2",
+        titleVi: "Blockchain cho tín chỉ carbon",
+        titleEn: "Blockchain for carbon credits",
+        durationMinutes: 90,
+        track: null,
+        myStatus: "Accepted",
+        coSpeakers: [],
+      },
+    ],
+  },
+  {
+    conferenceId: "conf-2",
+    nameVi: "Hội thảo Dữ liệu mở 2028",
+    nameEn: "Open Data Workshop 2028",
+    venue: "Trung tâm Hội nghị Quốc gia",
+    firstDate: "2028-01-15",
+    lastDate: "2028-01-15",
+    canDeclareAvailability: false,
+    availabilityDeclared: false,
+    sessions: [
+      {
+        sessionId: "session-9",
+        titleVi: "Dữ liệu mở cho nông nghiệp",
+        titleEn: "Open data for agriculture",
+        durationMinutes: 45,
+        track: null,
+        myStatus: "Declined",
+        coSpeakers: [],
+      },
+    ],
   },
 ];

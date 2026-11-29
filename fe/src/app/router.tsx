@@ -22,6 +22,8 @@ import { ConferenceDaysPage } from "@/features/conferences/pages/ConferenceDaysP
 import { RoomsPage } from "@/features/rooms/pages/RoomsPage";
 import { SessionsPage } from "@/features/sessions/pages/SessionsPage";
 import { SpeakersPage } from "@/features/speakers/pages/SpeakersPage";
+import { MySpeakingPage } from "@/features/speaking/pages/MySpeakingPage";
+import { MyAvailabilityPage } from "@/features/speaking/pages/MyAvailabilityPage";
 
 // ---------------- DANH SÁCH ROUTE ----------------
 
@@ -42,6 +44,24 @@ export const appRoutes: RouteObject[] = [
       { path: "login", element: <LoginPage /> },
       { path: "forgot-password", element: <ForgotPasswordPage /> },
       { path: "reset-password", element: <ResetPasswordPage /> },
+
+      // Diễn giả (không phải vai trò): ai đăng nhập cũng vào được, chỉ thấy lời mời của mình
+      {
+        path: "me/speaking",
+        element: (
+          <RequireAuth>
+            <MySpeakingPage />
+          </RequireAuth>
+        ),
+      },
+      {
+        path: "me/speaking/:conferenceId/availability",
+        element: (
+          <RequireAuth>
+            <MyAvailabilityPage />
+          </RequireAuth>
+        ),
+      },
 
       // Đã đăng nhập nhưng thiếu quyền
       { path: "forbidden", element: <ForbiddenPage /> },

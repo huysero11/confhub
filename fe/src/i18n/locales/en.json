@@ -21,6 +21,7 @@
     "userMenu": {
       "label": "{{name}} account",
       "logout": "Sign out",
+      "speaking": "Speaking invitations",
       "manage": "Management"
     },
     "resendCountdown": "Resend verification email ({{seconds}}s)",
@@ -198,7 +199,8 @@
     "AvailabilityOverlap": "Availability ranges on the same day must not overlap.",
     "NoAvailability": "You cannot choose \"Unavailable\" for every day. If you can't attend, decline the invitation.",
     "DaysMismatch": "The conference days have changed. Reload the page and try again.",
-    "RangeOutsideDay": "Availability ranges must be within the day's hours."
+    "RangeOutsideDay": "Availability ranges must be within the day's hours.",
+    "ConferenceFinished": "The conference has ended and can no longer be changed."
   },
   "common": {
     "cancel": "Cancel",
@@ -479,6 +481,37 @@
     "warnings": {
       "NoRangeLongEnough": "The longest available range is shorter than an accepted session — the algorithm cannot schedule it.",
       "unknown": "Availability needs attention"
+    }
+  },
+  "speaking": {
+    "title": "Speaking invitations",
+    "conferenceMeta": "{{dates}} · {{venue}}",
+    "declareAvailability": "Declare availability",
+    "editAvailability": "Edit availability",
+    "minutes": "{{minutes}} min",
+    "coSpeakers": "Co-speakers:",
+    "accept": "Accept",
+    "decline": "Decline",
+    "withdraw": "Withdraw",
+    "declineConfirm": "Decline to present this session?",
+    "withdrawConfirm": "Withdraw from this session?",
+    "reinviteNeeded": "You can only present it again if the organizer re-invites you.",
+    "accepted": "Invitation accepted.",
+    "declined": "Invitation declined.",
+    "withdrawn": "You have withdrawn.",
+    "acceptedReminder": "You accepted \"{{title}}\". Please declare when you can attend so the organizer can schedule it.",
+    "toAvailability": "Declare availability →",
+    "declinedHint": "To present again, ask the organizer to re-invite you.",
+    "emptyTitle": "No invitations yet",
+    "emptySubtitle": "When an organizer invites you to speak, the invitation appears here and is sent by email.",
+    "retry": "Try again",
+    "availability": {
+      "unavailableRule": "Days marked \"Not attending\" won't host your sessions.",
+      "longestSession": "Your longest accepted session: {{minutes}} minutes.",
+      "note": "Each save replaces all your availability in this conference. Times use 15-minute steps.",
+      "notFoundTitle": "No matching invitation",
+      "notFoundSubtitle": "You have no pending or accepted invitation in this conference, so you cannot declare availability.",
+      "backToInvitations": "Back to speaking invitations"
     }
   }
 }
