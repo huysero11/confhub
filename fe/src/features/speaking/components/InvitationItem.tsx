@@ -1,0 +1,110 @@
+// InvitationItem.tsx — một dòng lời mời trong thẻ hội nghị: vạch màu track, tiêu đề, thời lượng +
+// track, người cùng trình bày; bên phải nút / nhãn theo trạng thái của tôi (UC06, BR34).
+// Từ chối và rút lui hỏi xác nhận: đã từ chối thì không tự nhận lại được, phải chờ BTC mời lại.
+import { Button, Flex, Popconfirm, Space, Typography, theme } from "antd";
+import { useTranslation } from "react-i18next";
+import { getSessionTitle, getTrackName } from "@/features/sessions/sessionText";
+import { getTrackColorByIndex } from "@/features/sessions/trackColors";
+import { InvitationStatusTag } from "@/features/speakers/components/InvitationStatusTag";
+import type { InvitationResponse, MyInvitation } from "../types";
+
+type InvitationItemProps = {
+  invitation: MyInvitation;
+  isResponding: boolean;
+  onRespond: (response: InvitationResponse) => void;
+};
+
+export function InvitationItem({ invitation, isResponding, onRespond }: InvitationItemProps) {
+  const { t, i18n } = useTranslation();
+  const { token } = theme.useToken();
+
+  // Dòng phụ: "60 phút · Công nghệ" (phiên không có track thì chỉ thời lượng)
+  const metaParts = [t("speaking.minutes", { minutes: invitation.durationMinutes })];
+  if (invitation.track) {
+    metaParts.push(getTrackName(invitation.track, i18n.language));
+  }
+
+  const trackColor = invitation.track
+    ? getTrackColorByIndex(invitation.track.colorIndex)
+    : token.colorTextQuaternary;
+
+  return (
+    <Flex
+      justify="space-between"
+      align="center"
+      wrap
+      gap="middle"
+      style={{
+        borderInlineStart: `${token.lineWidthBold * 2}px solid ${trackColor}`,
+        paddingInlineStart: token.paddingSM,
+      }}
+    >
+      {/* Tiêu đề, thời lượng + track, người cùng trình bày */}
+      <Flex vertical gap="small">
+        <Typography.Text strong>{getSessionTitle(invitation, i18n.language)}</Typography.Text>
+        <Typography.Text type="secondary">{metaParts.join(" · ")}</Typography.Text>
+        {invitation.coSpeakers.length > 0 && (
+          <Space wrap size="small">
+            <Typography.Text>{t("speaking.coSpeakers")}</Typography.Text>
+            {invitation.coSpeakers.map((coSpeaker, index) => (
+              <Space key={index} size="small">
+                <Typography.Text>{coSpeaker.fullName}</Typography.Text>
+                <InvitationStatusTag status={coSpeaker.invitationStatus} />
+              </Space>
+            ))}
+          </Space>
+        )}
+      </Flex>
+
+      {/* Nút / nhãn theo trạng thái của tôi */}
+      {invitation.myStatus === "Pending" && (
+        <Space>
+          <Popconfirm
+            title={t("speaking.declineConfirm")}
+            description={t("speaking.reinviteNeeded")}
+            okText={t("speaking.decline")}
+            cancelText={t("common.cancel")}
+            onConfirm={() => onRespond("Declined")}
+          >
+            <Button size="small" disabled={isResponding}>
+              {t("speaking.decline")}
+            </Button>
+          </Popconfirm>
+          <Button
+            size="small"
+            type="primary"
+            disabled={isResponding}
+            onClick={() => onRespond("Accepted")}
+          >
+            {t("speaking.accept")}
+          </Button>
+        </Space>
+      )}
+
+      {invitation.myStatus === "Accepted" && (
+        <Space>
+          <InvitationStatusTag status="Accepted" />
+          <Popconfirm
+            title={t("speaking.withdrawConfirm")}
+            description={t("speaking.reinviteNeeded")}
+            okText={t("speaking.withdraw")}
+            okButtonProps={{ danger: true }}
+            cancelText={t("common.cancel")}
+            onConfirm={() => onRespond("Declined")}
+          >
+            <Button size="small" danger disabled={isResponding}>
+              {t("speaking.withdraw")}
+            </Button>
+          </Popconfirm>
+        </Space>
+      )}
+
+      {invitation.myStatus === "Declined" && (
+        <Flex vertical align="flex-end" gap="small">
+          <InvitationStatusTag status="Declined" />
+          <Typography.Text type="secondary">{t("speaking.declinedHint")}</Typography.Text>
+        </Flex>
+      )}
+    </Flex>
+  );
+}

@@ -21,6 +21,7 @@
     "userMenu": {
       "label": "Tài khoản của {{name}}",
       "logout": "Đăng xuất",
+      "speaking": "Lời mời trình bày",
       "manage": "Trang quản lý"
     },
     "resendCountdown": "Gửi lại email xác thực ({{seconds}}s)",
@@ -198,7 +199,8 @@
     "AvailabilityOverlap": "Các khoảng giờ rảnh trong một ngày không được chồng nhau.",
     "NoAvailability": "Không thể chọn \"Không tham gia\" cho mọi ngày. Nếu không tham gia được, hãy từ chối lời mời.",
     "DaysMismatch": "Danh sách ngày đã thay đổi. Tải lại trang rồi khai lại.",
-    "RangeOutsideDay": "Khoảng giờ rảnh phải nằm trong giờ của ngày."
+    "RangeOutsideDay": "Khoảng giờ rảnh phải nằm trong giờ của ngày.",
+    "ConferenceFinished": "Hội nghị đã kết thúc, không sửa được nữa."
   },
   "common": {
     "cancel": "Hủy",
@@ -479,6 +481,37 @@
     "warnings": {
       "NoRangeLongEnough": "Khoảng rảnh dài nhất ngắn hơn một phiên đã nhận lời — thuật toán không xếp được phiên đó.",
       "unknown": "Giờ rảnh cần xem lại"
+    }
+  },
+  "speaking": {
+    "title": "Lời mời trình bày",
+    "conferenceMeta": "{{dates}} · {{venue}}",
+    "declareAvailability": "Khai giờ rảnh",
+    "editAvailability": "Sửa giờ rảnh",
+    "minutes": "{{minutes}} phút",
+    "coSpeakers": "Cùng trình bày:",
+    "accept": "Nhận lời",
+    "decline": "Từ chối",
+    "withdraw": "Rút lui",
+    "declineConfirm": "Từ chối trình bày phiên này?",
+    "withdrawConfirm": "Rút lui khỏi phiên này?",
+    "reinviteNeeded": "Sau đó bạn chỉ trình bày lại được khi ban tổ chức mời lại.",
+    "accepted": "Đã nhận lời.",
+    "declined": "Đã từ chối lời mời.",
+    "withdrawn": "Đã rút lui.",
+    "acceptedReminder": "Đã nhận lời trình bày \"{{title}}\". Hãy khai thời gian bạn có thể tham gia để ban tổ chức xếp lịch.",
+    "toAvailability": "Khai giờ rảnh →",
+    "declinedHint": "Muốn trình bày lại, liên hệ ban tổ chức để được mời lại.",
+    "emptyTitle": "Chưa có lời mời nào",
+    "emptySubtitle": "Khi ban tổ chức mời bạn trình bày, lời mời sẽ hiện ở đây và được gửi qua email.",
+    "retry": "Thử lại",
+    "availability": {
+      "unavailableRule": "Ngày chọn \"Không tham gia\" sẽ không được xếp phiên của bạn.",
+      "longestSession": "Phiên bạn đã nhận dài nhất: {{minutes}} phút.",
+      "note": "Mỗi lần lưu thay toàn bộ giờ rảnh của bạn trong hội nghị này. Giờ theo bước 15 phút.",
+      "notFoundTitle": "Không có lời mời phù hợp",
+      "notFoundSubtitle": "Bạn không có lời mời đang chờ hoặc đã nhận trong hội nghị này nên không khai giờ rảnh được.",
+      "backToInvitations": "Về Lời mời trình bày"
     }
   }
 }

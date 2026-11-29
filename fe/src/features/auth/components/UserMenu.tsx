@@ -1,5 +1,6 @@
 // UserMenu.tsx — component menu người dùng ở header của Shell A và Shell B.
-// Hiện tên, email, vai trò, mục "Trang quản lý" (khi có quyền quản lý hội nghị) và đăng xuất.
+// Hiện tên, email, vai trò, mục "Lời mời trình bày" (mọi người — diễn giả không phải vai trò),
+// "Trang quản lý" (khi có quyền quản lý hội nghị) và đăng xuất.
 import { Avatar, Button, Dropdown, Space, Typography, theme, type MenuProps } from "antd";
 import { UserOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
@@ -28,17 +29,23 @@ export function UserMenu() {
     { type: "divider" },
   ];
 
+  // Lời mời trình bày: ai cũng có thể được BTC mời làm diễn giả
+  items.push({
+    key: "speaking",
+    label: t("auth.userMenu.speaking"),
+    onClick: () => void navigate("/me/speaking"),
+  });
+
   // Lối vào trang quản lý (Shell A) cho người có quyền
   if (hasPermission(session.user, Permissions.ConferenceManage)) {
-    items.push(
-      {
-        key: "manage",
-        label: t("auth.userMenu.manage"),
-        onClick: () => void navigate("/manage/conferences"),
-      },
-      { type: "divider" },
-    );
+    items.push({
+      key: "manage",
+      label: t("auth.userMenu.manage"),
+      onClick: () => void navigate("/manage/conferences"),
+    });
   }
+
+  items.push({ type: "divider" });
 
   // Mục đăng xuất
   items.push({

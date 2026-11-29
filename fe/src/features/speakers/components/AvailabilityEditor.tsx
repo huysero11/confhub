@@ -8,6 +8,7 @@ import {
   Card,
   Flex,
   Form,
+  Grid,
   Segmented,
   Space,
   TimePicker,
@@ -151,6 +152,7 @@ type AvailabilityDayCardProps = {
 function AvailabilityDayCard({ form, day, dayIndex }: AvailabilityDayCardProps) {
   const { t, i18n } = useTranslation();
   const rules = useAvailabilityRules();
+  const screens = Grid.useBreakpoint();
   const mode = Form.useWatch(["days", dayIndex, "mode"], form) as AvailabilityMode | undefined;
 
   // Vừa chọn "Một số khung giờ" mà chưa có khoảng nào → thêm sẵn 1 khoảng = giờ của ngày
@@ -186,6 +188,8 @@ function AvailabilityDayCard({ form, day, dayIndex }: AvailabilityDayCardProps) 
         </Flex>
         <Form.Item name={["days", dayIndex, "mode"]} noStyle>
           <Segmented
+            // Màn hẹp (< sm): 3 lựa chọn xếp dọc, xếp ngang sẽ tràn khỏi thẻ
+            vertical={screens.sm === false}
             options={modes.map((value) => ({ value, label: t(`availability.modes.${value}`) }))}
             onChange={(value) => handleModeChange(value as AvailabilityMode)}
           />
