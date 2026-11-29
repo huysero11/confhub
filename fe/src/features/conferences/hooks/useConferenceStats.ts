@@ -1,11 +1,11 @@
 // useConferenceStats.ts — hook gom số liệu của màn Tổng quan và hộp xác nhận xóa hội nghị.
 // Đọc từ 3 API có sẵn (chi tiết, phòng, phiên); số track đọc riêng khi mở hộp xóa.
-import { useQuery } from "@tanstack/react-query";
 import { useRooms } from "@/features/rooms/hooks/useRooms";
 import type { Room } from "@/features/rooms/types";
-import { getSessionSummaries, getTrackSummaries } from "../api";
-import { conferenceKeys } from "../queryKeys";
-import type { ConferenceDetail, SessionSummary } from "../types";
+import { useSessions } from "@/features/sessions/hooks/useSessions";
+import { useTracks } from "@/features/sessions/hooks/useTracks";
+import type { SessionListItem } from "@/features/sessions/types";
+import type { ConferenceDetail } from "../types";
 import { useConference } from "./useConference";
 
 export type ConferenceStats = {
@@ -28,10 +28,7 @@ export type ConferenceStats = {
 export function useConferenceStats(conferenceId: string) {
   const conferenceQuery = useConference(conferenceId);
   const roomsQuery = useRooms(conferenceId);
-  const sessionsQuery = useQuery({
-    queryKey: conferenceKeys.sessions(conferenceId),
-    queryFn: () => getSessionSummaries(conferenceId),
-  });
+  const sessionsQuery = useSessions(conferenceId);
 
   if (!conferenceQuery.data || !roomsQuery.data || !sessionsQuery.data) {
     return null;
@@ -42,10 +39,7 @@ export function useConferenceStats(conferenceId: string) {
 
 // Số track: chỉ hộp xác nhận xóa cần (hộp chỉ được vẽ khi mở → lúc đó mới gọi API).
 export function useTrackCount(conferenceId: string) {
-  const tracksQuery = useQuery({
-    queryKey: conferenceKeys.tracks(conferenceId),
-    queryFn: () => getTrackSummaries(conferenceId),
-  });
+  const tracksQuery = useTracks(conferenceId);
 
   return tracksQuery.data?.length;
 }
@@ -56,7 +50,7 @@ export function useTrackCount(conferenceId: string) {
 function countConferenceStats(
   conference: ConferenceDetail,
   rooms: Room[],
-  sessions: SessionSummary[],
+  sessions: SessionListItem[],
 ): ConferenceStats {
   let breakCount = 0;
   for (const day of conference.days) {

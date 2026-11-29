@@ -2,6 +2,8 @@
 // Ngày ở năm 2027 để luôn "ở tương lai" so với lúc chạy test.
 import type { SessionResponse } from "@/lib/authSession";
 import type { ConferenceDetail, ConferenceListItem } from "@/features/conferences/types";
+import type { SessionDetail, SessionListItem, Track } from "@/features/sessions/types";
+import type { Availability, ConferenceSpeaker } from "@/features/speakers/types";
 
 export const organizerSession: SessionResponse = {
   accessToken: "organizer-token",
@@ -74,3 +76,139 @@ export const conferenceListItem: ConferenceListItem = {
 };
 
 export const conferencePath = "/manage/conferences/conf-1";
+
+// ---------- TRACK, PHIÊN, DIỄN GIẢ (T3.6) ----------
+
+export const tracks: Track[] = [
+  { id: "track-1", nameVi: "Công nghệ", nameEn: "Technology" },
+  { id: "track-2", nameVi: "Kinh tế", nameEn: "Economy" },
+];
+
+export const sessionList: SessionListItem[] = [
+  {
+    id: "session-1",
+    titleVi: "AI trong nông nghiệp",
+    titleEn: "AI in agriculture",
+    trackId: "track-1",
+    durationMinutes: 60,
+    expectedSize: null,
+    speakers: [
+      { speakerId: "speaker-1", fullName: "Trần Long", invitationStatus: "Accepted" },
+      { speakerId: "speaker-2", fullName: "Nguyễn Hoa", invitationStatus: "Pending" },
+    ],
+    warnings: [],
+  },
+  {
+    id: "session-2",
+    titleVi: "Kinh tế tuần hoàn",
+    titleEn: "Circular economy",
+    trackId: "track-2",
+    durationMinutes: 240,
+    expectedSize: 150,
+    speakers: [{ speakerId: "speaker-3", fullName: "Phạm Bình", invitationStatus: "Declined" }],
+    warnings: ["NoRoomBigEnough", "NoSlotLongEnough", "NoAcceptedSpeaker"],
+  },
+];
+
+export const sessionDetail: SessionDetail = {
+  id: "session-1",
+  titleVi: "AI trong nông nghiệp",
+  titleEn: "AI in agriculture",
+  abstractVi: null,
+  abstractEn: null,
+  trackId: "track-1",
+  durationMinutes: 60,
+  expectedSize: null,
+  speakers: [
+    {
+      speakerId: "speaker-1",
+      fullName: "Trần Long",
+      email: "long@vidu.com",
+      organization: "ĐH Nông nghiệp",
+      invitationStatus: "Accepted",
+    },
+    {
+      speakerId: "speaker-3",
+      fullName: "Phạm Bình",
+      email: "binh@vidu.com",
+      organization: null,
+      invitationStatus: "Declined",
+    },
+  ],
+};
+
+// Giờ rảnh chưa khai: mọi ngày "Cả ngày" theo giờ của ngày (như backend trả).
+export const undeclaredAvailability: Availability = {
+  declared: false,
+  warnings: [],
+  days: [
+    {
+      dayId: "day-1",
+      date: "2027-12-02",
+      dayStartTime: "08:00",
+      dayEndTime: "17:00",
+      breaks: [{ id: "break-1", name: "Nghỉ trưa", startTime: "11:30", endTime: "13:00" }],
+      mode: "AllDay",
+      ranges: [],
+    },
+    {
+      dayId: "day-2",
+      date: "2027-12-03",
+      dayStartTime: "08:00",
+      dayEndTime: "12:00",
+      breaks: [],
+      mode: "AllDay",
+      ranges: [],
+    },
+  ],
+};
+
+export const conferenceSpeakers: ConferenceSpeaker[] = [
+  {
+    speakerId: "speaker-1",
+    fullName: "Trần Long",
+    email: "long@vidu.com",
+    organization: "ĐH Nông nghiệp",
+    sessions: [
+      {
+        sessionId: "session-1",
+        titleVi: "AI trong nông nghiệp",
+        titleEn: "AI in agriculture",
+        invitationStatus: "Accepted",
+      },
+      {
+        sessionId: "session-3",
+        titleVi: "Blockchain cho tín chỉ carbon",
+        titleEn: "Blockchain for carbon credits",
+        invitationStatus: "Accepted",
+      },
+    ],
+    availability: {
+      declared: true,
+      warnings: ["NoRangeLongEnough"],
+      days: [
+        {
+          ...undeclaredAvailability.days[0],
+          mode: "Ranges",
+          ranges: [{ startTime: "09:00", endTime: "11:00" }],
+        },
+        { ...undeclaredAvailability.days[1], mode: "Unavailable", ranges: [] },
+      ],
+    },
+  },
+  {
+    speakerId: "speaker-3",
+    fullName: "Phạm Bình",
+    email: "binh@vidu.com",
+    organization: null,
+    sessions: [
+      {
+        sessionId: "session-2",
+        titleVi: "Kinh tế tuần hoàn",
+        titleEn: "Circular economy",
+        invitationStatus: "Declined",
+      },
+    ],
+    availability: undeclaredAvailability,
+  },
+];

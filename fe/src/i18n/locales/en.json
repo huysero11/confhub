@@ -143,7 +143,17 @@
     "QuarterHourStep": "Times must be multiples of 15 minutes.",
     "EndNotAfterStart": "End time must be after start time.",
     "DayTooShort": "A day must last at least 60 minutes.",
-    "CapacityRange": "Capacity must be between 1 and 10,000."
+    "CapacityRange": "Capacity must be between 1 and 10,000.",
+    "TitleViLength": "Vietnamese title is required, at most 200 characters.",
+    "TitleEnLength": "English title is required, at most 200 characters.",
+    "AbstractViLength": "Vietnamese abstract is at most 4000 characters.",
+    "AbstractEnLength": "English abstract is at most 4000 characters.",
+    "DurationRange": "Duration must be between 15 and 240 minutes.",
+    "DurationStep": "Duration must be a multiple of 15 minutes.",
+    "ExpectedSizeRange": "Size must be between 1 and 10,000 (leave empty to estimate).",
+    "InvalidMode": "Invalid availability choice.",
+    "RangesRequired": "Add at least one time range.",
+    "RangesNotAllowed": "Only \"Some time ranges\" can have ranges."
   },
   "errors": {
     "Validation": "Please check the information you entered.",
@@ -176,7 +186,19 @@
     "RegistrationCloseInPast": "Deadline must be in the future.",
     "BreakOutsideDay": "A break must be within the day's hours.",
     "BreakOverlap": "This break overlaps another break on the same day.",
-    "RoomNameTaken": "This conference already has a room with this name."
+    "RoomNameTaken": "This conference already has a room with this name.",
+    "TooManyTracks": "A conference has at most 5 tracks.",
+    "TrackNameTaken": "This conference already has a track with this name.",
+    "TrackInUse": "This track has sessions. Move them to another track before deleting.",
+    "TrackNotInConference": "The track does not belong to this conference.",
+    "SpeakerAccountNotFound": "No active account uses this email. The speaker must sign up for ConfHub first.",
+    "SpeakerAlreadyInvited": "This person is already invited to the session.",
+    "TooManySpeakers": "A session has at most 5 speakers.",
+    "InvalidInvitationStatus": "The invitation status does not allow this action.",
+    "AvailabilityOverlap": "Availability ranges on the same day must not overlap.",
+    "NoAvailability": "You cannot choose \"Unavailable\" for every day. If you can't attend, decline the invitation.",
+    "DaysMismatch": "The conference days have changed. Reload the page and try again.",
+    "RangeOutsideDay": "Availability ranges must be within the day's hours."
   },
   "common": {
     "cancel": "Cancel",
@@ -192,7 +214,9 @@
     "allConferences": "All conferences",
     "overview": "Overview",
     "days": "Days and breaks",
-    "rooms": "Rooms"
+    "rooms": "Rooms",
+    "sessions": "Sessions",
+    "speakers": "Speakers"
   },
   "forbidden": {
     "title": "You don't have access",
@@ -328,6 +352,133 @@
     },
     "placeholders": {
       "name": "P101"
+    }
+  },
+  "tracks": {
+    "label": "Tracks ({{current}}/{{max}}):",
+    "add": "Track",
+    "maxReached": "A conference has at most 5 tracks",
+    "hint": "Sessions without a track are shown in grey.",
+    "addTitle": "Add track",
+    "editTitle": "Edit track",
+    "editNamed": "Edit track {{name}}",
+    "placeholders": {
+      "nameVi": "Công nghệ",
+      "nameEn": "Technology"
+    },
+    "delete": "Delete track",
+    "deleteTitle": "Delete track \"{{name}}\"?",
+    "saved": "Track saved.",
+    "deleted": "Track deleted."
+  },
+  "sessions": {
+    "title": "Sessions",
+    "add": "Add session",
+    "all": "All",
+    "search": "Search by title…",
+    "columns": {
+      "title": "Session",
+      "duration": "Duration",
+      "size": "Size",
+      "speakers": "Speakers"
+    },
+    "minutes": "{{minutes}}′",
+    "estimated": "estimated",
+    "legend": "✓ accepted · … pending · ✗ declined. Warnings do not block saving.",
+    "empty": "No sessions yet",
+    "noMatch": "No sessions match the filter",
+    "addTitle": "Add session",
+    "editTitle": "Edit session",
+    "fields": {
+      "titleVi": "Title (Vietnamese)",
+      "titleEn": "Title (English)",
+      "abstractVi": "Abstract (Vietnamese, optional)",
+      "abstractEn": "Abstract (English)",
+      "track": "Track",
+      "duration": "Duration",
+      "expectedSize": "Expected size"
+    },
+    "placeholders": {
+      "titleVi": "AI trong nông nghiệp",
+      "titleEn": "AI in agriculture",
+      "abstractVi": "Ứng dụng thị giác máy tính để phát hiện sâu bệnh…",
+      "abstractEn": "Required when a Vietnamese abstract is entered"
+    },
+    "noTrack": "No track",
+    "minuteUnit": "min",
+    "durationHint": "30 · 45 · 60 · 90 · 120 or a multiple of 15",
+    "expectedSizeHint": "Leave empty: estimated from interested attendees",
+    "delete": "Delete session",
+    "deleteTitle": "Delete this session?",
+    "deleteWithInvitations_one": "Delete the session and its {{count}} invitation?",
+    "deleteWithInvitations_other": "Delete the session and its {{count}} invitations?",
+    "created": "Session added. Invite speakers below.",
+    "saved": "Session saved.",
+    "deleted": "Session deleted.",
+    "warnings": {
+      "NoRoomBigEnough": "Size {{size}} exceeds the largest room ({{capacity}} seats)",
+      "NoRoomAtAll": "The conference has no rooms yet",
+      "NoSlotLongEnough": "No day has a continuous {{duration}}-minute block",
+      "NoAcceptedSpeaker": "No speaker has accepted yet",
+      "unknown": "Session needs attention"
+    }
+  },
+  "speakers": {
+    "title": "Speakers",
+    "hint": "Invite speakers in each session (Sessions). Speakers who haven't declared availability are treated as always available.",
+    "columns": {
+      "speaker": "Speaker",
+      "session": "Session",
+      "invitation": "Invitation",
+      "availability": "Availability"
+    },
+    "empty": "No speakers invited yet",
+    "goToSessions": "Invite speakers in Sessions",
+    "availabilityButton": "Availability",
+    "sessionSection": "Speakers ({{current}}/{{max}})",
+    "emailLabel": "Speaker email",
+    "emailPlaceholder": "speaker@example.com",
+    "invite": "Invite",
+    "invited": "Invitation sent.",
+    "inviteHint": "Speakers get an invitation email and respond on the \"Speaking invitations\" page.",
+    "full": "This session already has 5 speakers.",
+    "reinvite": "Re-invite",
+    "reinvited": "Invitation sent again.",
+    "remove": "Remove",
+    "removeTitle": "Remove {{name}} from the session?",
+    "removeAcceptedTitle": "{{name}} has accepted. Remove from the session?",
+    "removed": "Speaker removed.",
+    "status": {
+      "Pending": "Pending",
+      "Accepted": "Accepted",
+      "Declined": "Declined"
+    },
+    "availabilityTitle": "Availability of {{name}} · {{conference}}",
+    "editOnBehalf": "You are editing on behalf of the speaker. If the schedule is published, run rescheduling after saving."
+  },
+  "availability": {
+    "title": "Availability",
+    "declared": "Declared",
+    "notDeclared": "Not declared",
+    "alwaysFree": "Treated as always available",
+    "notDeclaredHint": "Not declared — treated as available at any time during the conference. Choose \"Unavailable\" or \"Some time ranges\" for busy days.",
+    "dayShort": "D{{number}}",
+    "modes": {
+      "AllDay": "All day",
+      "Unavailable": "Unavailable",
+      "Ranges": "Some time ranges"
+    },
+    "addRange": "Add range",
+    "removeRange": "Remove range",
+    "rangeLabel": "Range {{number}}",
+    "breaksReference": "Breaks for reference: {{breaks}}",
+    "rangeOverlap": "Range {{range}} overlaps range {{other}}",
+    "rangeOutsideDay": "The range must be within the day's hours ({{startTime}} – {{endTime}})",
+    "rangesRequired": "Add at least one time range",
+    "saved": "Availability saved.",
+    "warnings": {
+      "NoRangeLongEnough": "The longest available range is shorter than an accepted session — the algorithm cannot schedule it.",
+      "unknown": "Availability needs attention"
     }
   }
 }

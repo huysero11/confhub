@@ -38,8 +38,8 @@ export function toDetailsFields(conference: ConferenceDetail): ConferenceDetails
   };
 }
 
-// Helper của toDetailsRequest (cùng file): chuỗi rỗng / toàn khoảng trắng → null.
-function toOptionalText(text: string | undefined): string | null {
+// Chuỗi rỗng / toàn khoảng trắng → null (mô tả hội nghị, tóm tắt phiên).
+export function toOptionalText(text: string | undefined): string | null {
   const trimmedText = text?.trim();
 
   return trimmedText ? trimmedText : null;

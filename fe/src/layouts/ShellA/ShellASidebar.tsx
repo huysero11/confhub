@@ -8,6 +8,8 @@ import {
   CalendarOutlined,
   HomeOutlined,
   InfoCircleOutlined,
+  TeamOutlined,
+  UnorderedListOutlined,
 } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 import { useLocation, useMatch, useNavigate } from "react-router";
@@ -91,7 +93,7 @@ function ConferenceMenu({
   const conference = useConference(conferenceId).data;
   const conferencePath = `${conferencesPath}/${conferenceId}`;
 
-  // Các mục của hội nghị (T3.6 thêm Phiên, Diễn giả)
+  // Các mục của hội nghị (ẩn mục người dùng không có quyền)
   const items: MenuProps["items"] = [
     { key: conferencesPath, icon: <ArrowLeftOutlined />, label: t("shellA.allConferences") },
     { type: "divider" },
@@ -104,6 +106,22 @@ function ConferenceMenu({
       key: `${conferencePath}/rooms`,
       icon: <HomeOutlined />,
       label: t("shellA.rooms"),
+    });
+  }
+
+  if (hasPermission(session?.user, Permissions.SessionManage)) {
+    items.push({
+      key: `${conferencePath}/sessions`,
+      icon: <UnorderedListOutlined />,
+      label: t("shellA.sessions"),
+    });
+  }
+
+  if (hasPermission(session?.user, Permissions.SpeakerManage)) {
+    items.push({
+      key: `${conferencePath}/speakers`,
+      icon: <TeamOutlined />,
+      label: t("shellA.speakers"),
     });
   }
 
