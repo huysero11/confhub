@@ -1,5 +1,6 @@
 using ConfHub.Application.Common.Persistence;
 using ConfHub.Application.Common.Security;
+using ConfHub.Application.Common.Time;
 using ConfHub.Application.Conferences.Specifications;
 using ConfHub.Application.Speakers;
 using ConfHub.Application.Speakers.Specifications;
@@ -12,7 +13,8 @@ namespace ConfHub.Application.Conferences.GetConference;
 public sealed class GetConferenceQueryHandler(
     IReadRepository<Conference> conferenceRepository,
     ICurrentUser currentUser,
-    IReadRepository<SpeakerAvailability> availabilityRepository) : IRequestHandler<GetConferenceQuery, ConferenceDetailResponse>
+    IReadRepository<SpeakerAvailability> availabilityRepository,
+    VenueClock venueClock) : IRequestHandler<GetConferenceQuery, ConferenceDetailResponse>
 {
     public async Task<ConferenceDetailResponse> Handle(GetConferenceQuery request, CancellationToken cancellationToken)
     {
@@ -33,6 +35,6 @@ public sealed class GetConferenceQueryHandler(
             availabilityCounts[dayId] = count + 1;
         }
 
-        return ConferenceDetailResponse.FromConference(conference, availabilityCounts);
+        return ConferenceDetailResponse.FromConference(conference, availabilityCounts, venueClock.UtcNow);
     }
 }

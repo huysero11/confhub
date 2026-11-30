@@ -1,0 +1,122 @@
+// ConfHub — nhóm G4 Đăng ký tham dự: các bảng cần thiết (dán vào dbdiagram.io để xem)
+// TicketTypes: có ở T4.1 (migration T4_1_TicketTypes).
+// Registrations, SessionInterests: thiết kế ở D9, tạo ở T4.4 — để thấy trước toàn cảnh.
+// Users, Conferences, ConferenceDays, Tracks, Sessions, SessionSpeakers: có từ G1, G3 (chỉ ghi cột G4 dùng tới).
+
+Project ConfHub_G4 {
+  database_type: 'SQLServer'
+}
+
+// ---------- CÓ TỪ TRƯỚC (G1, G3) ----------
+
+Table Users {
+  Id uniqueidentifier [pk]
+  Email nvarchar(256) [not null, unique, note: 'Không bao giờ trả ra API công khai (BR48)']
+  FullName nvarchar(100) [not null, note: 'Hiện ở chương trình công khai nếu là diễn giả đã nhận lời']
+  Organization nvarchar(200) [note: 'Hiện cạnh tên diễn giả']
+  Bio nvarchar(1000) [note: 'Hiện ở chi tiết phiên công khai']
+}
+
+Table Conferences {
+  Id uniqueidentifier [pk]
+  OwnerId uniqueidentifier [not null, note: 'BTC — không tự đăng ký hội nghị của mình (T4.4)']
+  NameVi nvarchar(200) [not null]
+  NameEn nvarchar(200) [not null]
+  Venue nvarchar(300) [not null, note: 'Tìm kiếm công khai theo tên + địa điểm']
+  RegistrationCloseAt datetime2 [not null, note: 'UTC. Từ khi mở đăng ký chỉ đổi qua mở / gia hạn / đóng ngay']
+  RequireApproval bit [not null, note: 'true: đăng ký vào Pending; false: Approved ngay']
+  Status nvarchar(30) [not null, note: '''Draft → RegistrationOpen ⇄ RegistrationClosed → Scheduled (G5).
+Open đã qua hạn được coi là Closed khi đọc (BR42)''']
+  CreatedAt datetime2 [not null]
+}
+
+Table ConferenceDays {
+  Id uniqueidentifier [pk]
+  ConferenceId uniqueidentifier [not null]
+  Date date [not null, note: 'Ngày đầu / cuối: lọc Sắp diễn ra / Đã diễn ra']
+  StartTime time [not null, note: 'Hạn đăng ký ≤ giờ bắt đầu ngày đầu']
+  EndTime time [not null]
+}
+
+Table Tracks {
+  Id uniqueidentifier [pk]
+  ConferenceId uniqueidentifier [not null]
+  NameVi nvarchar(100) [not null]
+  NameEn nvarchar(100) [not null]
+  CreatedAt datetime2 [not null, note: 'Thứ tự tạo = số màu (colorIndex 0–4)']
+}
+
+Table Sessions {
+  Id uniqueidentifier [pk]
+  ConferenceId uniqueidentifier [not null, note: 'Mở đăng ký cần ≥ 1 phiên']
+  TrackId uniqueidentifier
+  TitleVi nvarchar(200) [not null]
+  TitleEn nvarchar(200) [not null]
+  DurationMinutes int [not null]
+  ExpectedSize int [note: 'Nội bộ, không hiện công khai']
+}
+
+Table SessionSpeakers {
+  Id uniqueidentifier [pk]
+  SessionId uniqueidentifier [not null]
+  SpeakerId uniqueidentifier [not null]
+  InvitationStatus nvarchar(20) [not null, note: 'Chỉ Accepted được hiện ở chương trình công khai']
+}
+
+// ---------- MỚI Ở G4 ----------
+
+Table TicketTypes [note: 'T4.1'] {
+  Id uniqueidentifier [pk]
+  ConferenceId uniqueidentifier [not null]
+  NameVi nvarchar(100) [not null, note: 'Không trùng trong hội nghị']
+  NameEn nvarchar(100) [not null]
+  Price decimal(12,0) [not null, note: '0–100 000 000 đồng; 0 = miễn phí. Khóa khi đã có đăng ký (T4.4)']
+  Quota int [not null, note: '1–10 000; không nhỏ hơn HeldCount']
+  HeldCount int [not null, default: 0, note: '''Số chỗ đang giữ = Approved + Pending.
+Concurrency token: 2 người giành chỗ cuối → người lưu sau lỗi 409 (BR52)''']
+  CreatedAt datetime2 [not null]
+
+  Indexes {
+    (ConferenceId, NameVi) [unique]
+  }
+}
+
+Table Registrations [note: 'T4.4'] {
+  Id uniqueidentifier [pk]
+  ConferenceId uniqueidentifier [not null]
+  UserId uniqueidentifier [not null]
+  TicketTypeId uniqueidentifier [not null]
+  Status nvarchar(20) [not null, note: 'Pending | Approved | Waitlisted | Rejected | Cancelled (G9)']
+  DietType nvarchar(20) [not null, note: 'Regular (mặn) | Vegetarian (chay)']
+  AllergyFlags int [not null, default: 0, note: 'Cờ bit: 1 hải sản, 2 đậu phộng, 4 sữa, 8 gluten']
+  TicketCode nvarchar(32) [note: 'Sinh khi được duyệt; QR vé ở G7']
+  CreatedAt datetime2 [not null, note: 'Thứ tự danh sách chờ']
+
+  Indexes {
+    (ConferenceId, UserId) [unique, note: 'Mỗi người 1 đăng ký mỗi hội nghị']
+    TicketCode [unique, note: 'Chỉ khi khác null']
+    (TicketTypeId, Status, CreatedAt) [note: 'Tìm người chờ lâu nhất']
+  }
+}
+
+Table SessionInterests [note: 'T4.4 — đầu vào ma trận W của thuật toán (chỉ tính đăng ký Approved)'] {
+  UserId uniqueidentifier [pk]
+  SessionId uniqueidentifier [pk]
+}
+
+// ---------- QUAN HỆ ----------
+
+Ref: Conferences.OwnerId > Users.Id [delete: restrict]
+Ref: ConferenceDays.ConferenceId > Conferences.Id [delete: cascade]
+Ref: Tracks.ConferenceId > Conferences.Id [delete: cascade]
+Ref: Sessions.ConferenceId > Conferences.Id [delete: cascade]
+Ref: Sessions.TrackId > Tracks.Id [delete: no action]
+Ref: SessionSpeakers.SessionId > Sessions.Id [delete: cascade]
+Ref: SessionSpeakers.SpeakerId > Users.Id [delete: restrict]
+
+Ref: TicketTypes.ConferenceId > Conferences.Id [delete: cascade]
+Ref: Registrations.ConferenceId > Conferences.Id [delete: cascade]
+Ref: Registrations.TicketTypeId > TicketTypes.Id [delete: no action]
+Ref: Registrations.UserId > Users.Id [delete: restrict]
+Ref: SessionInterests.UserId > Users.Id [delete: restrict]
+Ref: SessionInterests.SessionId > Sessions.Id [delete: cascade]
