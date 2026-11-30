@@ -1,0 +1,28 @@
+@startuml g3-uc-hoi-nghi
+' Biểu đồ ca sử dụng nhóm G3: hội nghị, phòng, phiên, diễn giả (UC03–UC08)
+' Đặc tả: docs/specs/g3-conference.md mục 1
+!include _style.iuml
+left to right direction
+
+actor "Ban tổ chức" as BanToChuc
+actor "Diễn giả" as DienGia
+actor "Người dùng" as NguoiDung
+BanToChuc -up-|> NguoiDung
+DienGia -up-|> NguoiDung
+
+rectangle "Hội nghị và chương trình" {
+  usecase "UC03. Tạo và cấu hình hội nghị" as UC03
+  usecase "UC04. Quản lý phòng" as UC04
+  usecase "UC08. Quản lý phiên (kèm track)" as UC08
+  usecase "UC05. Mời và quản lý diễn giả" as UC05
+  usecase "UC06. Phản hồi lời mời trình bày" as UC06
+  usecase "UC07. Khai báo thời gian có thể tham gia" as UC07
+}
+BanToChuc --> UC03
+BanToChuc --> UC04
+BanToChuc --> UC08
+BanToChuc --> UC05
+DienGia --> UC06
+DienGia --> UC07
+UC05 ..> UC07 : <<extend>>\nsửa thay
+@enduml
