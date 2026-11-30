@@ -1,0 +1,86 @@
+@startuml g4-erd-dang-ky
+' ERD nhóm Đăng ký tham dự (3 bảng mới + Conference, Session, User của G1, G3).
+' Nguồn: docs/design/erd.md mục 5. Đặc tả: docs/specs/g4-registration.md mục 2.
+
+skinparam defaultFontName "Times New Roman"
+skinparam nodesep 40
+skinparam ranksep 60
+skinparam shadowing false
+skinparam class {
+  BackgroundColor White
+  BorderColor #0E5A62
+  ArrowColor #5E6E75
+  HeaderBackgroundColor #E3EFF0
+}
+hide circle
+hide methods
+hide stereotypes
+skinparam linetype polyline
+
+entity User {
+  * Id : uniqueidentifier <<PK>>
+  --
+  * Email : nvarchar <<UQ>>
+  * FullName : nvarchar
+  Organization : nvarchar
+  ...
+}
+
+entity Conference {
+  * Id : uniqueidentifier <<PK>>
+  --
+  * RegistrationCloseAt : datetime2 (UTC)
+  * RequireApproval : bit
+  * Status : nvarchar
+  * OwnerId : uniqueidentifier <<FK>>
+  ...
+}
+
+entity Session {
+  * Id : uniqueidentifier <<PK>>
+  --
+  * ConferenceId : uniqueidentifier <<FK>>
+  * Title_Vi : nvarchar
+  * Title_En : nvarchar
+  ...
+}
+
+package "Đăng ký tham dự" {
+  entity TicketType {
+    * Id : uniqueidentifier <<PK>>
+    --
+    * ConferenceId : uniqueidentifier <<FK>>
+    * Name_Vi : nvarchar
+    * Name_En : nvarchar
+    * Price : decimal(12,0)
+    * Quota : int
+    * HeldCount : int <<concurrency>>
+    UQ (ConferenceId, Name_Vi)
+  }
+  entity Registration {
+    * Id : uniqueidentifier <<PK>>
+    --
+    * ConferenceId : uniqueidentifier <<FK>>
+    * UserId : uniqueidentifier <<FK>>
+    * TicketTypeId : uniqueidentifier <<FK>>
+    * Status : nvarchar
+    * DietType : nvarchar
+    * AllergyFlags : int
+    TicketCode : nvarchar <<UQ khi khác null>>
+    * CreatedAt : datetime2
+    UQ (ConferenceId, UserId)
+  }
+  entity SessionInterest {
+    * UserId : uniqueidentifier <<PK, FK>>
+    * SessionId : uniqueidentifier <<PK, FK>>
+  }
+}
+
+Conference ||--o{ TicketType
+Conference ||--o{ Registration
+TicketType ||--o{ Registration : "giữ chỗ"
+User ||--o{ Registration : "đăng ký"
+Conference ||--o{ Session
+User ||--o{ SessionInterest : "quan tâm"
+Session ||--o{ SessionInterest
+@enduml

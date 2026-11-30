@@ -1,0 +1,51 @@
+@startuml g4-hd-tim-xem-hoi-nghi
+' Biểu đồ hoạt động UC10 + UC11: tìm hội nghị, xem chi tiết và chương trình
+' Đặc tả: docs/specs/g4-registration.md mục 5, 6, BR41, BR47–BR49
+!include _style.iuml
+
+|Người tham dự / khách|
+start
+:Mở trang chủ;
+|Hệ thống|
+:Lấy hội nghị khác Nháp,
+lọc "Sắp diễn ra", 12 mỗi trang (BR47);
+repeat
+  |Người tham dự / khách|
+  :Gõ từ khóa / đổi bộ lọc / sang trang;
+  |Hệ thống|
+  :Lọc theo tên (vi, en), địa điểm;
+repeat while (Đã thấy hội nghị cần tìm?) is (chưa) not (rồi)
+|Người tham dự / khách|
+:Bấm thẻ hội nghị;
+|Hệ thống|
+if (Hội nghị là Nháp
+hoặc không tồn tại?) then (có)
+  :Trang "Không tìm thấy";
+  stop
+else (không)
+  :Hiện tên, ngày, địa điểm, trạng thái hiệu lực,
+  loại vé và số chỗ còn lại (BR49);
+endif
+if (Đã đăng nhập và đã đăng ký?) then (có)
+  :Hiện trạng thái đăng ký của tôi;
+else (không)
+  :Hiện nút "Đăng ký tham dự"
+  nếu đang nhận đăng ký;
+endif
+|Người tham dự / khách|
+:Mở tab "Chương trình";
+|Hệ thống|
+:Phiên gom theo track, chưa có giờ,
+chỉ hiện diễn giả đã nhận lời (BR48);
+|Người tham dự / khách|
+:Bấm một phiên;
+|Hệ thống|
+:Ngăn kéo chi tiết: tóm tắt,
+diễn giả, đơn vị, giới thiệu;
+|Người tham dự / khách|
+if (Muốn tham dự?) then (có)
+  :Sang UC12 Đăng ký tham dự;
+else (không)
+endif
+stop
+@enduml

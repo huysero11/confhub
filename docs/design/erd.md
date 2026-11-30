@@ -176,23 +176,26 @@ Kiểu dữ liệu: **Guid** (khóa), **chuỗi**, **số nguyên**, **số th�
 
 ## 5. Đăng ký, check-in (P1: 3 bảng · P2: 1 bảng)
 
+> D9 (2026-11-30): TicketType tên song ngữ + `HeldCount` (concurrency token giữ chỗ); `TicketCode` sinh khi được duyệt (null trước đó); `CheckedInAt` tạo ở G7. Chi tiết G4: `docs/specs/g4-registration.md`.
+
 **TicketType** — loại vé (P1)
 | Cột | Kiểu | Mô tả |
 |---|---|---|
 | ConferenceId | FK | |
-| Name | chuỗi | vd "Vé thường", "Vé sinh viên" |
+| Name_Vi/En | chuỗi | vd "Vé thường" / "Regular ticket" — cả hai bắt buộc (BR17, D9) |
 | Price | tiền | Giá (thanh toán nằm ngoài phạm vi) |
 | Quota | số nguyên | Số vé tối đa; hết thì đăng ký vào danh sách chờ |
+| HeldCount | số nguyên | Số chỗ đang giữ (`Approved` + `Pending`). Suy ra được nhưng lưu làm concurrency token để hai người không giành được cùng một chỗ cuối (D9, BR52) |
 
 **Registration** — đăng ký tham dự (P1)
 | Cột | Kiểu | Mô tả |
 |---|---|---|
 | ConferenceId, UserId, TicketTypeId | FK | Unique (ConferenceId, UserId) |
-| Status | enum | `Pending` · `Approved` · `Rejected` · `Waitlisted` · `Cancelled`. Thứ tự chờ theo CreatedAt |
+| Status | enum | `Pending` · `Approved` · `Rejected` · `Waitlisted` · `Cancelled`. Thứ tự chờ theo CreatedAt (từng loại vé). `Pending` cũng giữ chỗ (D9) |
 | DietType | enum | `Regular` (mặn) · `Vegetarian` (chay) |
 | AllergyFlags | số nguyên | Dị ứng dạng cờ bit: 1 hải sản, 2 đậu phộng, 4 sữa, 8 gluten |
-| TicketCode | chuỗi, unique | Chuỗi trên QR vé |
-| CheckedInAt | thời điểm, null | Check-in cổng; null = chưa đến |
+| TicketCode | chuỗi, null | Chuỗi trên QR vé; sinh khi được duyệt, unique khi khác null (D9) |
+| CheckedInAt | thời điểm, null | Check-in cổng; null = chưa đến. Tạo ở G7 (T7.2) |
 
 **SessionInterest** — phiên quan tâm (P1)
 | Cột | Kiểu | Mô tả |

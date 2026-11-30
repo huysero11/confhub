@@ -1,0 +1,52 @@
+@startuml g4-td-xem-chuong-trinh
+' Biểu đồ tuần tự UC10 + UC11: danh sách công khai, chi tiết hội nghị, chương trình
+' Đặc tả: docs/specs/g4-registration.md mục 5, 6, 10, BR41, BR42, BR47, BR48
+!include _style.iuml
+autonumber
+
+actor "Người tham dự /\nkhách" as U
+participant "Giao diện\n(React)" as FE
+participant "API\n(Controller)" as API
+participant "Handler\n(MediatR)" as H
+database "SQL Server" as DB
+
+== Danh sách công khai (UC10) ==
+U -> FE : Gõ "xanh", chọn "Đang nhận đăng ký"
+FE -> API : GET /api/conferences?q=xanh&filter=open&page=1
+note right of API : [AllowAnonymous]
+API -> H : GetPublicConferencesQuery
+H -> H : Validator: page ≥ 1, q ≤ 100 ký tự
+H -> DB : Hội nghị khác Draft, tên / địa điểm chứa "xanh",\nStatus = RegistrationOpen và hạn > bây giờ (BR42),\nsắp theo ngày đầu, lấy 12 dòng + tổng số
+DB --> H : các dòng (đã Select đúng cột)
+H --> API : { items, page, pageSize, total }
+API --> FE : 200
+FE --> U : Thẻ hội nghị + phân trang
+
+== Chi tiết + chương trình (UC11) ==
+U -> FE : Bấm "Công nghệ Xanh 2026"
+FE -> API : GET /api/conferences/{id}
+API -> H : GetPublicConferenceQuery (UserId nếu có token)
+H -> DB : Hội nghị + ngày, loại vé
+alt Draft / không tồn tại (BR41)
+  API --> FE : 404 NotFound
+else công khai
+  opt người gọi đã đăng nhập
+    H -> DB : Đăng ký của người gọi ở hội nghị này?
+  end
+  H -> H : status hiệu lực (BR42),\ncòn lại = Quota − HeldCount (BR49)
+  API --> FE : 200 chi tiết + myRegistration
+end
+FE -> API : GET /api/conferences/{id}/program
+API -> H : GetProgramQuery
+H -> DB : Track, phiên của hội nghị
+H -> DB : Diễn giả Accepted của các phiên (theo lô)
+opt người gọi có đăng ký còn hiệu lực
+  H -> DB : Phiên người gọi quan tâm
+end
+API --> FE : 200 { tracks, sessions, myInterestSessionIds, canEditInterests }
+FE --> U : Phiên theo track, sao "Quan tâm"
+U -> FE : Bấm một phiên
+FE -> API : GET /api/conferences/{id}/sessions/{sessionId}
+API --> FE : 200 tóm tắt + diễn giả (họ tên, đơn vị, giới thiệu)
+FE --> U : Ngăn kéo chi tiết phiên
+@enduml

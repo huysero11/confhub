@@ -1,0 +1,60 @@
+@startuml g4-hd-dang-ky
+' Biểu đồ hoạt động UC12 + UC13: đăng ký tham dự, giữ chỗ, phiên quan tâm
+' Đặc tả: docs/specs/g4-registration.md mục 7, 8, BR50–BR55
+!include _style.iuml
+
+|Người tham dự|
+start
+:Bấm "Đăng ký tham dự";
+if (Đã đăng nhập?) then (chưa)
+  :Đăng nhập, quay lại form;
+else (rồi)
+endif
+repeat
+  |Người tham dự|
+  :Chọn loại vé, chế độ ăn, dị ứng,
+  tick các phiên quan tâm;
+  :Bấm "Gửi đăng ký";
+  |Hệ thống|
+  :Kiểm tra: đang nhận đăng ký,
+  chưa đăng ký, không phải BTC,
+  loại vé và phiên thuộc hội nghị (BR53, BR55);
+  backward :Báo lỗi;
+repeat while (Hợp lệ?) is (không) not (có)
+if (Loại vé còn chỗ?) then (còn)
+  :Giữ chỗ: HeldCount + 1 (BR50);
+  if (Hội nghị cần duyệt?) then (có)
+    :Tạo đăng ký **Pending**;
+  else (không)
+    :Tạo đăng ký **Approved**,
+    sinh mã vé;
+    :Ghi sự kiện "đã duyệt"
+    vào outbox (gửi email);
+  endif
+else (hết)
+  :Tạo đăng ký **Waitlisted**,
+  tính vị trí chờ (BR51);
+endif
+:Lưu các dấu quan tâm
+cùng giao dịch;
+if (Yêu cầu khác vừa đổi
+số chỗ của loại vé?) then (có)
+  :Hủy giao dịch,
+  báo ConcurrencyConflict (BR52);
+  |Người tham dự|
+  :Tải lại số vé, gửi lại;
+  stop
+else (không)
+endif
+|Người tham dự|
+:Xem kết quả: đã duyệt, chờ duyệt
+hoặc danh sách chờ (vị trí);
+while (Còn hạn và muốn đổi phiên quan tâm?) is (có)
+  :Bấm sao ở tab Chương trình
+  hoặc sửa ở "Đăng ký của tôi";
+  |Hệ thống|
+  :Thay cả bộ phiên quan tâm (BR55);
+  |Người tham dự|
+endwhile (không / đã đóng đăng ký)
+stop
+@enduml

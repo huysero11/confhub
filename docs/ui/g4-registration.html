@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>G4 Đăng ký tham dự — mockup giao diện</title>
+<!--
+  D9 — Mockup giao diện nhóm G4 (UC09–UC14). Đặc tả: docs/specs/g4-registration.md
+  Token màu/chữ và khung Shell A / Shell B giống docs/ui/g3-conference.html (PROJECT.md mục 9).
+  Màn công khai + người tham dự thuộc Shell B; màn BTC thuộc Shell A (chỉ vẽ phần G4 thêm hoặc đổi).
+  Thanh công cụ trên cùng và các nút "Trạng thái" chỉ để xem mockup, không có trong sản phẩm.
+  Chữ tiếng Việt viết thẳng trong HTML; bản tiếng Anh nằm trong bảng EN ở cuối file (khóa data-t).
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F7F8F7; --surface:#FFFFFF; --surface-2:#EEF1F1; --ink:#17232B; --muted:#5E6E75;
+  --line:#D8DEDF; --primary:#0E5A62; --primary-ink:#FFFFFF; --primary-soft:#E3F0F1;
+  --warn:#B26B00; --warn-soft:#FDF2DF; --danger:#B3261E; --danger-soft:#FCE9E7;
+  --ok:#2E6B45; --ok-soft:#E4F1E9;
+  --t1:#1F6F8B; --t1s:#E2EEF3; --t2:#7A4E9E; --t2s:#EFE7F6; --t3:#A25A2A; --t3s:#F7EAE0;
+  --t4:#2F7050; --t4s:#E4F0EA; --t5:#8C3B54; --t5s:#F6E6EB; --t0:#7D8B91; --t0s:#EEF1F1;
+  --shadow:0 1px 2px rgba(20,35,43,.07), 0 4px 14px rgba(20,35,43,.05);
+  /* Bo góc 3 mức (theo token antd): nhỏ = tag, chip, mục segmented; vừa = nút, ô nhập; lớn = card, modal */
+  --r-sm:4px; --r:8px; --r-lg:12px;
+}
+:root[data-theme="dark"]{
+  --bg:#14181A; --surface:#1D2326; --surface-2:#252C30; --ink:#E6EAEB; --muted:#9AA8AD;
+  --line:#333C40; --primary:#4FB3BF; --primary-ink:#06262A; --primary-soft:#1B3A3E;
+  --warn:#E0A33D; --warn-soft:#3A2E18; --danger:#F2887F; --danger-soft:#3D2220;
+  --ok:#68B98A; --ok-soft:#1D3527;
+  --t1:#6FB6D0; --t1s:#1E323B; --t2:#B492D8; --t2s:#2C2338; --t3:#D69A6B; --t3s:#382A20;
+  --t4:#6FB894; --t4s:#1C3329; --t5:#D08AA0; --t5s:#38222A; --t0:#9AA8AD; --t0s:#252C30;
+  --shadow:0 1px 2px rgba(0,0,0,.3), 0 4px 14px rgba(0,0,0,.25);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg); color:var(--ink); font-family:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-size:15px; line-height:1.55; font-variant-numeric:tabular-nums}
+button,input,select,textarea{font:inherit; color:inherit}
+.hidden{display:none !important}
+
+/* ---- thanh công cụ của mockup ---- */
+.tool{position:sticky; top:0; z-index:30; display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center;
+  padding:10px 16px; background:var(--surface-2); border-bottom:1px solid var(--line); font-size:13.5px}
+.tool b{margin-right:auto}
+.seg{display:inline-flex; border:1px solid var(--line); border-radius:8px; overflow:hidden; background:var(--surface)}
+.seg button{border:0; background:transparent; color:var(--muted); padding:5px 11px; cursor:pointer; font-size:13px; font-weight:500}
+.seg button[aria-pressed="true"]{background:var(--primary); color:var(--primary-ink)}
+.tabs{display:flex; gap:6px; flex-wrap:wrap; padding:10px 16px; border-bottom:1px solid var(--line); background:var(--surface)}
+.tabs button{border:1px solid var(--line); background:var(--surface); color:var(--muted); border-radius:20px; padding:4px 12px; font-size:13px; cursor:pointer}
+.tabs button[aria-pressed="true"]{border-color:var(--primary); color:var(--primary); background:var(--primary-soft); font-weight:600}
+.tabs .sep{width:1px; background:var(--line); margin:0 4px}
+.states{display:flex; gap:6px; flex-wrap:wrap; align-items:center; font-size:12.5px; color:var(--muted); margin:0 0 14px}
+.states button{border:1px dashed var(--line); background:transparent; color:var(--muted); border-radius:6px; padding:2px 9px; cursor:pointer; font-size:12.5px}
+.states button[aria-pressed="true"]{border-style:solid; border-color:var(--primary); color:var(--primary)}
+
+/* ---- thành phần kiểu antd ---- */
+.btn{display:inline-flex; align-items:center; justify-content:center; gap:6px; height:36px; padding:0 15px; border-radius:var(--r);
+  border:1px solid transparent; background:var(--primary); color:var(--primary-ink); font-weight:600; cursor:pointer; font-size:14px; white-space:nowrap}
+.btn.default{background:var(--surface); color:var(--ink); border-color:var(--line)}
+.btn.danger{background:var(--surface); color:var(--danger); border-color:var(--danger)}
+.btn.link{background:transparent; color:var(--primary); padding:0 4px; height:auto; font-weight:500; border:0}
+.btn.link.danger{color:var(--danger); border:0}
+.btn.sm{height:28px; padding:0 10px; font-size:13px}
+.btn.block{width:100%}
+.card{background:var(--surface); border:1px solid var(--line); border-radius:var(--r-lg); box-shadow:var(--shadow)}
+.card .hd{display:flex; align-items:center; gap:10px; flex-wrap:wrap; padding:12px 16px; border-bottom:1px solid var(--line)}
+.card .hd h3{margin:0; font-size:15.5px}
+.card .bd{padding:16px}
+.spacer{margin-left:auto}
+.field{margin-bottom:14px}
+.field label{display:block; font-size:14px; font-weight:500; margin-bottom:5px}
+.req{color:var(--danger); margin-right:3px}
+.input{width:100%; min-height:36px; border:1px solid var(--line); border-radius:var(--r); padding:6px 11px; background:var(--surface); display:flex; align-items:center; gap:8px; font-size:14px}
+.input.ta{min-height:72px; align-items:flex-start; color:var(--muted)}
+.input.err{border-color:var(--danger)}
+.input .ph{color:var(--muted)}
+.input .suf{margin-left:auto; color:var(--muted); font-size:13px}
+.help{font-size:12.5px; color:var(--muted); margin-top:4px}
+.help.err{color:var(--danger)}
+.grid2{display:grid; grid-template-columns:1fr 1fr; gap:0 16px}
+.grid3{display:grid; grid-template-columns:1fr 1fr 1fr; gap:0 16px}
+@media(max-width:720px){ .grid2,.grid3{grid-template-columns:1fr} }
+.switch{display:inline-flex; align-items:center; gap:8px; font-size:14px}
+.switch i{width:36px; height:20px; border-radius:10px; background:var(--primary); position:relative; display:inline-block}
+.switch i::after{content:""; position:absolute; right:2px; top:2px; width:16px; height:16px; border-radius:50%; background:#fff}
+.tag{display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:600; padding:1px 8px; border-radius:var(--r-sm); white-space:nowrap}
+.tag.draft{background:var(--surface-2); color:var(--muted); border:1px solid var(--line)}
+.tag.open{background:var(--primary-soft); color:var(--primary)}
+.tag.ok{background:var(--ok-soft); color:var(--ok)}
+.tag.warn{background:var(--warn-soft); color:var(--warn)}
+.tag.bad{background:var(--danger-soft); color:var(--danger)}
+.alert{border-radius:var(--r); padding:9px 12px; font-size:14px; margin-bottom:14px; display:flex; gap:10px; align-items:flex-start; border:1px solid}
+.alert .ic{font-weight:700; width:16px; flex:none; text-align:center}
+.alert.info{background:var(--primary-soft); border-color:var(--primary)} .alert.info .ic{color:var(--primary)}
+.alert.warn{background:var(--warn-soft); border-color:var(--warn)} .alert.warn .ic{color:var(--warn)}
+.alert.error{background:var(--danger-soft); border-color:var(--danger)} .alert.error .ic{color:var(--danger)}
+table.list{border-collapse:collapse; width:100%; font-size:14px}
+table.list th{text-align:left; font-size:12.5px; color:var(--muted); font-weight:600; padding:9px 12px; border-bottom:1px solid var(--line); background:var(--surface-2); white-space:nowrap}
+table.list td{padding:10px 12px; border-bottom:1px solid var(--line); vertical-align:top}
+table.list tr:last-child td{border-bottom:0}
+table.list .num{text-align:right}
+table.list .nowrap{white-space:nowrap}
+.avl{font-size:13.5px; margin-top:3px}
+.tagcol{display:flex; flex-direction:column; align-items:flex-start; gap:4px}
+.tw{overflow-x:auto}
+.muted{color:var(--muted)} .small{font-size:12.5px}
+.warnline{color:var(--warn); font-size:12.5px; display:flex; gap:5px; align-items:flex-start; margin-top:3px}
+.trk{width:4px; border-radius:2px; align-self:stretch; flex:none}
+.chip{display:inline-flex; align-items:center; gap:6px; border:1px solid var(--line); border-radius:var(--r-sm); padding:3px 6px 3px 10px; font-size:13px; background:var(--surface)}
+.chip .sw{width:10px; height:10px; border-radius:2px}
+.chip .x{color:var(--muted); cursor:pointer; padding:0 4px}
+.k1{--k:var(--t1); --ks:var(--t1s)} .k2{--k:var(--t2); --ks:var(--t2s)} .k3{--k:var(--t3); --ks:var(--t3s)}
+.k4{--k:var(--t4); --ks:var(--t4s)} .k5{--k:var(--t5); --ks:var(--t5s)} .k0{--k:var(--t0); --ks:var(--t0s)}
+.sw.kc,.trk.kc{background:var(--k)}
+.stats{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin-bottom:16px}
+.stat{background:var(--surface); border:1px solid var(--line); border-radius:var(--r-lg); padding:12px 14px}
+.stat .n{font-size:1.4rem; font-weight:700; display:block; line-height:1.2}
+.stat .l{font-size:12.5px; color:var(--muted); display:block}
+.pagehd{display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:16px}
+.pagehd h1{font-size:21px; margin:0; letter-spacing:-.01em}
+.crumb{font-size:13px; color:var(--muted); margin-bottom:4px}
+.crumb a{color:var(--primary); text-decoration:none; cursor:pointer}
+
+/* ---- Shell A ---- */
+.shellA{display:flex; min-height:calc(100vh - 100px)}
+.side{width:236px; flex:none; background:var(--surface); border-right:1px solid var(--line); padding:14px 10px; display:flex; flex-direction:column; gap:2px}
+.side .logo{display:flex; align-items:center; gap:9px; font-weight:700; padding:4px 10px 14px}
+.side .logo i{width:12px; height:12px; border-radius:3px; background:var(--primary); display:block}
+.side .conf{margin:2px 4px 10px; padding:10px; border-radius:var(--r); background:var(--surface-2); font-size:13px}
+.side .conf b{display:block; font-size:14px; line-height:1.35; margin:3px 0 6px}
+.side .back{font-size:12.5px; color:var(--primary); cursor:pointer}
+.side .it{display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:var(--r); cursor:pointer; color:var(--ink); font-size:14px}
+.side .it:hover{background:var(--surface-2)}
+.side .it.on{background:var(--primary-soft); color:var(--primary); font-weight:600}
+.side .it .ico{width:18px; text-align:center; color:var(--muted)}
+.side .it.on .ico{color:var(--primary)}
+.side .gl{font-size:11.5px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); padding:10px 10px 4px}
+.mainA{flex:1; min-width:0; display:flex; flex-direction:column}
+.hdrA{height:56px; display:flex; align-items:center; gap:12px; padding:0 20px; background:var(--surface); border-bottom:1px solid var(--line)}
+.hdrA .burger{display:none; border:1px solid var(--line); background:var(--surface); border-radius:var(--r); width:34px; height:32px; cursor:pointer}
+.avatar{width:30px; height:30px; border-radius:50%; background:var(--primary); color:var(--primary-ink); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:12.5px}
+.user{display:flex; align-items:center; gap:8px; margin-left:auto; font-size:14px}
+.contentA{padding:22px 24px 48px; max-width:1180px; width:100%}
+@media(max-width:860px){
+  .side{position:fixed; left:0; top:0; bottom:0; z-index:40; box-shadow:var(--shadow); transform:translateX(-100%); transition:transform .2s}
+  .side.open{transform:none}
+  .hdrA .burger{display:inline-block}
+  .contentA{padding:16px 12px 40px}
+}
+
+/* ---- Shell B ---- */
+.hdrB{display:flex; align-items:center; gap:14px; height:60px; padding:0 20px; background:var(--surface); border-bottom:1px solid var(--line)}
+.hdrB .logo{display:flex; align-items:center; gap:9px; font-weight:700}
+.hdrB .logo i{width:12px; height:12px; border-radius:3px; background:var(--primary); display:block}
+.hdrB .search{flex:1; max-width:340px; margin-left:12px; height:36px; border:1px solid var(--line); border-radius:var(--r); padding:0 12px; background:var(--bg); color:var(--muted); display:flex; align-items:center; font-size:14px}
+.contentB{max-width:860px; margin:0 auto; padding:26px 16px 56px}
+@media(max-width:640px){ .hdrB .search{display:none} .contentB{padding:16px 12px 40px} }
+
+/* ---- màn riêng ---- */
+.daycard{margin-bottom:14px}
+.daycard .hd .dt{font-weight:600}
+.brk{display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px dashed var(--line); font-size:14px}
+.brk:last-child{border-bottom:0}
+.brk .tm{width:110px; color:var(--muted); font-weight:500}
+.timeline{position:relative; height:24px; border-radius:var(--r-sm); background:var(--primary-soft); margin:4px 0 12px; overflow:hidden}
+.timeline span{position:absolute; top:0; bottom:0; background:repeating-linear-gradient(45deg,var(--warn-soft),var(--warn-soft) 5px,var(--surface-2) 5px,var(--surface-2) 10px); border-left:1px solid var(--warn); border-right:1px solid var(--warn)}
+.timeline span.av{background:var(--ok); opacity:.55; border:0}
+.tlabels{display:flex; justify-content:space-between; font-size:11.5px; color:var(--muted); margin-top:-8px; margin-bottom:10px}
+.overlay{position:relative; margin-top:18px}
+.modal{max-width:520px; margin:0 auto; background:var(--surface); border:1px solid var(--line); border-radius:var(--r-lg); box-shadow:0 10px 40px rgba(0,0,0,.18)}
+.modal .hd{padding:14px 18px; border-bottom:1px solid var(--line); font-weight:600; display:flex}
+.modal .bd{padding:16px 18px}
+.modal .ft{padding:10px 18px; border-top:1px solid var(--line); display:flex; justify-content:flex-end; gap:8px}
+.dimmed{position:relative}
+.dimmed::before{content:""; position:absolute; inset:-12px; background:rgba(20,35,43,.35); border-radius:12px; z-index:1}
+.dimmed > *{position:relative; z-index:2}
+.split{display:grid; grid-template-columns:minmax(0,1fr) 420px; gap:16px; align-items:start}
+@media(max-width:1100px){ .split{grid-template-columns:1fr} }
+.drawer{border-left:3px solid var(--primary)}
+.spk{display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid var(--line); font-size:14px}
+.spk:last-child{border-bottom:0}
+.spk .nm{flex:1; min-width:0}
+.spk .nm small{display:block; color:var(--muted); font-size:12.5px}
+.av2{width:28px; height:28px; border-radius:50%; background:var(--surface-2); color:var(--muted); display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; flex:none}
+.segm{display:inline-flex; background:var(--surface-2); border-radius:var(--r); padding:3px; gap:2px; flex-wrap:wrap}
+.segm span{padding:4px 11px; border-radius:var(--r-sm); font-size:13px; cursor:pointer; color:var(--muted)}
+.segm span.on{background:var(--surface); color:var(--ink); font-weight:600; box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.range{display:flex; align-items:center; gap:8px; margin:8px 0}
+.range .input{width:auto; min-width:180px}
+.inv{margin-bottom:16px}
+.inv .ses{display:flex; gap:12px; padding:12px 16px; border-top:1px solid var(--line)}
+.inv .ses .body{flex:1; min-width:0}
+.inv .ses .t{font-weight:600}
+.inv .ses .acts{display:flex; gap:8px; align-items:center; flex-wrap:wrap; justify-content:flex-end}
+@media(max-width:640px){ .inv .ses{flex-direction:column} .inv .ses .acts{justify-content:flex-start} }
+.cf{display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:14px}
+.cfc .bd b{display:block; font-size:15.5px; margin-bottom:2px}
+.cfc .meta{display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:12px; text-align:center}
+.cfc .meta div{background:var(--surface-2); border-radius:var(--r-sm); padding:6px 4px; font-size:12px; color:var(--muted)}
+.cfc .meta b{font-size:15px; color:var(--ink); margin:0}
+.note{font-size:12.5px; color:var(--muted); margin-top:10px}
+
+/* ---- G4: màn riêng ---- */
+.menuhint{max-width:1080px; margin:6px auto 0; padding:0 16px; font-size:12.5px; color:var(--muted)}
+.contentB.wide{max-width:1080px}
+.hero{background:var(--surface); border:1px solid var(--line); border-radius:var(--r-lg); padding:22px 20px; margin-bottom:18px; box-shadow:var(--shadow)}
+.hero h1{margin:0 0 12px; font-size:22px}
+.searchrow{max-width:560px; margin-bottom:12px}
+.input.big{min-height:42px; font-size:15px}
+.pub{cursor:pointer}
+.pub .bd > b{margin-top:8px}
+.pubft{display:flex; align-items:center; justify-content:space-between; margin-top:12px; padding-top:10px; border-top:1px solid var(--line)}
+.price{color:var(--primary); white-space:nowrap}
+.pager{display:flex; gap:6px; align-items:center; justify-content:center; margin-top:16px}
+.pg{min-width:30px; height:30px; border:1px solid var(--line); border-radius:var(--r); display:inline-flex; align-items:center; justify-content:center; font-size:13px; background:var(--surface)}
+.pg.on{border-color:var(--primary); color:var(--primary); font-weight:600}
+.confhd{margin-bottom:16px}
+.confhd h1{margin:8px 0 4px; font-size:23px}
+.confhd-main{display:flex; gap:16px; align-items:flex-start; justify-content:space-between; flex-wrap:wrap}
+.confhd-act{flex:none}
+.subtabs{display:flex; gap:22px; margin:16px 0 -16px; border-top:1px solid var(--line); padding-top:2px}
+.subtabs span{padding:10px 0; color:var(--muted); font-weight:500; border-bottom:2px solid transparent}
+.subtabs span.on{color:var(--primary); border-bottom-color:var(--primary)}
+.chips{display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px}
+.chips .chip{padding:3px 10px; cursor:pointer}
+.chips .chip.on{border-color:var(--primary); color:var(--primary); background:var(--primary-soft)}
+.grp{display:flex; align-items:center; gap:8px; margin:14px 0 4px; font-size:13.5px}
+.grp .sw{width:10px; height:10px; border-radius:2px; display:inline-block}
+.prog{display:flex; gap:12px; align-items:center; padding:10px 4px; border-bottom:1px solid var(--line); cursor:pointer}
+.prog:hover{background:var(--surface-2)}
+.prog .body{flex:1; min-width:0}
+.prog .t{font-weight:600}
+.star{border:0; background:transparent; font-size:20px; line-height:1; color:var(--muted); cursor:pointer; padding:4px 6px}
+.star.on{color:var(--primary)}
+.drawer h4{margin:14px 0 6px; font-size:14px}
+.spk .nm small + small{margin-top:2px}
+.tkpick{display:grid; gap:10px}
+.tkc{display:flex; align-items:center; gap:12px; border:1px solid var(--line); border-radius:var(--r); padding:12px 14px; cursor:pointer}
+.tkc.on{border-color:var(--primary); background:var(--primary-soft)}
+.tkc-b{flex:1; display:flex; flex-direction:column}
+.radio{width:16px; height:16px; border-radius:50%; border:1px solid var(--line); flex:none; background:var(--surface)}
+.radio.on{border:5px solid var(--primary)}
+.chks{display:flex; gap:8px 18px; flex-wrap:wrap}
+.chk{display:inline-flex; align-items:center; gap:7px; font-size:14px; cursor:pointer}
+.chk i{width:16px; height:16px; border:1px solid var(--line); border-radius:var(--r-sm); display:inline-flex; align-items:center; justify-content:center; font-style:normal; font-size:11px; background:var(--surface)}
+.chk.on i{background:var(--primary); border-color:var(--primary); color:var(--primary-ink)}
+.chkrow{display:flex; align-items:center; gap:10px; padding:7px 0; border-bottom:1px dashed var(--line); font-size:14px}
+.chkrow:last-child{border-bottom:0}
+.chkrow > span:nth-child(2){flex:1}
+.result{text-align:center; padding:40px 16px}
+.result h2{margin:10px 0 6px; font-size:20px}
+.result p{max-width:520px; margin:0 auto 18px}
+.resic{width:56px; height:56px; border-radius:50%; margin:0 auto; display:flex; align-items:center; justify-content:center; font-size:24px; font-weight:700}
+.resic.ok{background:var(--ok-soft); color:var(--ok)} .resic.warn{background:var(--warn-soft); color:var(--warn)} .resic.info{background:var(--primary-soft); color:var(--primary); font-size:18px}
+.reg{margin-bottom:10px; cursor:pointer}
+.regrow{display:flex; align-items:center; gap:14px}
+.regrow .body{flex:1; min-width:0}
+.regd{width:52px; flex:none; text-align:center; border:1px solid var(--line); border-radius:var(--r); padding:4px 0; line-height:1.15}
+.regd b{display:block; font-size:19px} .regd span{font-size:11px; color:var(--muted)}
+.side .it .badge{margin-left:auto; background:var(--warn); color:#fff; border-radius:10px; font-size:11.5px; padding:0 7px; font-weight:600}
+.side .it .newtag{font-size:10px; color:var(--muted); border:1px dashed var(--line); border-radius:4px; padding:0 4px}
+.side .it .newtag:first-of-type{margin-left:auto}
+.side .it .badge + .newtag{margin-left:0}
+.checklist{display:grid; gap:6px; margin-bottom:8px}
+.okline{display:flex; align-items:center; gap:8px; font-size:14px}
+.ck{width:20px; height:20px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:12px; font-weight:700}
+.ck.ok{background:var(--ok-soft); color:var(--ok)} .ck.bad{background:var(--danger-soft); color:var(--danger)}
+.bar{height:6px; border-radius:3px; background:var(--surface-2); overflow:hidden; margin:4px 0}
+.bar span{display:block; height:100%; background:var(--primary)}
+.bar.full span{background:var(--danger)}
+.bulk{display:flex; gap:8px; align-items:center; padding:8px 16px; background:var(--primary-soft); border-bottom:1px solid var(--line); font-size:14px}
+.bulk span{margin-right:auto; font-weight:600}
+.btn[disabled]{pointer-events:none}
+</style>
+</head>
+<body>
+
+<div class="tool">
+  <b data-t="mock.title">G4 Đăng ký tham dự — mockup</b>
+  <span data-t="mock.theme">Giao diện</span>
+  <div class="seg" id="themeSeg"><button data-v="light" aria-pressed="true" data-t="mock.light">Sáng</button><button data-v="dark" aria-pressed="false" data-t="mock.dark">Tối</button></div>
+  <div class="seg" id="langSeg"><button data-v="vi" aria-pressed="true">VI</button><button data-v="en" aria-pressed="false">EN</button></div>
+</div>
+<div class="tabs" id="tabs">
+  <button data-go="home" aria-pressed="true" data-t="tab.home">Trang chủ</button>
+  <button data-go="conf" data-t="tab.conf">Chi tiết hội nghị</button>
+  <button data-go="register" data-t="tab.register">Form đăng ký</button>
+  <button data-go="myregs" data-t="tab.myregs">Đăng ký của tôi</button>
+  <button data-go="myreg" data-t="tab.myreg">Chi tiết đăng ký</button>
+  <span class="sep"></span>
+  <button data-go="overview" data-t="tab.overview">BTC: Tổng quan</button>
+  <button data-go="tickets" data-t="tab.tickets">BTC: Vé</button>
+  <button data-go="regs" data-t="tab.regs">BTC: Đăng ký</button>
+  <button data-go="sessions" data-t="tab.sessions">BTC: Phiên</button>
+</div>
+
+<!-- =================== SHELL B (công khai, người tham dự) =================== -->
+<div id="shellB">
+  <header class="hdrB">
+    <div class="logo"><i></i>ConfHub</div>
+    <div class="search" data-t="shell.search">Tìm hội nghị…</div>
+    <div class="user"><span class="avatar">NM</span><span>Nguyễn Minh</span><span class="muted small">▾</span></div>
+  </header>
+  <div class="menuhint"><span data-t="shell.menu">Menu tài khoản:</span> <b data-t="shell.myregs">Đăng ký của tôi</b> · <span data-t="shell.speaking">Lời mời trình bày</span> · <span data-t="shell.logout">Đăng xuất</span></div>
+  <main class="contentB wide">
+
+    <!-- ===== / ===== -->
+    <section data-screen="home">
+      <div class="states"><span data-t="mock.state">Trạng thái:</span>
+        <button data-state="has" aria-pressed="true" data-t="st.hasData">Có dữ liệu</button>
+        <button data-state="none" aria-pressed="false" data-t="st.noResult">Không tìm thấy</button>
+      </div>
+      <div class="hero">
+        <h1 data-t="home.title">Tìm hội nghị để tham dự</h1>
+        <div class="searchrow">
+          <div class="input big"><span>⌕</span><span data-t="home.q">xanh</span><span class="suf" data-t="home.qHint">tên, địa điểm</span></div>
+        </div>
+        <div class="segm filt"><span class="on" data-t="home.upcoming">Sắp diễn ra</span><span data-t="home.open">Đang nhận đăng ký</span><span data-t="home.past">Đã diễn ra</span></div>
+      </div>
+
+      <div class="st-has">
+        <div class="small muted" style="margin-bottom:10px" data-t="home.count">3 hội nghị</div>
+        <div class="cf">
+          <div class="card cfc pub" data-go="conf"><div class="bd">
+            <span class="tag open" data-t="pub.openUntil">Nhận đăng ký đến 01/12</span>
+            <b data-t="demo.conf">Công nghệ Xanh 2026</b>
+            <div class="small muted" data-t="demo.c1meta">03–04/12/2026 · Hội trường A, ĐH Bách khoa</div>
+            <div class="pubft"><span class="small" data-t="pub.c1sessions">12 phiên</span><b class="price" data-t="pub.c1price">Từ 100.000 ₫</b></div>
+          </div></div>
+          <div class="card cfc pub"><div class="bd">
+            <span class="tag open" data-t="pub.openUntil2">Nhận đăng ký đến 05/01</span>
+            <b data-t="demo.conf2">Hội thảo Dữ liệu mở 2026</b>
+            <div class="small muted" data-t="demo.c2meta">15/01/2027 · Trung tâm Hội nghị Quốc gia</div>
+            <div class="pubft"><span class="small" data-t="pub.c2sessions">8 phiên</span><b class="price" data-t="pub.free">Miễn phí</b></div>
+          </div></div>
+          <div class="card cfc pub"><div class="bd">
+            <span class="tag draft" data-t="pub.closed">Đã đóng đăng ký</span>
+            <b data-t="demo.conf3">Kiến trúc xanh Việt Nam 2026</b>
+            <div class="small muted" data-t="demo.c3meta">10–11/12/2026 · Trung tâm Hội nghị TP. Huế</div>
+            <div class="pubft"><span class="small" data-t="pub.c3sessions">20 phiên</span><b class="price" data-t="pub.c3price">Từ 250.000 ₫</b></div>
+          </div></div>
+        </div>
+        <div class="pager"><span class="pg on">1</span></div>
+      </div>
+
+      <div class="card st-none hidden"><div class="bd" style="text-align:center; padding:44px 16px">
+        <div style="font-size:32px">⌕</div>
+        <h3 style="margin:6px 0" data-t="home.emptyT">Không tìm thấy hội nghị phù hợp</h3>
+        <p class="muted" style="margin:0 0 14px" data-t="home.emptyS">Thử từ khóa khác hoặc xem cả các hội nghị đã diễn ra.</p>
+        <button class="btn default" data-t="home.clear">Xóa bộ lọc</button>
+      </div></div>
+    </section>
+
+    <!-- ===== /conferences/:id ===== -->
+    <section data-screen="conf" class="hidden">
+      <div class="states"><span data-t="mock.state">Trạng thái:</span>
+        <button data-state="guest" aria-pressed="true" data-t="st.guest">Chưa đăng ký</button>
+        <button data-state="reg" aria-pressed="false" data-t="st.registered">Đã đăng ký (chờ duyệt)</button>
+        <button data-state="closed" aria-pressed="false" data-t="st.closedConf">Đã đóng đăng ký</button>
+        <button data-state="drawer" aria-pressed="false" data-t="st.drawer">Chi tiết phiên</button>
+      </div>
+      <div class="crumb"><a data-go="home" data-t="tab.home">Trang chủ</a> / <span data-t="demo.conf">Công nghệ Xanh 2026</span></div>
+      <div class="card confhd"><div class="bd">
+        <div class="confhd-main">
+          <div>
+            <span class="tag open st-guest st-reg st-drawer" data-t="pub.openUntilFull">Nhận đăng ký đến 17:00 01/12/2026</span>
+            <span class="tag draft st-closed hidden" data-t="pub.closed">Đã đóng đăng ký</span>
+            <h1 data-t="demo.conf">Công nghệ Xanh 2026</h1>
+            <div class="muted" data-t="conf.when">Thứ Năm 03/12 – Thứ Sáu 04/12/2026 · Hội trường A, ĐH Bách khoa Hà Nội</div>
+          </div>
+          <div class="confhd-act">
+            <button class="btn st-guest st-drawer" data-go="register" data-t="conf.register">Đăng ký tham dự</button>
+            <div class="st-reg hidden" style="text-align:right"><span class="tag warn" data-t="rs.Pending">Chờ duyệt</span>
+              <div><a class="btn link" data-go="myreg" data-t="conf.viewMine">Xem đăng ký của tôi →</a></div></div>
+            <div class="st-closed hidden small muted" data-t="conf.closedHint">Hội nghị đã ngừng nhận đăng ký.</div>
+          </div>
+        </div>
+        <div class="subtabs"><span class="on" data-t="conf.tabProgram">Chương trình</span><span data-t="conf.tabAbout">Giới thiệu</span></div>
+      </div></div>
+
+      <div class="split">
+        <div>
+          <!-- Giới thiệu (rút gọn: hiện cạnh chương trình trong mockup) -->
+          <div class="card" style="margin-bottom:14px"><div class="hd"><h3 data-t="conf.about">Giới thiệu</h3></div><div class="bd">
+            <p style="margin-top:0" data-t="conf.desc">Hội nghị về công nghệ cho phát triển bền vững: năng lượng tái tạo, nông nghiệp thông minh, tài chính xanh.</p>
+            <div class="grid2">
+              <div><div class="small muted" data-t="conf.days">Ngày tổ chức</div>
+                <div data-t="conf.d1">Thứ Năm 03/12/2026 · 08:00–17:00</div><div data-t="conf.d2">Thứ Sáu 04/12/2026 · 08:00–12:00</div></div>
+              <div><div class="small muted" data-t="conf.approval">Xác nhận đăng ký</div><div data-t="conf.approvalVal">Ban tổ chức duyệt từng đăng ký</div></div>
+            </div>
+            <div class="small muted" style="margin-top:12px" data-t="conf.tickets">Loại vé</div>
+            <table class="list"><tbody>
+              <tr><td data-t="tk.regular">Vé thường</td><td class="num nowrap">300.000 ₫</td><td class="num"><span class="tag ok" data-t="tk.left12">Còn 12 chỗ</span></td></tr>
+              <tr><td data-t="tk.student">Vé sinh viên</td><td class="num nowrap">100.000 ₫</td><td class="num"><span class="tag bad" data-t="tk.soldOut">Hết vé · 4 người chờ</span></td></tr>
+            </tbody></table>
+          </div></div>
+
+          <!-- Chương trình -->
+          <div class="card"><div class="hd"><h3 data-t="conf.program">Chương trình</h3><span class="spacer"></span>
+            <div class="input" style="width:200px"><span class="ph" data-t="ss.search">Tìm theo tiêu đề…</span></div></div>
+            <div class="bd">
+              <div class="alert info st-guest st-drawer"><span class="ic">i</span><span data-t="pg.hintGuest">Lịch giờ và phòng sẽ có sau khi ban tổ chức công bố chương trình. Đăng ký để đánh dấu phiên quan tâm.</span></div>
+              <div class="alert info st-reg hidden"><span class="ic">★</span><span data-t="pg.hintReg">Bấm sao để đánh dấu phiên quan tâm — ban tổ chức sẽ cố xếp các phiên bạn quan tâm không trùng giờ. Sửa được đến khi đóng đăng ký.</span></div>
+              <div class="alert warn st-closed hidden"><span class="ic">!</span><span data-t="pg.hintClosed">Đã đóng đăng ký: không đổi được phiên quan tâm.</span></div>
+              <div class="chips"><span class="chip on" data-t="ss.all">Tất cả</span><span class="chip k1"><i class="sw kc"></i><span data-t="trk.1">Công nghệ</span></span><span class="chip k2"><i class="sw kc"></i><span data-t="trk.2">Kinh tế</span></span><span class="chip k3"><i class="sw kc"></i><span data-t="trk.3">Khởi nghiệp</span></span></div>
+
+              <div class="grp k1"><i class="sw kc"></i><b data-t="trk.1">Công nghệ</b></div>
+              <div class="prog" data-state-go="drawer">
+                <div class="trk k1 kc"></div>
+                <div class="body"><div class="t" data-t="ses.A">AI trong nông nghiệp</div><div class="small muted" data-t="pg.metaA">60 phút · Trần Long (Viện Công nghệ), Nguyễn Hoa (ĐH Nông nghiệp)</div></div>
+                <button class="star on st-reg hidden" aria-pressed="true" title="Quan tâm">★</button>
+              </div>
+              <div class="prog">
+                <div class="trk k1 kc"></div>
+                <div class="body"><div class="t" data-t="ses.D">Blockchain cho tín chỉ carbon</div><div class="small muted" data-t="pg.metaD">60 phút · Trần Long (Viện Công nghệ)</div></div>
+                <button class="star st-reg hidden" aria-pressed="false" title="Quan tâm">☆</button>
+              </div>
+              <div class="prog">
+                <div class="trk k1 kc"></div>
+                <div class="body"><div class="t" data-t="ses.C">Điện mặt trời áp mái</div><div class="small muted" data-t="pg.metaC">90 phút · Diễn giả đang cập nhật</div></div>
+                <button class="star on st-reg hidden" aria-pressed="true" title="Quan tâm">★</button>
+              </div>
+              <div class="grp k2"><i class="sw kc"></i><b data-t="trk.2">Kinh tế</b></div>
+              <div class="prog">
+                <div class="trk k2 kc"></div>
+                <div class="body"><div class="t" data-t="ses.B">Tài chính xanh cho doanh nghiệp nhỏ</div><div class="small muted" data-t="pg.metaB">45 phút · Phạm Bình (Bộ KH&amp;ĐT)</div></div>
+                <button class="star st-reg hidden" aria-pressed="false" title="Quan tâm">☆</button>
+              </div>
+              <div class="grp k0"><i class="sw kc"></i><b data-t="trk.other">Khác</b></div>
+              <div class="prog">
+                <div class="trk k0 kc"></div>
+                <div class="body"><div class="t" data-t="ses.E">Keynote: Kinh tế tuần hoàn</div><div class="small muted" data-t="pg.metaE">90 phút · Đỗ An</div></div>
+                <button class="star st-reg hidden" aria-pressed="false" title="Quan tâm">☆</button>
+              </div>
+            </div></div>
+        </div>
+
+        <!-- Ngăn kéo chi tiết phiên -->
+        <div class="card drawer st-drawer hidden"><div class="hd"><h3 data-t="ses.A">AI trong nông nghiệp</h3><span class="spacer"></span><span class="muted">✕</span></div><div class="bd">
+          <div class="small"><span class="tag" style="background:var(--t1s); color:var(--t1)" data-t="trk.1">Công nghệ</span> <span class="muted" data-t="dr.dur">60 phút</span></div>
+          <h4 data-t="dr.abstract">Tóm tắt</h4>
+          <p style="margin-top:0" data-t="dr.absVal">Ứng dụng thị giác máy tính để phát hiện sâu bệnh trên cây trồng từ ảnh chụp bằng điện thoại, thử nghiệm tại 3 hợp tác xã.</p>
+          <h4 data-t="dr.speakers">Diễn giả</h4>
+          <div class="spk"><span class="av2">TL</span><div class="nm">Trần Long<small data-t="dr.org1">Viện Công nghệ Môi trường</small><small data-t="dr.bio1">15 năm nghiên cứu ứng dụng AI cho nông nghiệp.</small></div></div>
+          <div class="spk"><span class="av2">NH</span><div class="nm">Nguyễn Hoa<small data-t="dr.org2">ĐH Nông nghiệp</small></div></div>
+          <div class="note" data-t="dr.timeNote">Giờ và phòng: sau khi ban tổ chức công bố chương trình.</div>
+        </div></div>
+      </div>
+    </section>
+
+    <!-- ===== /conferences/:id/register ===== -->
+    <section data-screen="register" class="hidden">
+      <div class="states"><span data-t="mock.state">Trạng thái:</span>
+        <button data-state="form" aria-pressed="true" data-t="st.form">Form</button>
+        <button data-state="err" aria-pressed="false" data-t="st.concurrency">Lỗi: số vé vừa đổi</button>
+        <button data-state="Approved" aria-pressed="false" data-t="st.resApproved">Kết quả: đã duyệt</button>
+        <button data-state="Pending" aria-pressed="false" data-t="st.resPending">Kết quả: chờ duyệt</button>
+        <button data-state="Waitlisted" aria-pressed="false" data-t="st.resWait">Kết quả: danh sách chờ</button>
+      </div>
+      <div class="crumb"><a data-go="conf" data-t="demo.conf">Công nghệ Xanh 2026</a> / <span data-t="rg.title">Đăng ký tham dự</span></div>
+
+      <div class="st-form st-err">
+        <div class="pagehd"><h1 data-t="rg.title">Đăng ký tham dự</h1><span class="muted" data-t="rg.deadline">Hạn đăng ký: 17:00 01/12/2026</span></div>
+        <div class="alert error st-err hidden"><span class="ic">!</span><span data-t="err.ConcurrencyConflict">Số vé vừa thay đổi, vui lòng kiểm tra lại và gửi lại.</span></div>
+
+        <div class="card" style="margin-bottom:14px"><div class="hd"><h3>1. <span data-t="rg.ticket">Loại vé</span></h3></div><div class="bd">
+          <div class="tkpick">
+            <label class="tkc on"><span class="radio on"></span><span class="tkc-b"><b data-t="tk.regular">Vé thường</b><span class="small muted" data-t="tk.left12">Còn 12 chỗ</span></span><b class="price">300.000 ₫</b></label>
+            <label class="tkc"><span class="radio"></span><span class="tkc-b"><b data-t="tk.student">Vé sinh viên</b><span class="small" style="color:var(--danger)" data-t="tk.soldOutWait">Hết vé — đăng ký vào danh sách chờ (4 người đang chờ)</span></span><b class="price">100.000 ₫</b></label>
+          </div>
+          <div class="help" data-t="rg.ticketHelp">Ban tổ chức duyệt từng đăng ký. Thanh toán (nếu có) theo hướng dẫn của ban tổ chức.</div>
+        </div></div>
+
+        <div class="card" style="margin-bottom:14px"><div class="hd"><h3>2. <span data-t="rg.meal">Chế độ ăn</span></h3></div><div class="bd">
+          <div class="field"><label data-t="rg.diet">Suất ăn</label>
+            <div class="segm"><span data-t="diet.Regular">Mặn</span><span class="on" data-t="diet.Vegetarian">Chay</span></div></div>
+          <div class="field" style="margin-bottom:0"><label data-t="rg.allergy">Dị ứng (nếu có)</label>
+            <div class="chks"><span class="chk"><i></i><span data-t="al.Seafood">Hải sản</span></span><span class="chk on"><i>✓</i><span data-t="al.Peanut">Đậu phộng</span></span><span class="chk"><i></i><span data-t="al.Dairy">Sữa</span></span><span class="chk"><i></i><span data-t="al.Gluten">Gluten</span></span></div></div>
+        </div></div>
+
+        <div class="card" style="margin-bottom:14px"><div class="hd"><h3>3. <span data-t="rg.interest">Phiên quan tâm</span></h3><span class="spacer"></span><span class="small muted" data-t="rg.picked">Đã chọn 2</span></div><div class="bd">
+          <div class="help" style="margin:0 0 10px" data-t="rg.interestHelp">Không bắt buộc. Giúp ban tổ chức xếp các phiên bạn quan tâm không trùng giờ. Sửa được đến khi đóng đăng ký.</div>
+          <div class="grp k1"><i class="sw kc"></i><b data-t="trk.1">Công nghệ</b></div>
+          <div class="chkrow"><span class="chk on"><i>✓</i></span><span data-t="ses.A">AI trong nông nghiệp</span><span class="muted small" data-t="c.60">60 phút</span></div>
+          <div class="chkrow"><span class="chk"><i></i></span><span data-t="ses.D">Blockchain cho tín chỉ carbon</span><span class="muted small" data-t="c.60">60 phút</span></div>
+          <div class="chkrow"><span class="chk on"><i>✓</i></span><span data-t="ses.C">Điện mặt trời áp mái</span><span class="muted small" data-t="c.90">90 phút</span></div>
+          <div class="grp k2"><i class="sw kc"></i><b data-t="trk.2">Kinh tế</b></div>
+          <div class="chkrow"><span class="chk"><i></i></span><span data-t="ses.B">Tài chính xanh cho doanh nghiệp nhỏ</span><span class="muted small" data-t="c.45">45 phút</span></div>
+          <div class="grp k0"><i class="sw kc"></i><b data-t="trk.other">Khác</b></div>
+          <div class="chkrow"><span class="chk"><i></i></span><span data-t="ses.E">Keynote: Kinh tế tuần hoàn</span><span class="muted small" data-t="c.90">90 phút</span></div>
+        </div></div>
+
+        <div style="display:flex; gap:8px; justify-content:flex-end"><button class="btn default" data-go="conf" data-t="c.cancel">Hủy</button><button class="btn" data-t="rg.submit">Gửi đăng ký</button></div>
+      </div>
+
+      <div class="card st-Approved st-Pending st-Waitlisted hidden"><div class="bd result">
+        <div class="resic ok st-Approved hidden">✓</div><div class="resic warn st-Pending hidden">…</div><div class="resic info st-Waitlisted hidden">#3</div>
+        <h2 class="st-Approved hidden" data-t="res.approvedT">Đăng ký thành công</h2>
+        <h2 class="st-Pending hidden" data-t="res.pendingT">Đã gửi đăng ký</h2>
+        <h2 class="st-Waitlisted hidden" data-t="res.waitT">Bạn đang ở danh sách chờ</h2>
+        <p class="muted st-Approved hidden" data-t="res.approvedS">Email xác nhận đã được gửi tới minh@vidu.com. Vé QR sẽ có trước ngày hội nghị.</p>
+        <p class="muted st-Pending hidden" data-t="res.pendingS">Ban tổ chức sẽ duyệt đăng ký của bạn. Bạn sẽ nhận email khi có kết quả.</p>
+        <p class="muted st-Waitlisted hidden" data-t="res.waitS">Vé sinh viên đã hết, bạn ở vị trí 3. Hệ thống tự xếp chỗ khi có người nhường, bạn sẽ nhận email khi được xác nhận.</p>
+        <div style="display:flex; gap:8px; justify-content:center"><button class="btn default" data-go="conf" data-t="res.back">Về trang hội nghị</button><button class="btn" data-go="myreg" data-t="res.mine">Xem đăng ký của tôi</button></div>
+      </div></div>
+    </section>
+
+    <!-- ===== /me/registrations ===== -->
+    <section data-screen="myregs" class="hidden">
+      <div class="states"><span data-t="mock.state">Trạng thái:</span>
+        <button data-state="has" aria-pressed="true" data-t="st.hasData">Có dữ liệu</button>
+        <button data-state="empty" aria-pressed="false" data-t="st.noRegs">Chưa đăng ký</button>
+      </div>
+      <div class="pagehd"><h1 data-t="mr.title">Đăng ký của tôi</h1></div>
+      <div class="st-has">
+        <div class="card reg" data-go="myreg"><div class="bd regrow">
+          <div class="regd"><b>03</b><span data-t="mr.dec">TH12</span></div>
+          <div class="body"><b data-t="demo.conf">Công nghệ Xanh 2026</b><div class="small muted" data-t="mr.m1">03–04/12/2026 · Hội trường A, ĐH Bách khoa · Vé thường</div></div>
+          <span class="tag warn" data-t="rs.Pending">Chờ duyệt</span><span class="muted">›</span>
+        </div></div>
+        <div class="card reg"><div class="bd regrow">
+          <div class="regd"><b>15</b><span data-t="mr.jan">TH1</span></div>
+          <div class="body"><b data-t="demo.conf2">Hội thảo Dữ liệu mở 2026</b><div class="small muted" data-t="mr.m2">15/01/2027 · Trung tâm Hội nghị Quốc gia · Vé tham dự</div></div>
+          <span class="tag ok" data-t="rs.Approved">Đã duyệt</span><span class="muted">›</span>
+        </div></div>
+        <div class="card reg"><div class="bd regrow">
+          <div class="regd"><b>10</b><span data-t="mr.dec">TH12</span></div>
+          <div class="body"><b data-t="demo.conf3">Kiến trúc xanh Việt Nam 2026</b><div class="small muted" data-t="mr.m3">10–11/12/2026 · Trung tâm Hội nghị TP. Huế · Vé sinh viên</div></div>
+          <span class="tag open" data-t="rs.WaitlistedPos">Danh sách chờ · vị trí 2</span><span class="muted">›</span>
+        </div></div>
+      </div>
+      <div class="card st-empty hidden"><div class="bd" style="text-align:center; padding:44px 16px">
+        <div style="font-size:32px">🎫</div>
+        <h3 style="margin:6px 0" data-t="mr.emptyT">Bạn chưa đăng ký hội nghị nào</h3>
+        <p class="muted" style="margin:0 0 14px" data-t="mr.emptyS">Tìm hội nghị đang nhận đăng ký ở trang chủ.</p>
+        <button class="btn" data-go="home" data-t="mr.find">Tìm hội nghị</button>
+      </div></div>
+    </section>
+
+    <!-- ===== /me/registrations/:conferenceId ===== -->
+    <section data-screen="myreg" class="hidden">
+      <div class="states"><span data-t="mock.state">Trạng thái:</span>
+        <button data-state="open" aria-pressed="true" data-t="st.stillOpen">Còn nhận đăng ký</button>
+        <button data-state="closed" aria-pressed="false" data-t="st.closedConf">Đã đóng đăng ký</button>
+        <button data-state="rejected" aria-pressed="false" data-t="st.rejected">Bị từ chối</button>
+      </div>
+      <div class="crumb"><a data-go="myregs" data-t="mr.title">Đăng ký của tôi</a> / <span data-t="demo.conf">Công nghệ Xanh 2026</span></div>
+      <div class="pagehd"><h1 data-t="demo.conf">Công nghệ Xanh 2026</h1>
+        <span class="tag warn st-open st-closed" data-t="rs.Pending">Chờ duyệt</span><span class="tag bad st-rejected hidden" data-t="rs.Rejected">Bị từ chối</span>
+        <a class="btn link spacer" data-go="conf" data-t="md.viewConf">Trang hội nghị →</a></div>
+
+      <div class="alert error st-rejected hidden"><span class="ic">!</span><span data-t="md.rejected">Ban tổ chức chưa chấp nhận đăng ký này. Bạn không đăng ký lại được ở hội nghị này.</span></div>
+      <div class="alert warn st-closed hidden"><span class="ic">!</span><span data-t="md.closed">Đã đóng đăng ký lúc 17:00 01/12/2026 — chế độ ăn và phiên quan tâm chỉ còn xem.</span></div>
+
+      <div class="card" style="margin-bottom:14px"><div class="bd grid3">
+        <div><div class="small muted" data-t="md.ticket">Loại vé</div><b data-t="tk.regular">Vé thường</b> · 300.000 ₫</div>
+        <div><div class="small muted" data-t="md.when">Thời gian</div><span data-t="demo.c1dates">03–04/12/2026</span></div>
+        <div><div class="small muted" data-t="md.registered">Đăng ký lúc</div>09:41 30/11/2026</div>
+      </div></div>
+
+      <div class="card st-open st-closed" style="margin-bottom:14px"><div class="hd"><h3 data-t="rg.meal">Chế độ ăn</h3></div><div class="bd">
+        <div class="segm"><span data-t="diet.Regular">Mặn</span><span class="on" data-t="diet.Vegetarian">Chay</span></div>
+        <div class="chks" style="margin-top:10px"><span class="chk"><i></i><span data-t="al.Seafood">Hải sản</span></span><span class="chk on"><i>✓</i><span data-t="al.Peanut">Đậu phộng</span></span><span class="chk"><i></i><span data-t="al.Dairy">Sữa</span></span><span class="chk"><i></i><span data-t="al.Gluten">Gluten</span></span></div>
+        <div style="margin-top:12px" class="st-open"><button class="btn sm" data-t="c.save">Lưu</button></div>
+      </div></div>
+
+      <div class="card st-open st-closed"><div class="hd"><h3 data-t="rg.interest">Phiên quan tâm</h3><span class="spacer"></span><span class="small muted" data-t="rg.picked">Đã chọn 2</span></div><div class="bd">
+        <div class="chkrow"><span class="chk on"><i>✓</i></span><span data-t="ses.A">AI trong nông nghiệp</span><span class="muted small" data-t="c.60">60 phút</span></div>
+        <div class="chkrow"><span class="chk"><i></i></span><span data-t="ses.D">Blockchain cho tín chỉ carbon</span><span class="muted small" data-t="c.60">60 phút</span></div>
+        <div class="chkrow"><span class="chk on"><i>✓</i></span><span data-t="ses.C">Điện mặt trời áp mái</span><span class="muted small" data-t="c.90">90 phút</span></div>
+        <div class="chkrow"><span class="chk"><i></i></span><span data-t="ses.B">Tài chính xanh cho doanh nghiệp nhỏ</span><span class="muted small" data-t="c.45">45 phút</span></div>
+        <div class="chkrow"><span class="chk"><i></i></span><span data-t="ses.E">Keynote: Kinh tế tuần hoàn</span><span class="muted small" data-t="c.90">90 phút</span></div>
+        <div style="margin-top:12px" class="st-open"><button class="btn sm" data-t="c.save">Lưu</button></div>
+      </div></div>
+    </section>
+  </main>
+</div>
+
+<!-- =================== SHELL A (Ban tổ chức) =================== -->
+<div class="shellA hidden" id="shellA">
+  <aside class="side" id="side">
+    <div class="logo"><i></i>ConfHub</div>
+    <div class="conf">
+      <span class="back" data-t="nav.back">← Tất cả hội nghị</span>
+      <b data-t="demo.conf">Công nghệ Xanh 2026</b>
+      <span class="tag open" data-t="st.RegistrationOpen">Đang nhận đăng ký</span>
+    </div>
+    <div class="it" data-go="overview" data-nav="overview"><span class="ico">ⓘ</span><span data-t="nav.overview">Tổng quan</span></div>
+    <div class="it"><span class="ico">▤</span><span data-t="nav.days">Ngày và khung nghỉ</span></div>
+    <div class="it"><span class="ico">⌂</span><span data-t="nav.rooms">Phòng</span></div>
+    <div class="it" data-go="sessions" data-nav="sessions"><span class="ico">≡</span><span data-t="nav.sessions">Phiên</span></div>
+    <div class="it"><span class="ico">☺</span><span data-t="nav.speakers">Diễn giả</span></div>
+    <div class="it" data-go="tickets" data-nav="tickets"><span class="ico">🎫</span><span data-t="nav.tickets">Vé</span><span class="newtag">G4</span></div>
+    <div class="it" data-go="regs" data-nav="regs"><span class="ico">✓</span><span data-t="nav.regs">Đăng ký</span><span class="badge">24</span><span class="newtag">G4</span></div>
+  </aside>
+
+  <div class="mainA">
+    <header class="hdrA">
+      <button class="burger" id="burger" aria-label="menu">☰</button>
+      <div class="user"><span class="avatar">ML</span><span>Mai Lan</span></div>
+    </header>
+    <div class="contentA">
+
+      <!-- ===== /manage/conferences/:id (thẻ Đăng ký tham dự) ===== -->
+      <section data-screen="overview" class="hidden">
+        <div class="states"><span data-t="mock.state">Trạng thái:</span>
+          <button data-state="missing" aria-pressed="false" data-t="st.draftMissing">Nháp, thiếu điều kiện</button>
+          <button data-state="ready" aria-pressed="false" data-t="st.draftReady">Nháp, đủ điều kiện</button>
+          <button data-state="openmodal" aria-pressed="false" data-t="st.openModal">Hộp mở đăng ký</button>
+          <button data-state="open" aria-pressed="true" data-t="st.RegistrationOpen">Đang nhận đăng ký</button>
+          <button data-state="closed" aria-pressed="false" data-t="st.closedConf">Đã đóng đăng ký</button>
+        </div>
+        <div class="pagehd"><h1 data-t="nav.overview">Tổng quan</h1></div>
+        <div class="card regcard" style="margin-bottom:16px"><div class="hd"><h3 data-t="ov.regTitle">Đăng ký tham dự</h3>
+          <span class="tag draft st-missing st-ready st-openmodal hidden" data-t="st.Draft">Nháp</span>
+          <span class="tag open st-open" data-t="st.RegistrationOpen">Đang nhận đăng ký</span>
+          <span class="tag draft st-closed hidden" data-t="st.RegistrationClosed">Đã đóng đăng ký</span></div>
+          <div class="bd">
+            <div class="st-missing st-ready st-openmodal hidden">
+              <div class="checklist">
+                <div class="okline"><span class="ck ok">✓</span><span data-t="ov.ckSessions">Có 6 phiên</span></div>
+                <div class="okline st-missing hidden"><span class="ck bad">✕</span><span data-t="ov.ckNoTickets">Chưa có loại vé</span> <a class="btn link" data-go="tickets" data-t="ov.toTickets">Thêm loại vé →</a></div>
+                <div class="okline st-ready st-openmodal hidden"><span class="ck ok">✓</span><span data-t="ov.ckTickets">Có 2 loại vé · 300 chỗ</span></div>
+                <div class="okline"><span class="ck ok">✓</span><span data-t="ov.ckDeadline">Hạn đăng ký 17:00 01/12/2026 (chưa qua)</span></div>
+              </div>
+              <div class="help" data-t="ov.openHelp">Mở đăng ký thì hội nghị hiện công khai và không xóa được nữa.</div>
+              <div style="margin-top:12px"><button class="btn st-ready st-openmodal hidden" data-t="ov.open">Mở đăng ký</button><button class="btn st-missing hidden" disabled style="opacity:.45; cursor:not-allowed" data-t="ov.open">Mở đăng ký</button></div>
+            </div>
+            <div class="st-open">
+              <div class="stats">
+                <div class="stat"><span class="n">276 / 300</span><span class="l" data-t="ov.held">chỗ đã giữ</span></div>
+                <div class="stat"><span class="n">24</span><span class="l" data-t="ov.pending">chờ duyệt</span></div>
+                <div class="stat"><span class="n">4</span><span class="l" data-t="ov.waiting">danh sách chờ</span></div>
+                <div class="stat"><span class="n" data-t="ov.left">1 ngày 7 giờ</span><span class="l" data-t="ov.until">đến hạn 17:00 01/12/2026</span></div>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap"><button class="btn default" data-t="ov.extend">Gia hạn</button><button class="btn danger" data-t="ov.closeNow">Đóng ngay</button><a class="btn link" data-go="regs" data-t="ov.toRegs">Duyệt đăng ký →</a></div>
+            </div>
+            <div class="st-closed hidden">
+              <p style="margin-top:0" data-t="ov.closedAt">Đã đóng lúc 17:00 01/12/2026 · 287 đã duyệt · 4 danh sách chờ. Phiên quan tâm đã khóa — sẵn sàng chạy xếp lịch (G5).</p>
+              <button class="btn default" data-t="ov.reopen">Mở lại đăng ký</button>
+            </div>
+          </div></div>
+
+        <div class="overlay dimmed st-openmodal hidden">
+          <div class="modal">
+            <div class="hd" data-t="om.title">Mở đăng ký · Công nghệ Xanh 2026</div>
+            <div class="bd">
+              <div class="field"><label><span class="req">*</span><span data-t="om.deadline">Hạn đăng ký</span></label>
+                <div class="input">01/12/2026 17:00<span class="suf">▦</span></div>
+                <div class="help" data-t="om.deadlineHelp">Giờ tại nơi tổ chức. Phải ở tương lai và không sau 08:00 03/12/2026 (giờ bắt đầu ngày đầu).</div></div>
+              <div class="alert info"><span class="ic">i</span><span data-t="om.approval">Chế độ: ban tổ chức duyệt từng đăng ký. Đổi ở "Thông tin hội nghị".</span></div>
+            </div>
+            <div class="ft"><button class="btn default" data-t="c.cancel">Hủy</button><button class="btn" data-t="ov.open">Mở đăng ký</button></div>
+          </div>
+        </div>
+
+        <div class="card"><div class="hd"><h3 data-t="ov.info">Thông tin hội nghị</h3></div><div class="bd">
+          <div class="field" style="max-width:360px"><label data-t="ov.deadlineField">Hạn đăng ký</label>
+            <div class="input st-missing st-ready st-openmodal hidden">01/12/2026 17:00<span class="suf">▦</span></div>
+            <div class="input st-open st-closed" style="background:var(--surface-2)">01/12/2026 17:00<span class="suf">🔒</span></div>
+            <div class="help st-open st-closed" data-t="ov.deadlineLocked">Đã mở đăng ký: đổi hạn bằng nút "Gia hạn" ở thẻ trên.</div></div>
+          <div class="note" data-t="ov.otherFields">(Các ô khác như G3.)</div>
+        </div></div>
+      </section>
+
+      <!-- ===== /manage/conferences/:id/tickets ===== -->
+      <section data-screen="tickets" class="hidden">
+        <div class="states"><span data-t="mock.state">Trạng thái:</span>
+          <button data-state="list" aria-pressed="true" data-t="st.listOnly">Danh sách</button>
+          <button data-state="modal" aria-pressed="false" data-t="st.ticketModal">Sửa loại vé (giá khóa)</button>
+          <button data-state="err" aria-pressed="false" data-t="st.quotaErr">Lỗi số vé</button>
+          <button data-state="empty" aria-pressed="false" data-t="st.noTickets">Chưa có loại vé</button>
+        </div>
+        <div class="pagehd"><h1 data-t="nav.tickets">Vé</h1><button class="btn spacer" data-t="tk.add">+ Thêm loại vé</button></div>
+        <div class="card st-list st-modal st-err"><div class="tw"><table class="list">
+          <thead><tr><th data-t="tk.name">Loại vé</th><th class="num" data-t="tk.price">Giá</th><th class="num" data-t="tk.quota">Số vé</th><th data-t="tk.heldCol">Đã giữ</th><th class="num" data-t="tk.waitCol">Đang chờ</th><th></th></tr></thead>
+          <tbody>
+            <tr><td><b data-t="tk.regular">Vé thường</b><div class="small muted">Regular ticket</div></td><td class="num nowrap">300.000 ₫</td><td class="num">250</td>
+              <td style="min-width:170px"><div class="bar"><span style="width:95%"></span></div><div class="small">238 / 250 · <span data-t="tk.left12">Còn 12 chỗ</span></div></td><td class="num">0</td>
+              <td class="num nowrap"><button class="btn link" data-t="c.edit">Sửa</button></td></tr>
+            <tr><td><b data-t="tk.student">Vé sinh viên</b><div class="small muted">Student ticket</div></td><td class="num nowrap">100.000 ₫</td><td class="num">50</td>
+              <td><div class="bar full"><span style="width:100%"></span></div><div class="small">50 / 50 · <span style="color:var(--danger)" data-t="tk.full">Hết</span></div></td><td class="num">4</td>
+              <td class="num nowrap"><button class="btn link" data-t="c.edit">Sửa</button></td></tr>
+            <tr><td><b data-t="tk.guest">Vé khách mời</b><div class="small muted">Guest ticket</div></td><td class="num nowrap" data-t="pub.free">Miễn phí</td><td class="num">20</td>
+              <td><div class="bar"><span style="width:0%"></span></div><div class="small">0 / 20</div></td><td class="num">0</td>
+              <td class="num nowrap"><button class="btn link" data-t="c.edit">Sửa</button><button class="btn link danger" data-t="c.delete">Xóa</button></td></tr>
+          </tbody></table></div>
+          <div class="bd note" style="padding-top:0" data-t="tk.note">"Đã giữ" = đã duyệt + chờ duyệt. Loại vé đã có đăng ký thì không đổi giá, không xóa được. Tăng số vé sẽ tự xếp chỗ cho người đang chờ.</div></div>
+
+        <div class="card st-empty hidden"><div class="bd" style="text-align:center; padding:40px 16px">
+          <div style="font-size:32px">🎫</div><h3 style="margin:6px 0" data-t="tk.emptyT">Chưa có loại vé</h3>
+          <p class="muted" style="margin:0 0 14px" data-t="tk.emptyS">Cần ít nhất một loại vé để mở đăng ký.</p><button class="btn" data-t="tk.add">+ Thêm loại vé</button></div></div>
+
+        <div class="overlay dimmed st-modal st-err hidden">
+          <div class="modal">
+            <div class="hd" data-t="tm.title">Sửa loại vé</div>
+            <div class="bd">
+              <div class="grid2">
+                <div class="field"><label><span class="req">*</span><span data-t="tm.nameVi">Tên (tiếng Việt)</span></label><div class="input">Vé sinh viên</div></div>
+                <div class="field"><label><span class="req">*</span><span data-t="tm.nameEn">Tên (tiếng Anh)</span></label><div class="input">Student ticket</div></div>
+              </div>
+              <div class="grid2">
+                <div class="field"><label><span class="req">*</span><span data-t="tk.price">Giá</span></label><div class="input" style="background:var(--surface-2)">100.000<span class="suf">₫ 🔒</span></div>
+                  <div class="help" data-t="tm.priceLocked">Đã có 54 đăng ký dùng loại vé này — không đổi giá.</div></div>
+                <div class="field"><label><span class="req">*</span><span data-t="tk.quota">Số vé</span></label>
+                  <div class="input st-modal">60</div><div class="input err st-err hidden">40</div>
+                  <div class="help st-modal" data-t="tm.quotaHelp">Đang giữ 50 chỗ, 4 người chờ. Tăng lên 60 → 4 người chờ được xếp chỗ.</div>
+                  <div class="help err st-err hidden" data-t="err.QuotaBelowHeld">Không nhỏ hơn số chỗ đang giữ (50).</div></div>
+              </div>
+            </div>
+            <div class="ft"><button class="btn default" data-t="c.cancel">Hủy</button><button class="btn" data-t="c.save">Lưu</button></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== /manage/conferences/:id/registrations ===== -->
+      <section data-screen="regs" class="hidden">
+        <div class="states"><span data-t="mock.state">Trạng thái:</span>
+          <button data-state="pending" aria-pressed="true" data-t="st.tabPending">Tab chờ duyệt (đã chọn 2)</button>
+          <button data-state="done" aria-pressed="false" data-t="st.approvedMsg">Vừa duyệt</button>
+          <button data-state="reject" aria-pressed="false" data-t="st.rejectConfirm">Xác nhận từ chối</button>
+          <button data-state="wait" aria-pressed="false" data-t="st.tabWait">Tab danh sách chờ</button>
+        </div>
+        <div class="pagehd"><h1 data-t="nav.regs">Đăng ký</h1></div>
+        <div class="stats">
+          <div class="stat"><span class="n">24</span><span class="l" data-t="rs.Pending">Chờ duyệt</span></div>
+          <div class="stat"><span class="n">252</span><span class="l" data-t="rs.Approved">Đã duyệt</span></div>
+          <div class="stat"><span class="n">4</span><span class="l" data-t="rs.Waitlisted">Danh sách chờ</span></div>
+          <div class="stat"><span class="n">3</span><span class="l" data-t="rs.Rejected">Bị từ chối</span></div>
+          <div class="stat"><span class="n" style="font-size:1.05rem">235 · 41</span><span class="l" data-t="rg.mealStat">suất mặn · chay (đang giữ chỗ)</span><span class="l" data-t="rg.allergyStat">Dị ứng: hải sản 12 · đậu phộng 5 · sữa 2</span></div>
+        </div>
+        <div class="alert info st-done hidden"><span class="ic">✓</span><span data-t="rg.doneMsg">Đã duyệt 18 đăng ký (bỏ qua 2 đăng ký đã thay đổi trạng thái).</span></div>
+
+        <div class="card">
+          <div class="hd">
+            <div class="segm"><span class="st-pending st-done st-reject on" data-t="rg.tPending">Chờ duyệt (24)</span><span data-t="rg.tApproved">Đã duyệt (252)</span><span class="st-wait-on" data-t="rg.tWait">Danh sách chờ (4)</span><span data-t="rg.tRejected">Bị từ chối (3)</span><span data-t="rg.tAll">Tất cả</span></div>
+            <span class="spacer"></span>
+            <div class="input" style="width:150px"><span data-t="rg.allTickets">Mọi loại vé</span><span class="suf">▾</span></div>
+            <div class="input" style="width:190px"><span class="ph" data-t="rg.search">Tìm tên, email…</span></div>
+          </div>
+          <div class="bulk st-pending st-reject"><span data-t="rg.selected">Đã chọn 2</span><button class="btn sm" data-t="rg.approve">Duyệt</button><button class="btn sm danger" data-t="rg.reject">Từ chối</button></div>
+          <div class="tw st-pending st-done st-reject"><table class="list">
+            <thead><tr><th style="width:32px"><span class="chk"><i></i></span></th><th data-t="rg.person">Người đăng ký</th><th data-t="tk.name">Loại vé</th><th data-t="rg.meal">Chế độ ăn</th><th class="num" data-t="rg.interestCol">Quan tâm</th><th data-t="rg.at">Đăng ký lúc</th><th data-t="rg.status">Trạng thái</th></tr></thead>
+            <tbody>
+              <tr><td><span class="chk on"><i>✓</i></span></td><td><b>Nguyễn Minh</b><div class="small muted">minh@vidu.com · Công ty Sao Mai</div></td><td data-t="tk.regular">Vé thường</td><td><span data-t="diet.Vegetarian">Chay</span><div class="small muted" data-t="al.Peanut">Đậu phộng</div></td><td class="num">2</td><td class="nowrap small">09:41 30/11</td><td><span class="tag warn" data-t="rs.Pending">Chờ duyệt</span></td></tr>
+              <tr><td><span class="chk on"><i>✓</i></span></td><td><b>Lê Thu Hà</b><div class="small muted">ha.le@vidu.com</div></td><td data-t="tk.student">Vé sinh viên</td><td data-t="diet.Regular">Mặn</td><td class="num">4</td><td class="nowrap small">10:02 30/11</td><td><span class="tag warn" data-t="rs.Pending">Chờ duyệt</span></td></tr>
+              <tr><td><span class="chk"><i></i></span></td><td><b>Võ Quang</b><div class="small muted">quang.vo@vidu.com · Sở TN&amp;MT</div></td><td data-t="tk.regular">Vé thường</td><td><span data-t="diet.Regular">Mặn</span><div class="small muted" data-t="al.Seafood">Hải sản</div></td><td class="num">0</td><td class="nowrap small">10:15 30/11</td><td><span class="tag warn" data-t="rs.Pending">Chờ duyệt</span></td></tr>
+            </tbody></table></div>
+          <div class="tw st-wait hidden"><table class="list">
+            <thead><tr><th style="width:32px"><span class="chk"><i></i></span></th><th data-t="rg.person">Người đăng ký</th><th data-t="tk.name">Loại vé</th><th class="num" data-t="rg.pos">Vị trí chờ</th><th data-t="rg.at">Đăng ký lúc</th><th data-t="rg.status">Trạng thái</th></tr></thead>
+            <tbody>
+              <tr><td><span class="chk"><i></i></span></td><td><b>Đặng Khoa</b><div class="small muted">khoa@vidu.com</div></td><td data-t="tk.student">Vé sinh viên</td><td class="num">1</td><td class="nowrap small">08:20 29/11</td><td><span class="tag open" data-t="rs.Waitlisted">Danh sách chờ</span></td></tr>
+              <tr><td><span class="chk"><i></i></span></td><td><b>Bùi Lan Anh</b><div class="small muted">lananh@vidu.com</div></td><td data-t="tk.student">Vé sinh viên</td><td class="num">2</td><td class="nowrap small">14:05 29/11</td><td><span class="tag open" data-t="rs.Waitlisted">Danh sách chờ</span></td></tr>
+            </tbody></table>
+            <div class="bd note" style="padding-top:0" data-t="rg.waitNote">Người chờ được xếp chỗ tự động theo thứ tự khi có chỗ trống (từ chối người đang giữ chỗ, tăng số vé). Muốn nhận thêm người: tăng số vé ở mục Vé.</div></div>
+          <div class="pager" style="padding:0 16px 14px"><span class="pg on">1</span><span class="pg">2</span><span class="small muted" data-t="rg.pageSize">20 / trang</span></div>
+        </div>
+
+        <div class="overlay dimmed st-reject hidden">
+          <div class="modal">
+            <div class="hd" data-t="rj.title">Từ chối 2 đăng ký?</div>
+            <div class="bd"><p style="margin:0" data-t="rj.body">Người bị từ chối nhận email báo, mất các phiên quan tâm và không đăng ký lại được. 2 chỗ được trả lại — người đầu danh sách chờ của cùng loại vé sẽ được xếp chỗ tự động.</p></div>
+            <div class="ft"><button class="btn default" data-t="c.cancel">Hủy</button><button class="btn danger" style="background:var(--danger); color:#fff" data-t="rg.reject">Từ chối</button></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== /manage/conferences/:id/sessions (bổ sung) ===== -->
+      <section data-screen="sessions" class="hidden">
+        <div class="states"><span data-t="mock.state">Trạng thái:</span>
+          <button data-state="list" aria-pressed="true" data-t="st.listOnly">Danh sách</button>
+          <button data-state="del" aria-pressed="false" data-t="st.delSession">Xóa phiên có người quan tâm</button>
+        </div>
+        <div class="pagehd"><h1 data-t="nav.sessions">Phiên</h1><span class="small muted" data-t="ss.g4note">G4 thêm cột "Quan tâm" (các cột khác như G3)</span></div>
+        <div class="card"><div class="tw"><table class="list">
+          <thead><tr><th data-t="ss.title">Phiên</th><th class="num" data-t="ss.dur">Thời lượng</th><th class="num" data-t="ss.size">Quy mô</th><th class="num" data-t="rg.interestCol">Quan tâm</th><th></th></tr></thead>
+          <tbody>
+            <tr><td><div style="display:flex; gap:10px"><div class="trk k1 kc"></div><b data-t="ses.A">AI trong nông nghiệp</b></div></td><td class="num">60′</td><td class="num muted" data-t="ss.auto">tự ước lượng</td><td class="num"><b>142</b></td><td class="num nowrap"><button class="btn link" data-t="c.edit">Sửa</button><button class="btn link danger" data-t="c.delete">Xóa</button></td></tr>
+            <tr><td><div style="display:flex; gap:10px"><div class="trk k1 kc"></div><b data-t="ses.D">Blockchain cho tín chỉ carbon</b></div></td><td class="num">60′</td><td class="num">80</td><td class="num"><b>61</b></td><td class="num nowrap"><button class="btn link" data-t="c.edit">Sửa</button><button class="btn link danger" data-t="c.delete">Xóa</button></td></tr>
+            <tr><td><div style="display:flex; gap:10px"><div class="trk k2 kc"></div><b data-t="ses.B">Tài chính xanh cho doanh nghiệp nhỏ</b></div></td><td class="num">45′</td><td class="num muted" data-t="ss.auto">tự ước lượng</td><td class="num"><b>37</b></td><td class="num nowrap"><button class="btn link" data-t="c.edit">Sửa</button><button class="btn link danger" data-t="c.delete">Xóa</button></td></tr>
+          </tbody></table></div>
+          <div class="bd note" style="padding-top:0" data-t="ss.interestNote">"Quan tâm" = số người (chờ duyệt, đã duyệt, danh sách chờ) đã đánh dấu phiên. Thuật toán chỉ dùng người đã duyệt.</div></div>
+        <div class="overlay dimmed st-del hidden">
+          <div class="modal">
+            <div class="hd" data-t="sd.title">Xóa phiên "Blockchain cho tín chỉ carbon"?</div>
+            <div class="bd"><div class="alert warn" style="margin:0"><span class="ic">!</span><span data-t="sd.body">61 người tham dự đã đánh dấu quan tâm phiên này. Xóa phiên sẽ xóa cả 1 lời mời diễn giả và 61 dấu quan tâm.</span></div></div>
+            <div class="ft"><button class="btn default" data-t="c.cancel">Hủy</button><button class="btn danger" style="background:var(--danger); color:#fff" data-t="c.delete">Xóa</button></div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<script>
+// Bản tiếng Anh theo khóa data-t; bản tiếng Việt lấy từ chính HTML lúc tải trang.
+const EN = {
+ "mock.title":"G4 Registration — mockup","mock.theme":"Theme","mock.light":"Light","mock.dark":"Dark","mock.state":"State:",
+ "tab.home":"Home","tab.conf":"Conference page","tab.register":"Registration form","tab.myregs":"My registrations","tab.myreg":"Registration detail",
+ "tab.overview":"ORG: Overview","tab.tickets":"ORG: Tickets","tab.regs":"ORG: Registrations","tab.sessions":"ORG: Sessions",
+ "shell.search":"Search conferences…","shell.menu":"Account menu:","shell.myregs":"My registrations","shell.speaking":"Speaking invitations","shell.logout":"Sign out",
+ "st.hasData":"With data","st.noResult":"No results","st.guest":"Not registered","st.registered":"Registered (pending)","st.closedConf":"Registration closed","st.drawer":"Session detail",
+ "st.form":"Form","st.concurrency":"Error: seats just changed","st.resApproved":"Result: approved","st.resPending":"Result: pending","st.resWait":"Result: waitlisted",
+ "st.noRegs":"No registrations","st.stillOpen":"Still open","st.rejected":"Rejected","st.draftMissing":"Draft, missing requirements","st.draftReady":"Draft, ready",
+ "st.openModal":"Open registration dialog","st.RegistrationOpen":"Registration open","st.RegistrationClosed":"Registration closed","st.Draft":"Draft",
+ "st.listOnly":"List","st.ticketModal":"Edit ticket type (price locked)","st.quotaErr":"Quota error","st.noTickets":"No ticket types",
+ "st.tabPending":"Pending tab (2 selected)","st.approvedMsg":"Just approved","st.rejectConfirm":"Confirm rejection","st.tabWait":"Waitlist tab","st.delSession":"Delete session with interest",
+ "home.title":"Find a conference to attend","home.q":"green","home.qHint":"name, venue","home.upcoming":"Upcoming","home.open":"Open for registration","home.past":"Past",
+ "home.count":"3 conferences","home.emptyT":"No matching conferences","home.emptyS":"Try another keyword or include past conferences.","home.clear":"Clear filters",
+ "demo.conf":"Green Tech 2026","demo.conf2":"Open Data Workshop 2026","demo.conf3":"Green Architecture Vietnam 2026",
+ "demo.c1meta":"Dec 3–4, 2026 · Hall A, Hanoi Univ. of Science and Technology","demo.c2meta":"Jan 15, 2027 · National Convention Center","demo.c3meta":"Dec 10–11, 2026 · Hue Convention Center","demo.c1dates":"Dec 3–4, 2026",
+ "pub.openUntil":"Open until Dec 1","pub.openUntil2":"Open until Jan 5","pub.openUntilFull":"Registration open until 17:00, Dec 1, 2026","pub.closed":"Registration closed",
+ "pub.c1sessions":"12 sessions","pub.c2sessions":"8 sessions","pub.c3sessions":"20 sessions","pub.c1price":"From ₫100,000","pub.c3price":"From ₫250,000","pub.free":"Free",
+ "conf.when":"Thu, Dec 3 – Fri, Dec 4, 2026 · Hall A, Hanoi Univ. of Science and Technology","conf.register":"Register","conf.viewMine":"View my registration →",
+ "conf.closedHint":"This conference no longer accepts registrations.","conf.tabProgram":"Programme","conf.tabAbout":"About","conf.about":"About",
+ "conf.desc":"A conference on technology for sustainable development: renewable energy, smart agriculture, green finance.",
+ "conf.days":"Conference days","conf.d1":"Thu, Dec 3, 2026 · 08:00–17:00","conf.d2":"Fri, Dec 4, 2026 · 08:00–12:00","conf.approval":"Confirmation","conf.approvalVal":"The organizer reviews each registration",
+ "conf.tickets":"Ticket types","conf.program":"Programme",
+ "tk.regular":"Regular ticket","tk.student":"Student ticket","tk.guest":"Guest ticket","tk.left12":"12 seats left","tk.soldOut":"Sold out · 4 waiting","tk.soldOutWait":"Sold out — join the waitlist (4 people waiting)",
+ "tk.add":"+ Add ticket type","tk.name":"Ticket type","tk.price":"Price","tk.quota":"Quota","tk.heldCol":"Held","tk.waitCol":"Waiting","tk.full":"Full",
+ "tk.note":"\"Held\" = approved + pending. Ticket types with registrations cannot change price or be deleted. Raising the quota seats people on the waitlist automatically.",
+ "tk.emptyT":"No ticket types yet","tk.emptyS":"At least one ticket type is required to open registration.",
+ "ss.search":"Search by title…","ss.all":"All","trk.1":"Technology","trk.2":"Economy","trk.3":"Start-ups","trk.other":"Other",
+ "pg.hintGuest":"Times and rooms will appear once the organizer publishes the programme. Register to mark sessions you are interested in.",
+ "pg.hintReg":"Star sessions you are interested in — the organizer tries not to schedule them at the same time. You can change this until registration closes.",
+ "pg.hintClosed":"Registration closed: interests can no longer be changed.",
+ "ses.A":"AI in agriculture","ses.B":"Green finance for small businesses","ses.C":"Rooftop solar power","ses.D":"Blockchain for carbon credits","ses.E":"Keynote: Circular economy",
+ "pg.metaA":"60 min · Trần Long (Institute of Technology), Nguyễn Hoa (Univ. of Agriculture)","pg.metaD":"60 min · Trần Long (Institute of Technology)","pg.metaC":"90 min · Speakers to be announced",
+ "pg.metaB":"45 min · Phạm Bình (Ministry of Planning and Investment)","pg.metaE":"90 min · Đỗ An",
+ "dr.dur":"60 min","dr.abstract":"Abstract","dr.absVal":"Using computer vision to detect crop pests from phone photos, piloted at 3 cooperatives.","dr.speakers":"Speakers",
+ "dr.org1":"Institute of Environmental Technology","dr.bio1":"15 years of research on AI for agriculture.","dr.org2":"University of Agriculture","dr.timeNote":"Time and room: after the organizer publishes the programme.",
+ "rg.title":"Register","rg.deadline":"Deadline: 17:00, Dec 1, 2026","err.ConcurrencyConflict":"Seats just changed. Please check and submit again.",
+ "rg.ticket":"Ticket type","rg.ticketHelp":"The organizer reviews each registration. Payment (if any) follows the organizer's instructions.",
+ "rg.meal":"Meals","rg.diet":"Meal type","diet.Regular":"Regular","diet.Vegetarian":"Vegetarian","rg.allergy":"Allergies (if any)",
+ "al.Seafood":"Seafood","al.Peanut":"Peanuts","al.Dairy":"Dairy","al.Gluten":"Gluten",
+ "rg.interest":"Sessions of interest","rg.picked":"2 selected","rg.interestHelp":"Optional. Helps the organizer avoid scheduling your sessions at the same time. Editable until registration closes.",
+ "c.45":"45 min","c.60":"60 min","c.90":"90 min","c.cancel":"Cancel","c.save":"Save","c.edit":"Edit","c.delete":"Delete","rg.submit":"Submit registration",
+ "res.approvedT":"You're registered","res.pendingT":"Registration submitted","res.waitT":"You're on the waitlist",
+ "res.approvedS":"A confirmation email was sent to minh@vidu.com. Your QR ticket will be available before the conference.",
+ "res.pendingS":"The organizer will review your registration. You'll get an email with the result.",
+ "res.waitS":"Student tickets are sold out; you are number 3. You'll get a seat automatically when one frees up and an email when confirmed.",
+ "res.back":"Back to conference","res.mine":"View my registration",
+ "mr.title":"My registrations","mr.dec":"DEC","mr.jan":"JAN","mr.m1":"Dec 3–4, 2026 · Hall A, HUST · Regular ticket","mr.m2":"Jan 15, 2027 · National Convention Center · Attendee ticket",
+ "mr.m3":"Dec 10–11, 2026 · Hue Convention Center · Student ticket","mr.emptyT":"You haven't registered for any conference","mr.emptyS":"Find conferences open for registration on the home page.","mr.find":"Find conferences",
+ "rs.Pending":"Pending","rs.Approved":"Approved","rs.Waitlisted":"Waitlisted","rs.WaitlistedPos":"Waitlisted · #2","rs.Rejected":"Rejected",
+ "md.viewConf":"Conference page →","md.rejected":"The organizer did not accept this registration. You cannot register for this conference again.",
+ "md.closed":"Registration closed at 17:00, Dec 1, 2026 — meals and interests are read-only.","md.ticket":"Ticket type","md.when":"Dates","md.registered":"Registered at",
+ "nav.back":"← All conferences","nav.overview":"Overview","nav.days":"Days and breaks","nav.rooms":"Rooms","nav.sessions":"Sessions","nav.speakers":"Speakers","nav.tickets":"Tickets","nav.regs":"Registrations",
+ "ov.regTitle":"Registration","ov.ckSessions":"6 sessions","ov.ckNoTickets":"No ticket types yet","ov.toTickets":"Add ticket types →","ov.ckTickets":"2 ticket types · 300 seats",
+ "ov.ckDeadline":"Deadline 17:00, Dec 1, 2026 (not passed)","ov.openHelp":"Opening registration makes the conference public; it can no longer be deleted.","ov.open":"Open registration",
+ "ov.held":"seats held","ov.pending":"pending","ov.waiting":"waitlisted","ov.left":"1 day 7 hours","ov.until":"until 17:00, Dec 1, 2026",
+ "ov.extend":"Extend","ov.closeNow":"Close now","ov.toRegs":"Review registrations →",
+ "ov.closedAt":"Closed at 17:00, Dec 1, 2026 · 287 approved · 4 waitlisted. Interests are locked — ready to run scheduling (G5).","ov.reopen":"Reopen registration",
+ "om.title":"Open registration · Green Tech 2026","om.deadline":"Registration deadline","om.deadlineHelp":"Venue time. Must be in the future and no later than 08:00, Dec 3, 2026 (first day start).",
+ "om.approval":"Mode: the organizer reviews each registration. Change it under \"Conference information\".",
+ "ov.info":"Conference information","ov.deadlineField":"Registration deadline","ov.deadlineLocked":"Registration is open: change the deadline with \"Extend\" above.","ov.otherFields":"(Other fields as in G3.)",
+ "tm.title":"Edit ticket type","tm.nameVi":"Name (Vietnamese)","tm.nameEn":"Name (English)","tm.priceLocked":"54 registrations use this ticket type — the price cannot change.",
+ "tm.quotaHelp":"50 seats held, 4 waiting. Raising to 60 seats the 4 waiting people.","err.QuotaBelowHeld":"Cannot be less than seats held (50).",
+ "rg.mealStat":"regular · vegetarian meals (seats held)","rg.allergyStat":"Allergies: seafood 12 · peanuts 5 · dairy 2","rg.doneMsg":"Approved 18 registrations (2 skipped because their status had changed).",
+ "rg.tPending":"Pending (24)","rg.tApproved":"Approved (252)","rg.tWait":"Waitlist (4)","rg.tRejected":"Rejected (3)","rg.tAll":"All","rg.allTickets":"All ticket types","rg.search":"Search name, email…",
+ "rg.selected":"2 selected","rg.approve":"Approve","rg.reject":"Reject","rg.person":"Registrant","rg.interestCol":"Interested","rg.at":"Registered","rg.status":"Status","rg.pos":"Position",
+ "rg.waitNote":"Waitlisted people are seated automatically in order when a seat frees up (rejecting someone holding a seat, raising the quota). To accept more people, raise the quota under Tickets.",
+ "rg.pageSize":"20 / page","rj.title":"Reject 2 registrations?",
+ "rj.body":"Rejected people get an email, lose their session interests and cannot register again. 2 seats are released — the first people on the same ticket type's waitlist get them automatically.",
+ "ss.g4note":"G4 adds the \"Interested\" column (other columns as in G3)","ss.title":"Session","ss.dur":"Duration","ss.size":"Size","ss.auto":"estimated",
+ "ss.interestNote":"\"Interested\" = people (pending, approved, waitlisted) who marked the session. The algorithm uses approved people only.",
+ "sd.title":"Delete session \"Blockchain for carbon credits\"?","sd.body":"61 attendees marked this session as interesting. Deleting it also deletes 1 speaker invitation and 61 interest marks."
+};
+
+// ---------- NGÔN NGỮ, GIAO DIỆN ----------
+const VI = {};
+document.querySelectorAll('[data-t]').forEach(el => { if (!(el.dataset.t in VI)) VI[el.dataset.t] = el.innerHTML; });
+function setLang(lang){
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-t]').forEach(el => {
+    const key = el.dataset.t;
+    el.innerHTML = lang === 'en' && EN[key] ? EN[key] : VI[key];
+  });
+}
+function pressOne(group, value){
+  group.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === value)));
+}
+document.getElementById('themeSeg').addEventListener('click', e => {
+  const v = e.target.dataset.v; if (!v) return;
+  document.documentElement.dataset.theme = v; pressOne(e.currentTarget, v);
+});
+document.getElementById('langSeg').addEventListener('click', e => {
+  const v = e.target.dataset.v; if (!v) return;
+  setLang(v); pressOne(e.currentTarget, v);
+});
+
+// ---------- CHUYỂN MÀN HÌNH ----------
+const shellAScreens = ['overview', 'tickets', 'regs', 'sessions'];
+function go(screen){
+  const isA = shellAScreens.includes(screen);
+  document.getElementById('shellA').classList.toggle('hidden', !isA);
+  document.getElementById('shellB').classList.toggle('hidden', isA);
+  document.querySelectorAll('[data-screen]').forEach(s => s.classList.toggle('hidden', s.dataset.screen !== screen));
+  document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.go === screen)));
+  document.querySelectorAll('[data-nav]').forEach(i => i.classList.toggle('on', i.dataset.nav === screen));
+  document.getElementById('side').classList.remove('open');
+  window.scrollTo(0, 0);
+}
+document.addEventListener('click', e => {
+  const target = e.target.closest('[data-go]');
+  if (target) go(target.dataset.go);
+});
+document.getElementById('burger').addEventListener('click', () => document.getElementById('side').classList.toggle('open'));
+
+// ---------- TRẠNG THÁI MẪU CỦA TỪNG MÀN ----------
+// Mỗi nút trạng thái hiện các phần tử .st-<tên> trong cùng section và ẩn các .st-<tên khác>.
+document.querySelectorAll('.states').forEach(box => {
+  const section = box.closest('[data-screen]');
+  const names = [...box.querySelectorAll('button')].map(b => b.dataset.state);
+  function apply(state){
+    box.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.state === state)));
+    names.forEach(n => section.querySelectorAll('.st-' + n).forEach(el => el.classList.add('hidden')));
+    section.querySelectorAll('.st-' + state).forEach(el => el.classList.remove('hidden'));
+    if (section.dataset.screen === 'regs') {
+      section.querySelectorAll('.segm span').forEach(s => s.classList.remove('on'));
+      section.querySelector(state === 'wait' ? '.st-wait-on' : '.segm span').classList.add('on');
+    }
+    if (section.dataset.screen === 'conf') {
+      document.querySelector('[data-screen="conf"] .split').style.gridTemplateColumns = state === 'drawer' ? '' : '1fr';
+    }
+  }
+  box.addEventListener('click', e => { if (e.target.dataset.state) apply(e.target.dataset.state); });
+  apply(box.querySelector('[aria-pressed="true"]').dataset.state);
+  section.querySelectorAll('[data-state-go]').forEach(el => el.addEventListener('click', () => apply(el.dataset.stateGo)));
+});
+</script>
+</body>
+</html>

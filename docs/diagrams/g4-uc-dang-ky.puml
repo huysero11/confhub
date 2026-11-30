@@ -1,0 +1,32 @@
+@startuml g4-uc-dang-ky
+' Biểu đồ ca sử dụng nhóm G4: đăng ký tham dự (UC09–UC14)
+' Đặc tả: docs/specs/g4-registration.md mục 1
+!include _style.iuml
+left to right direction
+
+actor "Khách\n(chưa đăng nhập)" as Khach
+actor "Người tham dự" as NguoiThamDu
+actor "Ban tổ chức" as BanToChuc
+actor "Người dùng" as NguoiDung
+NguoiThamDu -up-|> NguoiDung
+BanToChuc -up-|> NguoiDung
+
+rectangle "Đăng ký tham dự" {
+  usecase "UC10. Tìm kiếm và xem\ndanh sách hội nghị" as UC10
+  usecase "UC11. Xem chương trình\nvà chi tiết phiên" as UC11
+  usecase "UC12. Đăng ký tham dự" as UC12
+  usecase "UC13. Đánh dấu phiên quan tâm" as UC13
+  usecase "UC09. Quản lý loại vé\n(kèm mở / đóng đăng ký)" as UC09
+  usecase "UC14. Duyệt đăng ký tham dự" as UC14
+}
+Khach --> UC10
+Khach --> UC11
+NguoiThamDu --> UC10
+NguoiThamDu --> UC11
+NguoiThamDu --> UC12
+NguoiThamDu --> UC13
+BanToChuc --> UC09
+BanToChuc --> UC14
+UC12 ..> UC13 : <<include>>\ntick khi đăng ký
+UC11 <.. UC13 : <<extend>>\nnút sao Quan tâm
+@enduml

@@ -1,0 +1,49 @@
+@startuml g4-td-dang-ky
+' Biểu đồ tuần tự UC12: đăng ký tham dự, giữ chỗ bằng concurrency token, email qua outbox
+' Đặc tả: docs/specs/g4-registration.md mục 7, 11, BR50–BR55, BR58
+!include _style.iuml
+autonumber
+
+actor "Người tham dự" as U
+participant "Giao diện\n(React)" as FE
+participant "API\n(Controller)" as API
+participant "Handler\n(MediatR)" as H
+database "SQL Server" as DB
+queue "RabbitMQ" as MQ
+participant "Consumer\ngửi email" as C
+
+U -> FE : Chọn "Vé thường", Chay, tick phiên A, C,\nbấm "Gửi đăng ký"
+FE -> API : POST /api/conferences/{id}/registrations\n{ ticketTypeId, dietType, allergies, sessionIds }
+note right of API : Cần đăng nhập (không cần quyền riêng)
+API -> H : RegisterCommand (UserId = người gọi)
+H -> H : Validator: dietType, allergies, sessionIds
+H -> DB : Hội nghị (khác Draft), loại vé, phiên thuộc hội nghị?\nĐã có đăng ký của người gọi?
+alt không nhận đăng ký / đã đăng ký / là BTC
+  API --> FE : 422 RegistrationNotOpen / 409 AlreadyRegistered /\n422 CannotRegisterOwnConference
+else hợp lệ
+  H -> H : seatHeld = ticketType.TryHoldSeat()\n(HeldCount < Quota → HeldCount + 1)
+  H -> H : Registration.Create(..., seatHeld, requireApproval)\n→ Approved / Pending / Waitlisted
+  opt Approved
+    H -> H : sinh TicketCode, sự kiện RegistrationApproved
+  end
+  H -> DB : Một giao dịch: UPDATE TicketType SET HeldCount = @new\nWHERE Id = @id AND HeldCount = @old;\nINSERT Registration, SessionInterest;\nINSERT outbox (RegistrationApprovedMessage)
+  alt 0 dòng TicketType bị cập nhật (yêu cầu khác vừa đổi)
+    DB --> H : DbUpdateConcurrencyException, rollback
+    API --> FE : 409 ConcurrencyConflict
+    FE --> U : "Số vé vừa thay đổi, vui lòng thử lại"
+  else lưu được
+    API --> FE : 201 { status, waitlistPosition }
+    FE --> U : Màn kết quả theo trạng thái
+  end
+end
+
+== Gửi email (chạy nền, chỉ khi Approved) ==
+DB -> MQ : Outbox chuyển message lên hàng đợi
+MQ -> C : RegistrationApprovedMessage (RegistrationId)
+C -> DB : Đọc đăng ký, hội nghị, loại vé, người dùng
+alt không còn Approved
+  C -> C : Bỏ qua
+else còn Approved
+  C -> C : Gửi email xác nhận (vi + en),\nlink /me/registrations/{conferenceId}
+end
+@enduml

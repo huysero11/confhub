@@ -1,0 +1,30 @@
+@startuml g4-trang-thai-mo-dang-ky
+' Conference.Status ở giai đoạn đăng ký (G4). Đặc tả: docs/specs/g4-registration.md mục 2, BR42, BR45, BR46
+' Bảng đầy đủ các trạng thái: g3-trang-thai-hoi-nghi.puml
+!include _style.iuml
+hide empty description
+
+state "Nháp\n(Draft)" as Draft
+state "Đang nhận đăng ký\n(RegistrationOpen)" as Open
+state "Đã đóng đăng ký\n(RegistrationClosed)" as Closed
+state "Đã công bố lịch\n(Scheduled, G5)" as Scheduled
+
+[*] --> Draft : Tạo hội nghị (UC03)
+Draft --> [*] : Xóa (BR24)
+Draft --> Open : Mở đăng ký\n[≥ 1 loại vé, ≥ 1 phiên,\nhạn ở tương lai] (BR45)
+Open --> Open : Gia hạn / rút ngắn hạn (BR46)
+Open --> Closed : Tới hạn đăng ký\n(tính khi đọc — BR42)
+Open --> Closed : BTC "Đóng ngay"\n/ hạn = thời điểm đóng
+Closed --> Open : BTC "Mở lại" với hạn mới\n[chưa có lịch: G5]
+Closed --> Scheduled : Công bố chương trình (UC17)
+
+note right of Open
+  Hội nghị hiện công khai từ đây (BR41).
+  Người tham dự đăng ký, sửa chế độ ăn,
+  sửa phiên quan tâm chỉ trong trạng thái này
+end note
+note right of Closed
+  Phiên quan tâm bị khóa (đầu vào thuật toán);
+  BTC vẫn duyệt / từ chối, danh sách chờ vẫn đôn
+end note
+@enduml

@@ -1,0 +1,55 @@
+@startuml g4-hd-duyet-dang-ky
+' Biểu đồ hoạt động UC14: duyệt / từ chối đăng ký, đôn danh sách chờ
+' Đặc tả: docs/specs/g4-registration.md mục 9, BR51, BR57–BR59
+!include _style.iuml
+
+|Ban tổ chức|
+start
+:Mở mục "Đăng ký" của hội nghị;
+|Hệ thống|
+:Hiện số đăng ký theo trạng thái,
+số chỗ theo loại vé, suất mặn / chay;
+|Ban tổ chức|
+:Lọc tab "Chờ duyệt", tick các dòng;
+if (Quyết định?) then (duyệt)
+  |Hệ thống|
+  repeat :Lấy dòng tiếp theo;
+    if (Còn Pending?) then (có)
+      :Chuyển **Approved**, sinh mã vé;
+      :Ghi sự kiện "đã duyệt" vào outbox;
+    else (không)
+      :Bỏ qua, đếm "bỏ qua";
+    endif
+  repeat while (Còn dòng?) is (có) not (hết)
+else (từ chối)
+  |Ban tổ chức|
+  :Xác nhận từ chối;
+  |Hệ thống|
+  repeat :Lấy dòng tiếp theo;
+    if (Còn Pending / Waitlisted?) then (có)
+      :Chuyển **Rejected**,
+      xóa các dấu quan tâm;
+      :Ghi sự kiện email từ chối vào outbox;
+      if (Đang giữ chỗ (Pending)?) then (có)
+        :Nhả chỗ: HeldCount − 1;
+      else (không)
+      endif
+    else (không)
+      :Bỏ qua, đếm "bỏ qua";
+    endif
+  repeat while (Còn dòng?) is (có) not (hết)
+  while (Loại vé còn chỗ và có người chờ?) is (có)
+    :Đôn người chờ lâu nhất (BR51):
+    **Pending** nếu cần duyệt,
+    **Approved** + email nếu không;
+  endwhile (không)
+endif
+:Lưu tất cả trong một giao dịch;
+|Ban tổ chức|
+:Xem kết quả: số đã đổi,
+số bỏ qua, số người được đôn;
+|Hệ thống|
+:Phía sau: consumer gửi email
+được duyệt / bị từ chối (BR59);
+stop
+@enduml

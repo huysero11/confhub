@@ -6,8 +6,8 @@
 ## 0. Đang ở đâu
 
 - **Vừa xong:** T3.1 (BE hội nghị, ngày, khung nghỉ, phòng, track), T3.2 (BE phiên, lời mời diễn giả, giờ rảnh), T3.3 (FE Shell A: hội nghị, ngày, khung nghỉ, phòng), T3.6 (FE BTC: phiên, track, diễn giả), T3.4 (FE diễn giả: lời mời trình bày, tự khai giờ rảnh)
-- **Đang làm:** —
-- **Tiếp theo:** báo cáo G3, rồi thiết kế G4 (D9)
+- **Đang làm:** T4.1 (`spec` — chờ Huy duyệt đặc tả)
+- **Tiếp theo:** code T4.1 → T4.4 → T4.2, T4.3
 - **Nhánh đang mở:** —
 
 ## 1. Quy trình một task
@@ -99,7 +99,7 @@ Task thiết kế nhóm (D7–D14) chạy trước code; code của nhóm bắt 
 | D6  | Slide trình bày                        | D1, D2, D5 | todo       |
 | D7  | Thiết kế G1 Tài khoản                  | D1, D2     | done       |
 | D8  | Thiết kế G3 Hội nghị, phiên            | D7         | done       |
-| D9  | Thiết kế G4 Đăng ký                    | D8         | todo       |
+| D9  | Thiết kế G4 Đăng ký                    | D8         | done       |
 | D10 | Thiết kế G5 Xếp lịch                   | D9         | todo       |
 | D11 | Thiết kế G6 Dịch vụ                    | D10        | todo       |
 | D12 | Thiết kế G7 Vận hành tại chỗ           | D11        | todo       |
@@ -193,14 +193,17 @@ Task thiết kế nhóm (D7–D14) chạy trước code; code của nhóm bắt 
 
 | ID   | Việc                               | Phụ thuộc | Trạng thái |
 |------|------------------------------------|-----------|------------|
-| T4.1 | BE: vé, đăng ký, duyệt             | D9, T3.2  | todo       |
-| T4.2 | FE Shell B: tìm hội nghị, đăng ký  | T4.1      | todo       |
-| T4.3 | FE Shell A: loại vé, duyệt đăng ký | T4.1      | todo       |
+| T4.1 | BE: loại vé, mở đăng ký, công khai | D9, T3.2  | spec       |
+| T4.2 | FE Shell B: tìm hội nghị, đăng ký  | T4.4      | todo       |
+| T4.3 | FE Shell A: loại vé, duyệt đăng ký | T4.4      | todo       |
+| T4.4 | BE: đăng ký, quan tâm, duyệt       | T4.1      | todo       |
 
 **Chi tiết:**
-- **T4.1** — TicketType, xem hội nghị công khai, Registration (chế độ ăn), SessionInterest, duyệt / danh sách chờ, sự kiện RegistrationApproved.
-- **T4.2** — Danh sách + tìm kiếm hội nghị, chương trình, form đăng ký + tick phiên quan tâm.
-- **T4.3** — Cấu hình loại vé, duyệt đăng ký.
+- Đặc tả nhóm: `docs/specs/g4-registration.md` (mục 16: lý do chia task).
+- **T4.1** — Đặc tả: `plan/tasks/T4.1.md`. TicketType (+ `HeldCount` concurrency token), mở / gia hạn / đóng ngay / mở lại đăng ký, trạng thái hiệu lực (BR42), `ConferenceNotDraft`, `RegistrationCloseLocked`, 4 API công khai đọc (danh sách, chi tiết, chương trình, chi tiết phiên), quyền `Ticket.Manage`.
+- **T4.4** — (tách từ T4.1, 2026-11-30) Registration (chế độ ăn), SessionInterest, giữ chỗ + concurrency, danh sách chờ tự đôn, duyệt / từ chối nhiều dòng, sự kiện RegistrationApproved + email, `TicketTypeInUse`, `interestCount`, quyền `Registration.Manage`.
+- **T4.2** — Trang chủ (tìm, lọc), chi tiết hội nghị + chương trình, form đăng ký + tick phiên quan tâm, đăng ký của tôi.
+- **T4.3** — Thẻ mở đăng ký ở Tổng quan, loại vé, duyệt đăng ký, cột "Quan tâm" ở Phiên.
 
 #### G5 — Xếp lịch trong hệ thống (P1: UC15–UC19)
 
@@ -455,3 +458,22 @@ Chỉ chia task khi P1–P4 xong.
 - 2026-11-29 Huy chạy `scratch\t34-check.cmd`: format, lint, typecheck, build đạt; test 59/60 — test chặn route của T3.3 hết 1 giây chờ mặc định của `findBy…` khi trang còn đang tải (máy Windows chạy cả bộ ~190 giây) → `test/setup.ts` đặt `asyncUtilTimeout` 5 giây. Máy ảo chạy lại 60/60. Gắn lại tag `ref/T3.4`.
 - 2026-11-29 Huy chạy lại `scratch\t34-check.cmd`: format, lint, typecheck, test 60/60, build đạt. T3.4 → `done`: Huy xem mục 9 (hỏi: state `reminder` của `MySpeakingPage`), không sửa code; Claude so thư mục làm việc với `ref/T3.4`: trùng khớp. G3 xong phần code (T3.1–T3.4, T3.6). Huy commit `563408a` + merge `--no-ff` vào `main` (`864df56`); Claude kiểm: `main` sạch, nhánh đã xóa.
 - 2026-11-29 Báo cáo G3: báo cáo tuần G-3 phần 3 (T3.3), 4 (T3.6), 5 (T3.4) ở `scratch/bao-cao-tuan-G3-phan*.md`. Overleaf: chương 3 mục "Nhóm chức năng Quản lý hội nghị" (phạm vi + biểu đồ UC mới `g3-uc-hoi-nghi.puml`, BR16–BR40, đặc tả UC03–UC08, 5 biểu đồ hoạt động, 2 trạng thái, 4 tuần tự, ERD, cách lưu thời gian, bảng 34 API, mã lỗi); chương 4 mục "Cài đặt nhóm chức năng Quản lý hội nghị" (khối nghiệp vụ, `TimeRange`, quyền + chủ sở hữu, giờ nơi tổ chức, cảnh báo, outbox email mời, lưu giờ rảnh, giao diện, 16 ảnh chụp, kiểm thử); thêm tài liệu Evans DDD. Overleaf gói miễn phí giới hạn biên dịch 10 giây → mọi biểu đồ (G1 + G3) đổi sang PDF vector (`docs/diagrams/pdf/`, render PlantUML → SVG → PDF, phông Liberation Serif), biên dịch đầy đủ ~6 giây. Ảnh chụp ở `docs/screenshots/g3/` (dữ liệu mẫu: hội nghị "Hội nghị Công nghệ Xanh 2027" tạo bằng API, giữ lại để demo). PDF màn hình gửi thầy: `scratch/ConfHub-G3-giao-dien.pdf`.
+- 2026-11-30 D9 → `review`. Huy chốt 4 điểm (ghi PROJECT.md mục 3): chế độ ăn thu ở form đăng ký G4; `Pending` giữ chỗ
+  trong số vé; danh sách chờ tự đôn theo thứ tự; xóa phiên đã có người quan tâm được, kèm cảnh báo. Viết
+  `docs/specs/g4-registration.md` (BR41–BR61, đặc tả UC09–UC14, 2 bảng trạng thái, 18 endpoint công khai / người tham
+  dự / BTC, 12 mã lỗi mới, 2 quyền `Ticket.Manage` / `Registration.Manage`, 2 message email) + 11 biểu đồ `g4-*.puml`
+  (UC, ERD, 2 trạng thái, 4 hoạt động, 3 tuần tự; render thử PlantUML 1.2025.4 không lỗi) + mockup
+  `docs/ui/g4-registration.html` (5 màn Shell B + 4 màn Shell A, sáng / tối, vi / en, điện thoại; chạy thử Chromium không
+  lỗi console). `erd.md` mục 5: tên loại vé song ngữ, `HeldCount`, `TicketCode` null tới khi duyệt, `CheckedInAt` dời G7.
+  Claude chọn: mở / gia hạn / đóng ngay / mở lại đăng ký đặt ở UC09 (quyền `Conference.Manage`), hết hạn tính khi đọc
+  (chưa có job tới T5.1), phiên quan tâm khóa khi đóng đăng ký, duyệt / từ chối nhiều dòng bỏ qua dòng đã đổi trạng thái.
+  Đề xuất tách T4.1 (BE) thành T4.1 (vé, mở đăng ký, xem công khai) + **T4.4** (đăng ký, quan tâm, duyệt, email) — chờ Huy
+  duyệt trước khi sửa bảng G4.
+- 2026-11-30 Huy xem giao diện D9, đồng ý → D9 `done`, chia task theo đề xuất: T4.1 (vé, mở đăng ký, công khai) + task
+  mới **T4.4** (đăng ký, quan tâm, duyệt, email); T4.2, T4.3 phụ thuộc T4.4. T4.1 → `spec`: viết `plan/tasks/T4.1.md`
+  (nhánh `task/T4.1-ticket-types`). Claude chọn: `TicketType` ở `Domain/Registrations/` (T4.4 thêm `Registration`
+  cùng chỗ), mã lỗi G4 ở `RegistrationErrorCodes`; trạng thái hiệu lực là hàm tĩnh `Conference.EffectiveStatus` dùng
+  ở mọi response (riêng lọc SQL `filter=open` lặp lại quy tắc, có comment); một endpoint `registration/open` cho mở /
+  gia hạn / mở lại; "Đóng ngay" làm tròn hạn xuống phút; `HeldCount` khai concurrency token ngay ở T4.1; API công khai
+  chưa đọc người gọi (phần "của tôi" để T4.4); thêm quy tắc không xóa loại vé cuối khi đã mở (ghi vào BR44). Chờ Huy
+  duyệt.

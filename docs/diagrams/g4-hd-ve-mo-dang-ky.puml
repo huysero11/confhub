@@ -1,0 +1,72 @@
+@startuml g4-hd-ve-mo-dang-ky
+' Biểu đồ hoạt động UC09: quản lý loại vé, mở / gia hạn / đóng / mở lại đăng ký
+' Đặc tả: docs/specs/g4-registration.md mục 4, BR43–BR46
+!include _style.iuml
+
+|Ban tổ chức|
+start
+:Mở mục "Vé" của hội nghị;
+repeat
+  |Ban tổ chức|
+  :Thêm / sửa loại vé:
+  tên (vi, en), giá, số vé;
+  |Hệ thống|
+  :Kiểm tra BR43, BR44
+  (trùng tên, tối đa 10 loại,
+  giá khóa khi đã có đăng ký,
+  số vé ≥ số chỗ đang giữ);
+  backward :Báo lỗi dưới ô nhập;
+repeat while (Hợp lệ?) is (không) not (có)
+:Lưu loại vé;
+if (Số vé tăng và có người chờ?) then (có)
+  :Đôn người chờ lâu nhất
+  tới khi hết chỗ (BR51);
+else (không)
+endif
+|Ban tổ chức|
+:Mở trang Tổng quan,
+thẻ "Đăng ký tham dự";
+if (Có ≥ 1 loại vé và ≥ 1 phiên?) then (có)
+  :Bấm "Mở đăng ký",
+  xác nhận hạn đăng ký;
+  |Hệ thống|
+  if (Hạn ở tương lai, ≤ giờ bắt đầu ngày đầu?) then (có)
+    :Chuyển **RegistrationOpen**,
+    hội nghị hiện công khai;
+  else (không)
+    :Báo RegistrationCloseInPast
+    hoặc RegistrationCloseAfterStart;
+    stop
+  endif
+else (không)
+  :Nút "Mở đăng ký" bị tắt,
+  hiện điều kiện còn thiếu;
+  stop
+endif
+|Ban tổ chức|
+:Theo dõi đăng ký;
+if (Muốn đổi hạn?) then (gia hạn)
+  :Bấm "Gia hạn", chọn hạn mới;
+  |Hệ thống|
+  :Kiểm tra như BR22, lưu hạn mới;
+elseif (Đóng trước hạn?) then (đóng ngay)
+  |Ban tổ chức|
+  :Bấm "Đóng ngay", xác nhận;
+  |Hệ thống|
+  :Chuyển **RegistrationClosed**,
+  hạn = thời điểm đóng;
+else (để tới hạn)
+  |Hệ thống|
+  :Qua hạn: coi là **RegistrationClosed**
+  khi đọc (BR42);
+endif
+|Ban tổ chức|
+if (Cần nhận thêm người
+khi đã đóng?) then (có)
+  :Bấm "Mở lại", chọn hạn mới;
+  |Hệ thống|
+  :Chuyển **RegistrationOpen**;
+else (không)
+endif
+stop
+@enduml

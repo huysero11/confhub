@@ -83,6 +83,16 @@ Dùng kịch bản này làm chuẩn khi thiết kế màn hình và viết báo
 - **Giờ rảnh khai theo ngày:** Cả ngày / Không tham gia / Một số khung giờ; không có dòng nào = chưa khai = rảnh mọi lúc; đã khai thì luôn lưu dòng, kể cả mọi ngày "Cả ngày" (Huy chốt 2026-11-18); cấm mọi ngày "Không tham gia".
 - Tạo hội nghị bằng **khoảng ngày + giờ mặc định** (sinh sẵn các ngày); hội nghị luôn có ≥ 1 ngày; chỉ `Draft` mới xóa được.
 
+**Quyết định nhóm G4 — đăng ký tham dự (D9, chốt 2026-11-30).** Đặc tả đủ: `docs/specs/g4-registration.md`.
+- **Chế độ ăn thu ở form đăng ký G4** (mặn / chay + dị ứng); G6 (UC22) chỉ thêm suất tùy chọn trong khung nghỉ.
+- **`Pending` giữ chỗ:** số chỗ của loại vé = `Approved` + `Pending` ≤ số vé; hết chỗ vào danh sách chờ, nên duyệt
+  không bao giờ vượt số vé. Lưu `TicketType.HeldCount` làm concurrency token (hai người giành chỗ cuối → người sau 409).
+- **Danh sách chờ tự đôn** theo thứ tự đăng ký trong cùng loại vé khi có chỗ trống (từ chối, tăng số vé; G9: hủy).
+- **Xóa phiên đã có người quan tâm: cho xóa**, hộp xác nhận nêu số người quan tâm, xóa kèm dấu quan tâm.
+- Claude chọn (Huy duyệt cùng đặc tả): mọi tài khoản đăng nhập đăng ký được (trừ BTC của hội nghị), mỗi người 1 đăng ký
+  / hội nghị; mở đăng ký cần ≥ 1 loại vé + ≥ 1 phiên; hết hạn tính khi đọc (job ở T5.1); phiên quan tâm khóa khi đóng
+  đăng ký; tên loại vé song ngữ; email chỉ khi được duyệt / bị từ chối; mã vé sinh khi duyệt.
+
 ## 4. Phân hệ dịch vụ đi kèm
 
 ### Hai loại hàng hóa — quy tắc tính khác nhau (dễ làm sai)

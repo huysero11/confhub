@@ -1,0 +1,33 @@
+@startuml g4-trang-thai-dang-ky
+' Vòng đời Registration.Status. Đặc tả: docs/specs/g4-registration.md mục 2, BR50–BR58
+!include _style.iuml
+hide empty description
+
+state "Giữ chỗ" as Held {
+  state "Chờ duyệt\n(Pending)" as Pending
+  state "Đã duyệt\n(Approved)" as Approved
+}
+state "Danh sách chờ\n(Waitlisted)" as Waitlisted
+state "Bị từ chối\n(Rejected)" as Rejected
+state "Đã hủy\n(Cancelled, G9)" as Cancelled
+
+[*] --> Pending : Đăng ký, còn chỗ,\nhội nghị cần duyệt
+[*] --> Approved : Đăng ký, còn chỗ,\nkhông cần duyệt / sinh mã vé
+[*] --> Waitlisted : Đăng ký, hết chỗ
+Pending --> Approved : BTC duyệt (UC14)\n/ sinh mã vé, email
+Pending --> Rejected : BTC từ chối (UC14)\n/ nhả chỗ, email
+Waitlisted --> Pending : Có chỗ, tới lượt,\ncần duyệt (BR51)
+Waitlisted --> Approved : Có chỗ, tới lượt,\nkhông cần duyệt / email
+Waitlisted --> Rejected : BTC từ chối\n/ email
+Pending --> Cancelled : Người tham dự hủy\n(UC42) / nhả chỗ
+Approved --> Cancelled : Người tham dự hủy\n(UC42) / nhả chỗ
+Rejected --> [*]
+Cancelled --> [*]
+
+note right of Held
+  Số chỗ đang giữ của loại vé là
+  Pending + Approved, luôn ≤ số vé (BR50).
+  Nhả chỗ → đôn người chờ lâu nhất
+  cùng loại vé (BR51)
+end note
+@enduml

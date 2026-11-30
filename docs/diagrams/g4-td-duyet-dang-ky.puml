@@ -1,0 +1,57 @@
+@startuml g4-td-duyet-dang-ky
+' Biểu đồ tuần tự UC14: duyệt nhiều đăng ký; từ chối → nhả chỗ → đôn danh sách chờ
+' Đặc tả: docs/specs/g4-registration.md mục 9, 11, BR51, BR57–BR59
+!include _style.iuml
+autonumber
+
+actor "Ban tổ chức" as U
+participant "Giao diện\n(React)" as FE
+participant "API\n(Controller)" as API
+participant "Handler\n(MediatR)" as H
+database "SQL Server" as DB
+queue "RabbitMQ" as MQ
+participant "Consumer\ngửi email" as C
+
+== Duyệt ==
+U -> FE : Tick 20 dòng "Chờ duyệt", bấm "Duyệt"
+FE -> API : POST .../conferences/{id}/registrations/approve\n{ registrationIds: [20 id] }
+note right of API : [MustHavePermission(Registration.Manage)]
+API -> H : ApproveRegistrationsCommand
+H -> DB : Hội nghị của người gọi? (BR16)\nCác đăng ký có id trong danh sách VÀ thuộc hội nghị
+loop mỗi đăng ký
+  alt Status = Pending
+    H -> H : registration.Approve()\n→ Approved, TicketCode, sự kiện RegistrationApproved
+  else đã đổi trạng thái / không thuộc hội nghị
+    H -> H : skippedCount + 1
+  end
+end
+H -> DB : Lưu + outbox (một giao dịch)
+API --> FE : 200 { changedCount: 18, skippedCount: 2, promotedCount: 0 }
+FE --> U : "Đã duyệt 18 (bỏ qua 2)"
+
+== Từ chối → đôn danh sách chờ ==
+U -> FE : Tick 1 dòng Pending (Vé thường), bấm "Từ chối", xác nhận
+FE -> API : POST .../registrations/reject { registrationIds: [id] }
+API -> H : RejectRegistrationsCommand
+H -> DB : Hội nghị, đăng ký, loại vé liên quan
+H -> H : registration.Reject() → Rejected, sự kiện RegistrationRejected
+H -> H : ticketType.ReleaseSeat() (HeldCount − 1)
+H -> DB : Xóa SessionInterest của người đó trong hội nghị
+H -> DB : Người chờ lâu nhất của Vé thường (theo CreatedAt)
+loop còn chỗ và còn người chờ
+  H -> H : ticketType.TryHoldSeat();\nwaitlisted.Promote(requireApproval)\n→ Pending (hoặc Approved + sự kiện)
+end
+H -> DB : Lưu một giao dịch (HeldCount là concurrency token)
+alt yêu cầu khác vừa đổi số chỗ
+  API --> FE : 409 ConcurrencyConflict
+else lưu được
+  API --> FE : 200 { changedCount: 1, skippedCount: 0, promotedCount: 1 }
+  FE --> U : "Đã từ chối 1. 1 người trong danh sách chờ đã được xếp chỗ"
+end
+
+== Email (chạy nền) ==
+DB -> MQ : Outbox chuyển message
+MQ -> C : SendRegistrationRejectedEmailMessage / RegistrationApprovedMessage
+C -> DB : Đọc đăng ký mới nhất
+C -> C : Còn đúng trạng thái thì gửi email (vi + en)
+@enduml
