@@ -8,6 +8,9 @@ public interface ICurrentUser
     // Chưa đăng nhập mà đọc → UnauthorizedException (401).
     Guid UserId { get; }
 
+    // Cho endpoint công khai có phần "của tôi" khi gửi kèm token: không token → false, không ném 401.
+    bool TryGetUserId(out Guid userId);
+
     // Cho handler cần rẽ nhánh theo quyền. Chặn cả endpoint thì dùng [MustHavePermission].
     bool HasPermission(string permission);
 }

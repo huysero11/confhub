@@ -71,8 +71,12 @@ package "Đăng ký tham dự" {
     UQ (ConferenceId, UserId)
   }
   entity SessionInterest {
-    * UserId : uniqueidentifier <<PK, FK>>
-    * SessionId : uniqueidentifier <<PK, FK>>
+    * Id : uniqueidentifier <<PK>>
+    --
+    * RegistrationId : uniqueidentifier <<FK>>
+    * SessionId : uniqueidentifier <<FK>>
+    * CreatedAt : datetime2
+    UQ (RegistrationId, SessionId)
   }
 }
 
@@ -81,6 +85,6 @@ Conference ||--o{ Registration
 TicketType ||--o{ Registration : "giữ chỗ"
 User ||--o{ Registration : "đăng ký"
 Conference ||--o{ Session
-User ||--o{ SessionInterest : "quan tâm"
+Registration ||--o{ SessionInterest : "quan tâm"
 Session ||--o{ SessionInterest
 @enduml

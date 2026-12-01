@@ -6,8 +6,8 @@
 ## 0. Đang ở đâu
 
 - **Vừa xong:** T3.1 (BE hội nghị, ngày, khung nghỉ, phòng, track), T3.2 (BE phiên, lời mời diễn giả, giờ rảnh), T3.3 (FE Shell A: hội nghị, ngày, khung nghỉ, phòng), T3.6 (FE BTC: phiên, track, diễn giả), T3.4 (FE diễn giả: lời mời trình bày, tự khai giờ rảnh)
-- **Đang làm:** —
-- **Tiếp theo:** đặc tả T4.4 (đăng ký, quan tâm, duyệt, email) → T4.2, T4.3
+- **Đang làm:** T4.4 (`ui-test` — Huy xem mục 9, chạy thử qua Scalar)
+- **Tiếp theo:** T4.2, T4.3 (FE G4)
 - **Nhánh đang mở:** —
 
 ## 1. Quy trình một task
@@ -196,12 +196,12 @@ Task thiết kế nhóm (D7–D14) chạy trước code; code của nhóm bắt 
 | T4.1 | BE: loại vé, mở đăng ký, công khai | D9, T3.2  | done       |
 | T4.2 | FE Shell B: tìm hội nghị, đăng ký  | T4.4      | todo       |
 | T4.3 | FE Shell A: loại vé, duyệt đăng ký | T4.4      | todo       |
-| T4.4 | BE: đăng ký, quan tâm, duyệt       | T4.1      | todo       |
+| T4.4 | BE: đăng ký, quan tâm, duyệt       | T4.1      | ui-test    |
 
 **Chi tiết:**
 - Đặc tả nhóm: `docs/specs/g4-registration.md` (mục 16: lý do chia task).
 - **T4.1** — Đặc tả: `plan/tasks/T4.1.md`. TicketType (+ `HeldCount` concurrency token), mở / gia hạn / đóng ngay / mở lại đăng ký, trạng thái hiệu lực (BR42), `ConferenceNotDraft`, `RegistrationCloseLocked`, 4 API công khai đọc (danh sách, chi tiết, chương trình, chi tiết phiên), quyền `Ticket.Manage`.
-- **T4.4** — (tách từ T4.1, 2026-11-30) Registration (chế độ ăn), SessionInterest, giữ chỗ + concurrency, danh sách chờ tự đôn, duyệt / từ chối nhiều dòng, sự kiện RegistrationApproved + email, `TicketTypeInUse`, `interestCount`, quyền `Registration.Manage`.
+- **T4.4** — Đặc tả: `plan/tasks/T4.4.md`. (tách từ T4.1, 2026-11-30) Registration (chế độ ăn), SessionInterest, giữ chỗ + concurrency, danh sách chờ tự đôn, duyệt / từ chối nhiều dòng, sự kiện RegistrationApproved + email, `TicketTypeInUse`, `interestCount`, quyền `Registration.Manage`.
 - **T4.2** — Trang chủ (tìm, lọc), chi tiết hội nghị + chương trình, form đăng ký + tick phiên quan tâm, đăng ký của tôi.
 - **T4.3** — Thẻ mở đăng ký ở Tổng quan, loại vé, duyệt đăng ký, cột "Quan tâm" ở Phiên.
 
@@ -493,3 +493,21 @@ Chỉ chia task khi P1–P4 xong.
   nhất theo lô bằng `Dictionary` thay vì truy vấn từng hội nghị), không sửa code. Claude so thư mục làm việc với
   `ref/T4.1`: chỉ khác nhật ký này. Dời `.git/index.lock` rỗng do lệnh git của Claude để lại sang
   `.git/stale-index-lock-t41`. Huy commit + merge `--no-ff` vào `main`.
+- 2026-12-01 Huy commit `39249f0` + merge `--no-ff` vào `main` (`49f5efd`), đã push `main` và tag `ref/T4.1`; Claude kiểm:
+  `main` sạch, nhánh đã xóa. T4.4 → `spec`: viết `plan/tasks/T4.4.md` (nhánh `task/T4.4-registrations`). Claude chọn:
+  `SessionInterests` khóa theo **`RegistrationId`** thay `UserId` (cùng dữ liệu vì mỗi người 1 đăng ký / hội nghị,
+  nhưng phiên quan tâm thành một phần aggregate `Registration`; G5 nối sang `Registrations` lọc `Approved`);
+  FK `SessionInterests.RegistrationId`, `Registrations.TicketTypeId` NoAction (tránh 2 đường xóa); mã vé 20 hex do
+  Domain sinh; `Registration.User` navigation chỉ đọc (tìm / hiện họ tên ở danh sách BTC); `ICurrentUser.TryGetUserId`
+  cho API công khai có token tùy chọn; đăng ký đặt ở controller riêng (`AllowAnonymous` của `ConferencesController`
+  thắng `[Authorize]` ở action); `DbUpdateConcurrencyException` → 409 `ConcurrencyConflict` trong `EfRepository`;
+  `WaitlistPromoter` không tự lưu (handler lưu một lần); sửa loại vé đổi 204 → 200 `{ promotedCount }`. Chờ Huy duyệt.
+- 2026-12-01 Huy duyệt đặc tả T4.4 → Claude code (Huy chạy `scratch\t44-check.cmd`). Lần 1 lỗi 3 analyzer (IDE0005
+  using thừa, SA1512 ×2) → sửa. Lần 2: build 0 cảnh báo; migration `T4_4_Registrations` (2 bảng + seed
+  `Registration.Manage`); Application 293/293, Infrastructure 37/37, Api 110/110; model không đổi. Quyết định khi code:
+  FK `SessionInterests.RegistrationId` cấu hình `ClientCascade` (CSDL vẫn NO ACTION, EF tự xóa dòng bị bỏ khi sửa quan
+  tâm / từ chối — `NoAction` thuần báo lỗi "quan hệ bắt buộc bị cắt"); `TicketTypeInUse` do handler ném (cần đếm bảng
+  đăng ký); `RegistrationCounts` đếm theo lô (đăng ký / chờ theo loại vé, quan tâm theo phiên bằng `SelectMany`). Cập
+  nhật `erd.md` mục 5, spec G4 mục 2, `g4-erd-dang-ky.puml`, `confhub-g4.dbml` (`SessionInterests.RegistrationId`).
+  Mục 9: 9 nhóm, 90 mục, mỗi nhóm ghi màn trong `docs/ui/g4-registration.html`. Gắn tag `ref/T4.4` rồi
+  `reset --mixed`. T4.4 → `ui-test`.

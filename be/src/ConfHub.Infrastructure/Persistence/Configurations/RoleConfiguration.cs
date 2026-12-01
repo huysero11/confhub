@@ -42,6 +42,7 @@ public sealed class RoleConfiguration : IEntityTypeConfiguration<Role>
             permissions.Add(Permissions.SessionManage);
             permissions.Add(Permissions.SpeakerManage);
             permissions.Add(Permissions.TicketManage);
+            permissions.Add(Permissions.RegistrationManage);
         }
 
         return new

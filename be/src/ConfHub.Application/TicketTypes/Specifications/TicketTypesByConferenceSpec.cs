@@ -15,6 +15,8 @@ public sealed class TicketTypesByConferenceSpec : Specification<TicketType, Tick
             ticketType.NameEn,
             ticketType.Price,
             ticketType.Quota,
-            ticketType.HeldCount));
+            ticketType.HeldCount,
+            0,
+            0));
     }
 }

@@ -9,4 +9,5 @@ public sealed record SessionDetailResponse(
     Guid? TrackId,
     int DurationMinutes,
     int? ExpectedSize,
-    List<SessionSpeakerDetailResponse> Speakers);
+    List<SessionSpeakerDetailResponse> Speakers,
+    int InterestCount);

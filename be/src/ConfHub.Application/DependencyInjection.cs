@@ -1,5 +1,6 @@
 using ConfHub.Application.Accounts;
 using ConfHub.Application.Common.Behaviors;
+using ConfHub.Application.Registrations;
 using ConfHub.Application.Speakers;
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
@@ -22,6 +23,7 @@ public static class DependencyInjection
         services.AddScoped<EmailTokenIssuer>();
         services.AddScoped<SessionIssuer>();
         services.AddScoped<SpeakerAvailabilityService>();
+        services.AddScoped<WaitlistPromoter>();
 
         return services;
     }

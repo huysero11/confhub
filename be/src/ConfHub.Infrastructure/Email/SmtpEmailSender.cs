@@ -116,6 +116,57 @@ public sealed class SmtpEmailSender(
         return SendAsync(removal.Email, removal.FullName, subject, body, cancellationToken);
     }
 
+    public Task SendRegistrationApprovedEmailAsync(RegistrationApprovedEmail approval, CancellationToken cancellationToken)
+    {
+        var link = frontendOptions.Value.BaseUrl.TrimEnd('/') + "/me/registrations/" + approval.ConferenceId;
+
+        var encodedName = WebUtility.HtmlEncode(approval.FullName);
+        var encodedConferenceVi = WebUtility.HtmlEncode(approval.ConferenceNameVi);
+        var encodedConferenceEn = WebUtility.HtmlEncode(approval.ConferenceNameEn);
+        var encodedVenue = WebUtility.HtmlEncode(approval.Venue);
+        var encodedTicketVi = WebUtility.HtmlEncode(approval.TicketTypeNameVi);
+        var encodedTicketEn = WebUtility.HtmlEncode(approval.TicketTypeNameEn);
+        var firstDate = approval.FirstDate.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture);
+        var lastDate = approval.LastDate.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture);
+
+        var body = $"""
+            <p>Xin chào {encodedName},</p>
+            <p>Đăng ký tham dự hội nghị <b>{encodedConferenceVi}</b> của bạn đã được xác nhận.</p>
+            <p>Loại vé: <b>{encodedTicketVi}</b><br>Thời gian: {firstDate} – {lastDate}<br>Địa điểm: {encodedVenue}</p>
+            <p><a href="{link}">Xem đăng ký</a></p>
+            <hr>
+            <p>Hello {encodedName},</p>
+            <p>Your registration for <b>{encodedConferenceEn}</b> has been confirmed.</p>
+            <p>Ticket: <b>{encodedTicketEn}</b><br>Dates: {firstDate} – {lastDate}<br>Venue: {encodedVenue}</p>
+            <p><a href="{link}">View registration</a></p>
+            """;
+        var subject = $"Đăng ký đã được xác nhận / Registration confirmed: {approval.ConferenceNameEn}";
+
+        return SendAsync(approval.Email, approval.FullName, subject, body, cancellationToken);
+    }
+
+    public Task SendRegistrationRejectedEmailAsync(RegistrationRejectedEmail rejection, CancellationToken cancellationToken)
+    {
+        var link = frontendOptions.Value.BaseUrl.TrimEnd('/') + "/";
+
+        var encodedName = WebUtility.HtmlEncode(rejection.FullName);
+        var encodedConferenceVi = WebUtility.HtmlEncode(rejection.ConferenceNameVi);
+        var encodedConferenceEn = WebUtility.HtmlEncode(rejection.ConferenceNameEn);
+
+        var body = $"""
+            <p>Xin chào {encodedName},</p>
+            <p>Rất tiếc, đăng ký tham dự hội nghị <b>{encodedConferenceVi}</b> của bạn chưa được chấp nhận.</p>
+            <p><a href="{link}">Xem các hội nghị khác</a></p>
+            <hr>
+            <p>Hello {encodedName},</p>
+            <p>We are sorry, your registration for <b>{encodedConferenceEn}</b> was not accepted.</p>
+            <p><a href="{link}">Browse other conferences</a></p>
+            """;
+        var subject = $"Đăng ký chưa được chấp nhận / Registration not accepted: {rejection.ConferenceNameEn}";
+
+        return SendAsync(rejection.Email, rejection.FullName, subject, body, cancellationToken);
+    }
+
     // VD: http://localhost:5173/verify-email?token=abc
     private string BuildLink(string path, string rawToken)
     {

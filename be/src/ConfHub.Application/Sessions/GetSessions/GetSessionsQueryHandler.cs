@@ -2,11 +2,13 @@ using ConfHub.Application.Common.Persistence;
 using ConfHub.Application.Common.Security;
 using ConfHub.Application.Conferences;
 using ConfHub.Application.Conferences.Specifications;
+using ConfHub.Application.Registrations;
 using ConfHub.Application.Rooms.Specifications;
 using ConfHub.Application.Sessions.Specifications;
 using ConfHub.Application.Speakers;
 using ConfHub.Domain.Accounts;
 using ConfHub.Domain.Conferences;
+using ConfHub.Domain.Registrations;
 using ConfHub.Domain.Sessions;
 using MediatR;
 
@@ -17,7 +19,8 @@ public sealed class GetSessionsQueryHandler(
     ICurrentUser currentUser,
     IReadRepository<Session> sessionRepository,
     IReadRepository<Room> roomRepository,
-    IReadRepository<User> userRepository) : IRequestHandler<GetSessionsQuery, List<SessionListItemResponse>>
+    IReadRepository<User> userRepository,
+    IReadRepository<Registration> registrationRepository) : IRequestHandler<GetSessionsQuery, List<SessionListItemResponse>>
 {
     public async Task<List<SessionListItemResponse>> Handle(GetSessionsQuery request, CancellationToken cancellationToken)
     {
@@ -33,6 +36,7 @@ public sealed class GetSessionsQueryHandler(
         var rooms = await roomRepository.ListAsync(new RoomsByConferenceSpec(conference.Id), cancellationToken);
         int? largestRoomCapacity = rooms.Count > 0 ? rooms[0].Capacity : null;
         var longestFreeMinutes = conference.LongestFreeMinutes();
+        var interestCounts = await RegistrationCounts.LoadInterestsBySessionAsync(registrationRepository, conference.Id, cancellationToken);
 
         var response = new List<SessionListItemResponse>();
         foreach (var session in sessions)
@@ -50,6 +54,7 @@ public sealed class GetSessionsQueryHandler(
                 session.HasAcceptedSpeaker,
                 largestRoomCapacity,
                 longestFreeMinutes);
+            interestCounts.TryGetValue(session.Id, out var interestCount);
             response.Add(new SessionListItemResponse(
                 session.Id,
                 session.TitleVi,
@@ -58,7 +63,8 @@ public sealed class GetSessionsQueryHandler(
                 session.DurationMinutes,
                 session.ExpectedSize,
                 speakers,
-                warnings));
+                warnings,
+                interestCount));
         }
 
         return response;

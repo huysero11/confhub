@@ -8,4 +8,5 @@ public sealed record SessionListItemResponse(
     int DurationMinutes,
     int? ExpectedSize,
     List<SessionSpeakerResponse> Speakers,
-    List<string> Warnings);
+    List<string> Warnings,
+    int InterestCount);
