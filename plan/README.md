@@ -6,8 +6,8 @@
 ## 0. Đang ở đâu
 
 - **Vừa xong:** T3.1 (BE hội nghị, ngày, khung nghỉ, phòng, track), T3.2 (BE phiên, lời mời diễn giả, giờ rảnh), T3.3 (FE Shell A: hội nghị, ngày, khung nghỉ, phòng), T3.6 (FE BTC: phiên, track, diễn giả), T3.4 (FE diễn giả: lời mời trình bày, tự khai giờ rảnh)
-- **Đang làm:** T4.1 (`spec` — chờ Huy duyệt đặc tả)
-- **Tiếp theo:** code T4.1 → T4.4 → T4.2, T4.3
+- **Đang làm:** —
+- **Tiếp theo:** đặc tả T4.4 (đăng ký, quan tâm, duyệt, email) → T4.2, T4.3
 - **Nhánh đang mở:** —
 
 ## 1. Quy trình một task
@@ -193,7 +193,7 @@ Task thiết kế nhóm (D7–D14) chạy trước code; code của nhóm bắt 
 
 | ID   | Việc                               | Phụ thuộc | Trạng thái |
 |------|------------------------------------|-----------|------------|
-| T4.1 | BE: loại vé, mở đăng ký, công khai | D9, T3.2  | spec       |
+| T4.1 | BE: loại vé, mở đăng ký, công khai | D9, T3.2  | done       |
 | T4.2 | FE Shell B: tìm hội nghị, đăng ký  | T4.4      | todo       |
 | T4.3 | FE Shell A: loại vé, duyệt đăng ký | T4.4      | todo       |
 | T4.4 | BE: đăng ký, quan tâm, duyệt       | T4.1      | todo       |
@@ -477,3 +477,19 @@ Chỉ chia task khi P1–P4 xong.
   gia hạn / mở lại; "Đóng ngay" làm tròn hạn xuống phút; `HeldCount` khai concurrency token ngay ở T4.1; API công khai
   chưa đọc người gọi (phần "của tôi" để T4.4); thêm quy tắc không xóa loại vé cuối khi đã mở (ghi vào BR44). Chờ Huy
   duyệt.
+- 2026-11-30 Huy duyệt T4.1 → Claude tự code trên nhánh `task/T4.1-ticket-types` (Codex thử lại vẫn lỗi đăng nhập):
+  Domain `TicketType`, `RegistrationErrorCodes`, `Conference` (trạng thái hiệu lực, mở / đóng, `EnsureCanDelete`,
+  khóa hạn); 10 use case (4 loại vé, mở, đóng, 4 công khai); 3 controller; `TicketTypeConfiguration` (`HeldCount`
+  concurrency token), seed `Ticket.Manage`; sửa 6 file G3 (trạng thái hiệu lực, xóa, `registrationCloseAt` ở danh
+  sách); test Application / Infrastructure / Api. `TicketType.Id` do EF sinh như `Room` (sửa đặc tả mục 3). Viết mục 9
+  (6 nhóm, 64 mục, mỗi nhóm ghi nút / trạng thái trong `docs/ui/g4-registration.html`). Chờ Huy chạy
+  `scratch\t41-check.cmd` (build, migration `T4_1_TicketTypes`, test).
+- 2026-11-30 T4.1: lần chạy đầu `t41-check` lỗi 4 analyzer (CA1716 namespace `Controllers.Public` → đổi `Controllers/Browse`;
+  IDE1006, SA1122, SA1204 ở 2 file test) → Claude sửa. Chạy lại: build 0 cảnh báo; migration `T4_1_TicketTypes`
+  (bảng + seed `Ticket.Manage`); Application 266/266, Infrastructure 31/31, Api 96/96; model không đổi. Gắn tag
+  `ref/T4.1` (`40f2400`) rồi `reset --mixed`. Thêm `Claude outputs/confhub-g4.dbml` (bảng G4 + bảng liên quan).
+  T4.1 → `ui-test`.
+- 2026-12-01 T4.1 → `done`: Huy xem hết 6 nhóm mục 9 (hỏi: `GetPublicConferencesQueryHandler` — đếm phiên / giá thấp
+  nhất theo lô bằng `Dictionary` thay vì truy vấn từng hội nghị), không sửa code. Claude so thư mục làm việc với
+  `ref/T4.1`: chỉ khác nhật ký này. Dời `.git/index.lock` rỗng do lệnh git của Claude để lại sang
+  `.git/stale-index-lock-t41`. Huy commit + merge `--no-ff` vào `main`.

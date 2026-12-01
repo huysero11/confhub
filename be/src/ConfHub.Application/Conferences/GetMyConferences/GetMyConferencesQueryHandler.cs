@@ -1,5 +1,6 @@
 using ConfHub.Application.Common.Persistence;
 using ConfHub.Application.Common.Security;
+using ConfHub.Application.Common.Time;
 using ConfHub.Application.Conferences.Specifications;
 using ConfHub.Application.Rooms.Specifications;
 using ConfHub.Application.Sessions.Specifications;
@@ -13,7 +14,8 @@ public sealed class GetMyConferencesQueryHandler(
     ICurrentUser currentUser,
     IReadRepository<Conference> conferenceRepository,
     IReadRepository<Room> roomRepository,
-    IReadRepository<Session> sessionRepository) : IRequestHandler<GetMyConferencesQuery, List<ConferenceListItemResponse>>
+    IReadRepository<Session> sessionRepository,
+    VenueClock venueClock) : IRequestHandler<GetMyConferencesQuery, List<ConferenceListItemResponse>>
 {
     public async Task<List<ConferenceListItemResponse>> Handle(GetMyConferencesQuery request, CancellationToken cancellationToken)
     {
@@ -40,11 +42,18 @@ public sealed class GetMyConferencesQueryHandler(
 
         var sessions = await sessionRepository.ListAsync(new SessionsByConferencesSpec(conferenceIds), cancellationToken);
 
+        var nowUtc = venueClock.UtcNow;
         for (var i = 0; i < conferences.Count; i++)
         {
             roomCounts.TryGetValue(conferences[i].Id, out var roomCount);
 
-            conferences[i] = CountSessionsAndSpeakers(conferences[i] with { RoomCount = roomCount }, sessions);
+            // BR42: hội nghị đang mở mà đã qua hạn hiện là đã đóng.
+            var status = Conference.EffectiveStatus(
+                Enum.Parse<ConferenceStatus>(conferences[i].Status), conferences[i].RegistrationCloseAt, nowUtc);
+
+            conferences[i] = CountSessionsAndSpeakers(
+                conferences[i] with { RoomCount = roomCount, Status = status.ToString() },
+                sessions);
         }
 
         return conferences;

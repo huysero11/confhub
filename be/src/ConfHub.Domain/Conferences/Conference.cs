@@ -1,4 +1,5 @@
 using ConfHub.Domain.Common;
+using ConfHub.Domain.Registrations;
 
 namespace ConfHub.Domain.Conferences;
 
@@ -64,10 +65,28 @@ public sealed class Conference : BaseEntity, IAggregateRoot
         return conference;
     }
 
+    // BR42: chưa có job chạy nền ghi trạng thái lúc tới hạn, nên hội nghị đang mở mà đã qua hạn được coi là đã đóng.
+    // Điều kiện lọc SQL "đang nhận đăng ký" của PublicConferencesSpec lặp lại đúng quy tắc này.
+    public static ConferenceStatus EffectiveStatus(ConferenceStatus status, DateTime registrationCloseAtUtc, DateTime nowUtc)
+    {
+        if (status == ConferenceStatus.RegistrationOpen && nowUtc >= registrationCloseAtUtc)
+        {
+            return ConferenceStatus.RegistrationClosed;
+        }
+
+        return status;
+    }
+
     public void UpdateDetails(ConferenceDetails details, DateTime nowUtc, TimeZoneInfo venueTimeZone)
     {
         if (details.RegistrationCloseAt != RegistrationCloseAt)
         {
+            // Từ khi mở đăng ký, hạn chỉ đổi qua OpenRegistration / CloseRegistration (BR46).
+            if (Status != ConferenceStatus.Draft)
+            {
+                throw new DomainException(RegistrationErrorCodes.RegistrationCloseLocked, "Use the registration actions to change the deadline.");
+            }
+
             EnsureFutureDeadline(details.RegistrationCloseAt, nowUtc);
         }
 
@@ -89,6 +108,71 @@ public sealed class Conference : BaseEntity, IAggregateRoot
         }
 
         return longestMinutes;
+    }
+
+    public void EnsureCanDelete()
+    {
+        if (Status != ConferenceStatus.Draft)
+        {
+            throw new DomainException(ConferenceErrorCodes.ConferenceNotDraft, "Only draft conferences can be deleted.");
+        }
+    }
+
+    // ---------- ĐĂNG KÝ THAM DỰ ----------
+    public ConferenceStatus GetStatus(DateTime nowUtc)
+    {
+        return EffectiveStatus(Status, RegistrationCloseAt, nowUtc);
+    }
+
+    public bool IsAcceptingRegistrations(DateTime nowUtc)
+    {
+        return GetStatus(nowUtc) == ConferenceStatus.RegistrationOpen;
+    }
+
+    // Một hàm cho cả mở lần đầu (Draft), gia hạn (đang mở) và mở lại (đã đóng) — cùng một bộ điều kiện (BR45, BR46).
+    public void OpenRegistration(
+        DateTime registrationCloseAtUtc,
+        int ticketTypeCount,
+        int sessionCount,
+        DateTime nowUtc,
+        TimeZoneInfo venueTimeZone)
+    {
+        var status = GetStatus(nowUtc);
+        if (status == ConferenceStatus.Scheduled || status == ConferenceStatus.Finished)
+        {
+            throw CreateInvalidStatusException();
+        }
+
+        if (ticketTypeCount == 0)
+        {
+            throw new DomainException(RegistrationErrorCodes.NoTicketTypes, "At least one ticket type is required.");
+        }
+
+        if (sessionCount == 0)
+        {
+            throw new DomainException(RegistrationErrorCodes.NoSessions, "At least one session is required.");
+        }
+
+        EnsureFutureDeadline(registrationCloseAtUtc, nowUtc);
+        EnsureDeadlineBeforeStart(registrationCloseAtUtc, venueTimeZone);
+
+        RegistrationCloseAt = registrationCloseAtUtc;
+        Status = ConferenceStatus.RegistrationOpen;
+    }
+
+    public void CloseRegistration(DateTime nowUtc)
+    {
+        if (GetStatus(nowUtc) != ConferenceStatus.RegistrationOpen)
+        {
+            throw CreateInvalidStatusException();
+        }
+
+        Status = ConferenceStatus.RegistrationClosed;
+
+        // Hạn = thời điểm đóng, cắt xuống tròn phút: giao diện gửi lại hạn dạng phút,
+        // giữ cả giây thì lần sửa thông tin sau sẽ bị coi là đổi hạn (RegistrationCloseLocked).
+        var wholeMinuteTicks = nowUtc.Ticks - (nowUtc.Ticks % TimeSpan.TicksPerMinute);
+        RegistrationCloseAt = new DateTime(wholeMinuteTicks, DateTimeKind.Utc);
     }
 
     // ---------- NGÀY TỔ CHỨC ----------
@@ -196,7 +280,12 @@ public sealed class Conference : BaseEntity, IAggregateRoot
         }
     }
 
-    // Helper của Create, UpdateDetails (cùng lớp): Hạn đăng ký vừa đặt phải ở tương lai.
+    private static DomainException CreateInvalidStatusException()
+    {
+        return new DomainException(RegistrationErrorCodes.InvalidConferenceStatus, "The conference status does not allow this action.");
+    }
+
+    // Helper của Create, UpdateDetails, OpenRegistration (cùng lớp): Hạn đăng ký vừa đặt phải ở tương lai.
     private static void EnsureFutureDeadline(DateTime deadlineUtc, DateTime nowUtc)
     {
         if (deadlineUtc <= nowUtc)

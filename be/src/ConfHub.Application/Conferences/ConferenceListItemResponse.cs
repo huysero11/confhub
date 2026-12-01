@@ -6,6 +6,7 @@ public sealed record ConferenceListItemResponse(
     string NameEn,
     string Venue,
     string Status,
+    DateTime RegistrationCloseAt,
     DateOnly FirstDate,
     DateOnly LastDate,
     int RoomCount,

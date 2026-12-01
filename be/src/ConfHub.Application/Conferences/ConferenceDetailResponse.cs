@@ -15,7 +15,11 @@ public sealed record ConferenceDetailResponse(
     List<ConferenceDayResponse> Days)
 {
     // availabilityCounts: số dòng giờ rảnh theo Id ngày (BR25: giao diện báo trước khi xóa ngày).
-    public static ConferenceDetailResponse FromConference(Conference conference, Dictionary<Guid, int> availabilityCounts)
+    // nowUtc: để trả trạng thái hiệu lực (BR42).
+    public static ConferenceDetailResponse FromConference(
+        Conference conference,
+        Dictionary<Guid, int> availabilityCounts,
+        DateTime nowUtc)
     {
         var days = new List<ConferenceDayResponse>();
         foreach (var day in conference.Days.OrderBy(day => day.Date))
@@ -33,7 +37,7 @@ public sealed record ConferenceDetailResponse(
             conference.Venue,
             conference.RegistrationCloseAt,
             conference.RequireApproval,
-            conference.Status.ToString(),
+            conference.GetStatus(nowUtc).ToString(),
             days);
     }
 }
