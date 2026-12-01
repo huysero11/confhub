@@ -153,6 +153,19 @@ public sealed class ConferenceApiDriver(ConfHubApiFactory databaseFactory, HttpC
         await ReadOkJsonAsync(result);
     }
 
+    public async Task<Guid> CreateTicketTypeAsync(string token, Guid conferenceId, string nameVi, decimal price, int quota)
+    {
+        var body = new { nameVi, nameEn = "Ticket", price, quota };
+        var path = $"{ManagePath}/{conferenceId}/ticket-types";
+        return await ReadCreatedIdAsync(await SendAsync(HttpMethod.Post, path, token, body));
+    }
+
+    public async Task OpenRegistrationAsync(string token, Guid conferenceId, string registrationCloseAt)
+    {
+        var path = $"{ManagePath}/{conferenceId}/registration/open";
+        await ReadOkJsonAsync(await SendAsync(HttpMethod.Post, path, token, new { registrationCloseAt }));
+    }
+
     // Id các ngày của hội nghị theo thứ tự ngày.
     public async Task<List<Guid>> GetDayIdsAsync(string token, Guid conferenceId)
     {

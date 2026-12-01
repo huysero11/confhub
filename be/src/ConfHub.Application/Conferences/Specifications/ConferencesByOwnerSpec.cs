@@ -15,6 +15,7 @@ public sealed class ConferencesByOwnerSpec : Specification<Conference, Conferenc
             conference.NameEn,
             conference.Venue,
             conference.Status.ToString(),
+            conference.RegistrationCloseAt,
             conference.Days.Min(day => day.Date),
             conference.Days.Max(day => day.Date),
             0,
