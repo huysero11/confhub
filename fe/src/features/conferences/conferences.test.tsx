@@ -85,7 +85,7 @@ describe("chặn route và Shell A", () => {
     await user.click(await screen.findByRole("button", { name: /Tài khoản của Mai Lan/ }));
     await user.click(await screen.findByRole("menuitem", { name: viText.auth.userMenu.logout }));
 
-    expect(await screen.findByRole("heading", { name: viText.home.title })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: viText.browse.title })).toBeInTheDocument();
     expect(memoryRouter.state.location.pathname).toBe("/");
   });
 });

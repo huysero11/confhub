@@ -35,11 +35,11 @@ describe("i18n", () => {
   it("bấm nút thì đổi ngôn ngữ, đổi <html lang> và lưu lựa chọn", async () => {
     const user = userEvent.setup();
     await renderApp();
-    expect(screen.getByRole("heading", { name: vi.home.title })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: vi.browse.title })).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: vi.shell.switchLanguage }));
 
-    expect(await screen.findByRole("heading", { name: en.home.title })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: en.browse.title })).toBeInTheDocument();
     expect(document.documentElement.lang).toBe("en");
     expect(window.localStorage.getItem("confhub.lang")).toBe("en");
   });

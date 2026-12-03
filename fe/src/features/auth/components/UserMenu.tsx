@@ -1,5 +1,5 @@
 // UserMenu.tsx — component menu người dùng ở header của Shell A và Shell B.
-// Hiện tên, email, vai trò, mục "Lời mời trình bày" (mọi người — diễn giả không phải vai trò),
+// Hiện tên, email, vai trò, mục "Đăng ký của tôi", "Lời mời trình bày" (mọi người — diễn giả không phải vai trò),
 // "Trang quản lý" (khi có quyền quản lý hội nghị) và đăng xuất.
 import { Avatar, Button, Dropdown, Space, Typography, theme, type MenuProps } from "antd";
 import { UserOutlined } from "@ant-design/icons";
@@ -28,6 +28,13 @@ export function UserMenu() {
     { key: "role", label: t(`role.${session.user.role}.name`), disabled: true },
     { type: "divider" },
   ];
+
+  // Đăng ký tham dự của tôi: ai đăng nhập cũng đăng ký được
+  items.push({
+    key: "registrations",
+    label: t("auth.userMenu.myRegistrations"),
+    onClick: () => void navigate("/me/registrations"),
+  });
 
   // Lời mời trình bày: ai cũng có thể được BTC mời làm diễn giả
   items.push({
