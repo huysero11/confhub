@@ -1,5 +1,6 @@
 namespace ConfHub.Application.PublicConferences;
 
+// MyRegistration: chỉ có khi người xem gửi token và đã đăng ký hội nghị này.
 public sealed record PublicConferenceDetailResponse(
     Guid Id,
     string NameVi,
@@ -11,4 +12,5 @@ public sealed record PublicConferenceDetailResponse(
     DateTime RegistrationCloseAt,
     bool RequireApproval,
     List<PublicConferenceDayResponse> Days,
-    List<PublicTicketTypeResponse> TicketTypes);
+    List<PublicTicketTypeResponse> TicketTypes,
+    PublicMyRegistrationResponse? MyRegistration);

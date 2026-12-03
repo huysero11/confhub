@@ -100,8 +100,14 @@ Table Registrations [note: 'T4.4'] {
 }
 
 Table SessionInterests [note: 'T4.4 — đầu vào ma trận W của thuật toán (chỉ tính đăng ký Approved)'] {
-  UserId uniqueidentifier [pk]
-  SessionId uniqueidentifier [pk]
+  Id uniqueidentifier [pk]
+  RegistrationId uniqueidentifier [not null]
+  SessionId uniqueidentifier [not null]
+  CreatedAt datetime2 [not null]
+
+  indexes {
+    (RegistrationId, SessionId) [unique]
+  }
 }
 
 // ---------- QUAN HỆ ----------
@@ -118,5 +124,5 @@ Ref: TicketTypes.ConferenceId > Conferences.Id [delete: cascade]
 Ref: Registrations.ConferenceId > Conferences.Id [delete: cascade]
 Ref: Registrations.TicketTypeId > TicketTypes.Id [delete: no action]
 Ref: Registrations.UserId > Users.Id [delete: restrict]
-Ref: SessionInterests.UserId > Users.Id [delete: restrict]
+Ref: SessionInterests.RegistrationId > Registrations.Id [delete: no action]
 Ref: SessionInterests.SessionId > Sessions.Id [delete: cascade]

@@ -2,6 +2,7 @@ using Ardalis.Specification.EntityFrameworkCore;
 using ConfHub.Application.Common.Exceptions;
 using ConfHub.Application.Common.Persistence;
 using ConfHub.Domain.Common;
+using ConfHub.Domain.Registrations;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 
@@ -34,6 +35,11 @@ public sealed class EfRepository<T> : RepositoryBase<T>, IRepository<T>, IReadRe
         try
         {
             return await base.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            // Concurrency token (vd TicketType.HeldCount) đã bị request khác đổi sau khi mình đọc → BR52.
+            throw new ConflictException(RegistrationErrorCodes.ConcurrencyConflict, "The data was changed by someone else. Please try again.");
         }
         catch (DbUpdateException exception) when (IsUniqueViolation(exception))
         {

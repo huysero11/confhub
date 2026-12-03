@@ -2,10 +2,12 @@ using ConfHub.Application.Common.Persistence;
 using ConfHub.Application.Common.Security;
 using ConfHub.Application.Conferences;
 using ConfHub.Application.Conferences.Specifications;
+using ConfHub.Application.Registrations.Specifications;
 using ConfHub.Application.Sessions.Specifications;
 using ConfHub.Application.Speakers;
 using ConfHub.Domain.Accounts;
 using ConfHub.Domain.Conferences;
+using ConfHub.Domain.Registrations;
 using ConfHub.Domain.Sessions;
 using MediatR;
 
@@ -15,7 +17,8 @@ public sealed class GetSessionQueryHandler(
     ICurrentUser currentUser,
     IReadRepository<Conference> conferenceRepository,
     IReadRepository<Session> sessionRepository,
-    IReadRepository<User> userRepository) : IRequestHandler<GetSessionQuery, SessionDetailResponse>
+    IReadRepository<User> userRepository,
+    IReadRepository<Registration> registrationRepository) : IRequestHandler<GetSessionQuery, SessionDetailResponse>
 {
     public async Task<SessionDetailResponse> Handle(GetSessionQuery request, CancellationToken cancellationToken)
     {
@@ -40,6 +43,10 @@ public sealed class GetSessionQueryHandler(
                 sessionSpeaker.InvitationStatus.ToString()));
         }
 
+        // Hộp xóa phiên nêu số người quan tâm (BR61).
+        var interestCount = await registrationRepository.CountAsync(
+            new RegistrationsInterestedInSessionSpec(session.Id), cancellationToken);
+
         return new SessionDetailResponse(
             session.Id,
             session.TitleVi,
@@ -49,6 +56,7 @@ public sealed class GetSessionQueryHandler(
             session.TrackId,
             session.DurationMinutes,
             session.ExpectedSize,
-            speakers);
+            speakers,
+            interestCount);
     }
 }

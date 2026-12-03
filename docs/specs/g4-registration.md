@@ -42,9 +42,12 @@
 | TicketType      | ConferenceId, Name_Vi/En, Price, Quota, HeldCount              | T4.1 |
 | Registration    | ConferenceId, UserId, TicketTypeId, Status, DietType,          | T4.4 |
 |                 | AllergyFlags, TicketCode (null)                                |      |
-| SessionInterest | UserId, SessionId (khóa ghép)                                  | T4.4 |
+| SessionInterest | RegistrationId, SessionId (unique ghép)                        | T4.4 |
 
 **Thay đổi so với `erd.md`:**
+- `SessionInterest` khóa theo **`RegistrationId`** thay vì `UserId` (T4.4): mỗi người một đăng ký mỗi hội nghị nên
+  tương đương về dữ liệu, nhưng phiên quan tâm thành một phần của aggregate `Registration` — đăng ký, sửa, từ chối
+  (xóa dấu) đều lưu một lần. FK `RegistrationId` NO ACTION ở CSDL (tránh 2 đường xóa theo), `SessionId` Cascade (BR61).
 - `TicketType.Name` → **`Name_Vi` + `Name_En` bắt buộc** (BR17: nội dung công khai do BTC nhập phải đủ 2 thứ tiếng).
 - Thêm **`TicketType.HeldCount`** — số chỗ đang giữ (`Approved` + `Pending`, BR50). Là cột suy ra được nhưng cần lưu
   để làm **concurrency token**: hai người giành chỗ cuối cùng lúc thì người lưu sau bị phát hiện (BR52). Ngoại lệ

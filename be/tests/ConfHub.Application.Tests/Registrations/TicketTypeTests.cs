@@ -1,3 +1,4 @@
+using ConfHub.Domain.Common;
 using ConfHub.Domain.Registrations;
 
 namespace ConfHub.Application.Tests.Registrations;
@@ -21,7 +22,6 @@ public class TicketTypeTests
     }
 
     // Sửa đổi được tên, giá, số vé khi chưa ai giữ chỗ.
-    // Trường hợp số vé nhỏ hơn số chỗ đang giữ (QuotaBelowHeld) kiểm ở T4.4, khi có TryHoldSeat để tăng HeldCount.
     [Fact]
     public void UpdateChangesEveryField()
     {
@@ -34,5 +34,49 @@ public class TicketTypeTests
         Assert.Equal(100_000m, ticketType.Price);
         Assert.Equal(50, ticketType.Quota);
         Assert.Equal(50, ticketType.Remaining);
+    }
+
+    // ---------- GIỮ CHỖ (BR50) ----------
+
+    // Giữ được tới đúng số vé, chỗ tiếp theo báo false và HeldCount không vượt số vé.
+    [Fact]
+    public void TryHoldSeatStopsAtQuota()
+    {
+        var ticketType = TicketType.Create(Guid.NewGuid(), "Vé thường", "Regular ticket", 0m, 2);
+
+        Assert.True(ticketType.TryHoldSeat());
+        Assert.True(ticketType.TryHoldSeat());
+        Assert.False(ticketType.TryHoldSeat());
+
+        Assert.Equal(2, ticketType.HeldCount);
+        Assert.Equal(0, ticketType.Remaining);
+    }
+
+    // Nhả chỗ giảm HeldCount; không còn chỗ nào đang giữ mà nhả là lỗi lập trình.
+    [Fact]
+    public void ReleaseSeatFreesOneSeat()
+    {
+        var ticketType = TicketType.Create(Guid.NewGuid(), "Vé thường", "Regular ticket", 0m, 2);
+        ticketType.TryHoldSeat();
+
+        ticketType.ReleaseSeat();
+
+        Assert.Equal(0, ticketType.HeldCount);
+        Assert.Throws<InvalidOperationException>(ticketType.ReleaseSeat);
+    }
+
+    // BR44: không giảm số vé xuống dưới số chỗ đang giữ.
+    [Fact]
+    public void QuotaCannotDropBelowHeldSeats()
+    {
+        var ticketType = TicketType.Create(Guid.NewGuid(), "Vé thường", "Regular ticket", 0m, 3);
+        ticketType.TryHoldSeat();
+        ticketType.TryHoldSeat();
+
+        var exception = Assert.Throws<DomainException>(() => ticketType.Update("Vé thường", "Regular ticket", 0m, 1));
+
+        Assert.Equal(RegistrationErrorCodes.QuotaBelowHeld, exception.Code);
+        ticketType.Update("Vé thường", "Regular ticket", 0m, 2);
+        Assert.Equal(2, ticketType.Quota);
     }
 }

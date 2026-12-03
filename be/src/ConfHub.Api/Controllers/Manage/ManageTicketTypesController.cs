@@ -41,7 +41,7 @@ public sealed class ManageTicketTypesController(ISender sender) : ControllerBase
     }
 
     [HttpPut("{ticketTypeId:guid}")]
-    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<TicketTypeUpdateResponse>(StatusCodes.Status200OK)]
     public async Task<IActionResult> UpdateTicketType(
         Guid conferenceId,
         Guid ticketTypeId,
@@ -55,8 +55,8 @@ public sealed class ManageTicketTypesController(ISender sender) : ControllerBase
             request.NameEn,
             request.Price,
             request.Quota);
-        await sender.Send(command, cancellationToken);
-        return NoContent();
+        var response = await sender.Send(command, cancellationToken);
+        return Ok(response);
     }
 
     [HttpDelete("{ticketTypeId:guid}")]

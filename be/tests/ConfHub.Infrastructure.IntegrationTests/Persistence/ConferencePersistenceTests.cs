@@ -105,7 +105,7 @@ public class ConferencePersistenceTests(OutboxFixture fixture)
 
     // ---------- SEED VÀ RÀNG BUỘC CSDL ----------
 
-    // Migration cấp đủ bốn quyền G3 và quyền loại vé của G4 cho Organizer, vai trò khác chưa có quyền.
+    // Migration cấp đủ bốn quyền G3 và hai quyền G4 (loại vé, đăng ký) cho Organizer, vai trò khác chưa có quyền.
     [Fact]
     public async Task MigrationSeedsOrganizerPermissionsOnly()
     {
@@ -117,7 +117,7 @@ public class ConferencePersistenceTests(OutboxFixture fixture)
             if (role.Code == RoleCodes.Organizer)
             {
                 Assert.Equal(
-                    [Permissions.ConferenceManage, Permissions.RoomManage, Permissions.SessionManage, Permissions.SpeakerManage, Permissions.TicketManage],
+                    [Permissions.ConferenceManage, Permissions.RoomManage, Permissions.SessionManage, Permissions.SpeakerManage, Permissions.TicketManage, Permissions.RegistrationManage],
                     role.Permissions);
             }
             else

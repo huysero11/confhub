@@ -50,6 +50,7 @@ public sealed class OutboxFixture : IAsyncLifetime
             bus.AddConsumer<VerificationMessageConsumer>();
             bus.AddConsumer<SpeakerInvitationMessageConsumer>();
             bus.AddConsumer<SpeakerRemovalMessageConsumer>();
+            bus.AddConsumer<RegistrationApprovedMessageConsumer>();
         });
         _host = builder.Build();
 

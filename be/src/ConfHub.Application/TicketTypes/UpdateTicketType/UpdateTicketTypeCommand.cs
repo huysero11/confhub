@@ -7,4 +7,4 @@ public sealed record UpdateTicketTypeCommand(Guid ConferenceId,
     string NameVi,
     string NameEn,
     decimal Price,
-    int Quota) : IRequest;
+    int Quota) : IRequest<TicketTypeUpdateResponse>;
