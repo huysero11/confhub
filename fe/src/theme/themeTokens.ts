@@ -31,6 +31,8 @@ const colorTokensByMode: Record<ThemeMode, ThemeTokens> = {
     // antd tự sinh nền / viền thông báo thành công từ #2E6B45 ra màu xám đục → khai rõ.
     colorSuccessBg: "#EAF4EE",
     colorSuccessBorder: "#B5D6C1",
+    // Nền nhạt của màu chính (mục menu đang chọn, thẻ vé đang chọn): antd tự sinh ra xám đục → khai rõ.
+    colorPrimaryBg: "#E3F0F1",
   },
   dark: {
     colorPrimary: "#4FB3BF",
@@ -43,6 +45,7 @@ const colorTokensByMode: Record<ThemeMode, ThemeTokens> = {
     colorWarning: "#E0A33D",
     colorError: "#F2887F",
     colorSuccess: "#68B98A",
+    colorPrimaryBg: "#1B3A3E",
   },
 };
 

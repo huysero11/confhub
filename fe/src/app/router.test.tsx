@@ -11,7 +11,7 @@ describe("router", () => {
     await renderApp("/");
 
     expect(screen.getByRole("link", { name: vi.app.name })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: vi.home.title })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: vi.browse.title })).toBeInTheDocument();
   });
 
   it("địa chỉ lạ hiện trang 404, bấm nút thì về trang chủ", async () => {
@@ -22,6 +22,6 @@ describe("router", () => {
 
     await user.click(screen.getByRole("button", { name: vi.notFound.backHome }));
 
-    expect(await screen.findByRole("heading", { name: vi.home.title })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: vi.browse.title })).toBeInTheDocument();
   });
 });
