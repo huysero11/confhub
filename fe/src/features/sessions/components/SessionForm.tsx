@@ -233,6 +233,12 @@ export function SessionForm({
                   ? t("sessions.deleteWithInvitations", { count: session.speakers.length })
                   : t("sessions.deleteTitle")
               }
+              // BR61: vẫn cho xóa, chỉ báo trước số dấu quan tâm bị xóa theo
+              description={
+                session.interestCount > 0
+                  ? t("sessions.deleteInterests", { count: session.interestCount })
+                  : undefined
+              }
               okText={t("common.delete")}
               cancelText={t("common.cancel")}
               okButtonProps={{ danger: true }}

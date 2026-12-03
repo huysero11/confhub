@@ -63,7 +63,7 @@ describe("phòng", () => {
     const popover = popconfirm.closest(".ant-popover") as HTMLElement;
     await user.click(within(popover).getByRole("button", { name: viText.common.delete }));
     await waitFor(() => expect(apiMock.history.delete).toHaveLength(1));
-  }, 30_000);
+  });
 
   it("sức chứa ngoài 1 – 10 000 → lỗi dưới ô, không gọi API", async () => {
     apiMock.onPost("/auth/refresh").reply(200, organizerSession);
@@ -83,5 +83,5 @@ describe("phòng", () => {
 
     expect(await dialog.findByText(viText.validation.CapacityRange)).toBeInTheDocument();
     expect(apiMock.history.post.filter((request) => request.url === roomsApiPath)).toHaveLength(0);
-  }, 30_000);
+  });
 });

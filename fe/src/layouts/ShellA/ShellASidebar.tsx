@@ -1,13 +1,15 @@
 // ShellASidebar.tsx — menu trái của trang quản lý, đổi theo route đang mở.
 // Ngoài hội nghị: mục "Hội nghị". Trong /manage/conferences/:conferenceId: nút về danh sách,
 // tên + trạng thái hội nghị, rồi các mục của hội nghị (ẩn mục người dùng không có quyền).
-import { Flex, Menu, Typography, theme, type MenuProps } from "antd";
+import { Badge, Flex, Menu, Typography, theme, type MenuProps } from "antd";
 import {
   AppstoreOutlined,
   ArrowLeftOutlined,
   CalendarOutlined,
+  CheckSquareOutlined,
   HomeOutlined,
   InfoCircleOutlined,
+  TagsOutlined,
   TeamOutlined,
   UnorderedListOutlined,
 } from "@ant-design/icons";
@@ -18,6 +20,7 @@ import { hasPermission, Permissions } from "@/features/auth/permissions";
 import { ConferenceStatusTag } from "@/features/conferences/components/ConferenceStatusTag";
 import { getConferenceName } from "@/features/conferences/conferenceName";
 import { useConference } from "@/features/conferences/hooks/useConference";
+import { useRegistrationCounts } from "@/features/registrations/hooks/useRegistrations";
 
 type ShellASidebarProps = {
   // Sider đang thu gọn: chỉ còn icon, ẩn tên hội nghị.
@@ -91,6 +94,9 @@ function ConferenceMenu({
   const { token } = theme.useToken();
   const session = useAuthSession();
   const conference = useConference(conferenceId).data;
+  const canManageRegistrations = hasPermission(session?.user, Permissions.RegistrationManage);
+  // Số đăng ký chờ duyệt cho Badge ở mục Đăng ký (dùng chung lần tải với màn Đăng ký).
+  const registrationCounts = useRegistrationCounts(conferenceId, canManageRegistrations);
   const conferencePath = `${conferencesPath}/${conferenceId}`;
 
   // Các mục của hội nghị (ẩn mục người dùng không có quyền)
@@ -122,6 +128,27 @@ function ConferenceMenu({
       key: `${conferencePath}/speakers`,
       icon: <TeamOutlined />,
       label: t("shellA.speakers"),
+    });
+  }
+
+  if (hasPermission(session?.user, Permissions.TicketManage)) {
+    items.push({
+      key: `${conferencePath}/tickets`,
+      icon: <TagsOutlined />,
+      label: t("shellA.tickets"),
+    });
+  }
+
+  if (canManageRegistrations) {
+    items.push({
+      key: `${conferencePath}/registrations`,
+      icon: <CheckSquareOutlined />,
+      label: (
+        <Flex justify="space-between" align="center" gap="small">
+          {t("shellA.registrations")}
+          <Badge count={registrationCounts?.pending ?? 0} />
+        </Flex>
+      ),
     });
   }
 

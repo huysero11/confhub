@@ -5,11 +5,8 @@
   "shell": {
     "themeToLight": "Chuyển sang nền sáng",
     "themeToDark": "Chuyển sang nền tối",
-    "switchLanguage": "Chuyển sang tiếng Anh"
-  },
-  "home": {
-    "title": "Chào mừng đến với ConfHub",
-    "subtitle": "Nền tảng quản lý hội nghị và sự kiện"
+    "switchLanguage": "Chuyển sang tiếng Anh",
+    "search": "Tìm hội nghị…"
   },
   "notFound": {
     "title": "Không tìm thấy trang",
@@ -22,7 +19,8 @@
       "label": "Tài khoản của {{name}}",
       "logout": "Đăng xuất",
       "speaking": "Lời mời trình bày",
-      "manage": "Trang quản lý"
+      "manage": "Trang quản lý",
+      "myRegistrations": "Đăng ký của tôi"
     },
     "resendCountdown": "Gửi lại email xác thực ({{seconds}}s)",
     "verifyEmail": {
@@ -154,7 +152,11 @@
     "ExpectedSizeRange": "Quy mô từ 1 đến 10 000 (để trống: tự ước lượng).",
     "InvalidMode": "Lựa chọn giờ rảnh không hợp lệ.",
     "RangesRequired": "Thêm ít nhất 1 khoảng giờ.",
-    "RangesNotAllowed": "Chỉ \"Một số khung giờ\" mới có khoảng giờ."
+    "RangesNotAllowed": "Chỉ \"Một số khung giờ\" mới có khoảng giờ.",
+    "PriceRange": "Giá từ 0 đến 100.000.000 ₫, số nguyên.",
+    "PriceWhole": "Giá phải là số nguyên đồng.",
+    "QuotaRange": "Số vé từ 1 đến 10 000.",
+    "RegistrationIdsRange": "Chọn từ 1 đến 100 đăng ký mỗi lần."
   },
   "errors": {
     "Validation": "Vui lòng kiểm tra các thông tin đã nhập.",
@@ -200,7 +202,22 @@
     "NoAvailability": "Không thể chọn \"Không tham gia\" cho mọi ngày. Nếu không tham gia được, hãy từ chối lời mời.",
     "DaysMismatch": "Danh sách ngày đã thay đổi. Tải lại trang rồi khai lại.",
     "RangeOutsideDay": "Khoảng giờ rảnh phải nằm trong giờ của ngày.",
-    "ConferenceFinished": "Hội nghị đã kết thúc, không sửa được nữa."
+    "ConferenceFinished": "Hội nghị đã kết thúc, không sửa được nữa.",
+    "TicketTypeNameTaken": "Hội nghị đã có loại vé tên này.",
+    "TooManyTicketTypes": "Mỗi hội nghị có tối đa 10 loại vé.",
+    "QuotaBelowHeld": "Số vé không được nhỏ hơn số chỗ đang giữ.",
+    "NoTicketTypes": "Cần ít nhất một loại vé để mở đăng ký.",
+    "NoSessions": "Cần ít nhất một phiên để mở đăng ký.",
+    "InvalidConferenceStatus": "Trạng thái hội nghị không cho phép thao tác này.",
+    "RegistrationCloseLocked": "Đã mở đăng ký: đổi hạn bằng nút Gia hạn ở thẻ Đăng ký tham dự.",
+    "RegistrationNotOpen": "Hội nghị không còn nhận đăng ký.",
+    "AlreadyRegistered": "Bạn đã đăng ký hội nghị này.",
+    "CannotRegisterOwnConference": "Ban tổ chức không tự đăng ký hội nghị của mình.",
+    "RegistrationNotEditable": "Đăng ký này không sửa được nữa.",
+    "TicketTypeInUse": "Loại vé đã có người đăng ký: không đổi giá, không xóa được.",
+    "ConcurrencyConflict": "Dữ liệu vừa được người khác thay đổi. Vui lòng thử lại.",
+    "TicketTypeNotInConference": "Loại vé không thuộc hội nghị này.",
+    "SessionNotInConference": "Có phiên không thuộc hội nghị này."
   },
   "common": {
     "cancel": "Hủy",
@@ -218,7 +235,9 @@
     "days": "Ngày và khung nghỉ",
     "rooms": "Phòng",
     "sessions": "Phiên",
-    "speakers": "Diễn giả"
+    "speakers": "Diễn giả",
+    "tickets": "Vé",
+    "registrations": "Đăng ký"
   },
   "forbidden": {
     "title": "Bạn không có quyền truy cập",
@@ -244,7 +263,8 @@
       "dayHours": "Giờ mặc định mỗi ngày",
       "registrationCloseAt": "Hạn đăng ký",
       "requireApproval": "Cần ban tổ chức duyệt đăng ký tham dự",
-      "requireApprovalHint": "Tắt thì đăng ký được duyệt tự động (cấu hình ở nhóm Đăng ký)."
+      "requireApprovalHint": "Tắt thì đăng ký được duyệt tự động (cấu hình ở nhóm Đăng ký).",
+      "registrationCloseAtLocked": "Đã mở đăng ký: hạn chỉ đổi bằng nút \"Gia hạn\" / \"Mở lại đăng ký\" ở thẻ Đăng ký tham dự."
     },
     "placeholders": {
       "nameVi": "Công nghệ Xanh 2026",
@@ -382,11 +402,12 @@
       "title": "Phiên",
       "duration": "Thời lượng",
       "size": "Quy mô",
-      "speakers": "Diễn giả"
+      "speakers": "Diễn giả",
+      "interest": "Quan tâm"
     },
     "minutes": "{{minutes}}′",
     "estimated": "tự ước lượng",
-    "legend": "✓ đã nhận lời · … chờ phản hồi · ✗ đã từ chối. Cảnh báo không chặn lưu.",
+    "legend": "✓ đã nhận lời · … chờ phản hồi · ✗ đã từ chối. Cảnh báo không chặn lưu. Quan tâm = số người (chờ duyệt, đã duyệt, danh sách chờ) đã đánh dấu phiên; thuật toán chỉ dùng người đã duyệt.",
     "empty": "Chưa có phiên nào",
     "noMatch": "Không có phiên khớp bộ lọc",
     "addTitle": "Thêm phiên",
@@ -423,7 +444,9 @@
       "NoSlotLongEnough": "Không ngày nào có khoảng liền đủ {{duration}} phút",
       "NoAcceptedSpeaker": "Chưa có diễn giả nhận lời",
       "unknown": "Phiên cần xem lại"
-    }
+    },
+    "deleteInterests_one": "{{count}} người tham dự đã đánh dấu quan tâm phiên này — dấu quan tâm sẽ bị xóa theo.",
+    "deleteInterests_other": "{{count}} người tham dự đã đánh dấu quan tâm phiên này — các dấu quan tâm sẽ bị xóa theo."
   },
   "speakers": {
     "title": "Diễn giả",
@@ -513,5 +536,242 @@
       "notFoundSubtitle": "Bạn không có lời mời đang chờ hoặc đã nhận trong hội nghị này nên không khai giờ rảnh được.",
       "backToInvitations": "Về Lời mời trình bày"
     }
+  },
+  "ticketTypes": {
+    "title": "Vé",
+    "add": "Thêm loại vé",
+    "addTitle": "Thêm loại vé",
+    "editTitle": "Sửa loại vé",
+    "free": "Miễn phí",
+    "columns": {
+      "name": "Loại vé",
+      "price": "Giá",
+      "quota": "Số vé",
+      "held": "Đã giữ",
+      "waitlist": "Đang chờ"
+    },
+    "fields": {
+      "nameVi": "Tên (tiếng Việt)",
+      "nameEn": "Tên (tiếng Anh)",
+      "price": "Giá",
+      "quota": "Số vé"
+    },
+    "placeholders": {
+      "nameVi": "Vé thường",
+      "nameEn": "Regular ticket"
+    },
+    "priceHint": "Nhập 0 nếu miễn phí. Không thanh toán trực tuyến — giá chỉ để hiển thị.",
+    "priceLocked_one": "Đã có {{count}} đăng ký dùng loại vé này — không đổi giá.",
+    "priceLocked_other": "Đã có {{count}} đăng ký dùng loại vé này — không đổi giá.",
+    "quotaCurrent": "Đang giữ {{held}} chỗ, {{waitlist}} người chờ.",
+    "quotaPromote": "Tăng lên {{quota}} → {{count}} người chờ được xếp chỗ.",
+    "quotaBelowHeld": "Không nhỏ hơn số chỗ đang giữ ({{held}}).",
+    "remaining": "Còn {{count}} chỗ",
+    "soldOut": "Hết",
+    "empty": "Chưa có loại vé — cần ít nhất một loại vé để mở đăng ký.",
+    "note": "\"Đã giữ\" = đã duyệt + chờ duyệt. Loại vé đã có đăng ký thì không đổi giá, không xóa được. Tăng số vé sẽ tự xếp chỗ cho người đang chờ.",
+    "deleteTitle": "Xóa loại vé \"{{name}}\"?",
+    "saved": "Đã lưu loại vé.",
+    "savedPromoted": "Đã lưu loại vé. Đã xếp chỗ cho {{count}} người đang chờ.",
+    "deleted": "Đã xóa loại vé."
+  },
+  "registrations": {
+    "title": "Đăng ký",
+    "status": {
+      "Pending": "Chờ duyệt",
+      "Approved": "Đã duyệt",
+      "Waitlisted": "Danh sách chờ",
+      "Rejected": "Bị từ chối",
+      "Cancelled": "Đã hủy"
+    },
+    "tabs": {
+      "Pending": "Chờ duyệt",
+      "Approved": "Đã duyệt",
+      "Waitlisted": "Danh sách chờ",
+      "Rejected": "Bị từ chối",
+      "All": "Tất cả"
+    },
+    "waitlistPosition": "Danh sách chờ · vị trí {{position}}",
+    "diet": {
+      "Regular": "Mặn",
+      "Vegetarian": "Chay"
+    },
+    "allergies": {
+      "Seafood": "Hải sản",
+      "Peanut": "Đậu phộng",
+      "Dairy": "Sữa",
+      "Gluten": "Gluten"
+    },
+    "meals": "suất mặn · chay (đang giữ chỗ)",
+    "mealAllergies": "Dị ứng: {{list}}",
+    "columns": {
+      "person": "Người đăng ký",
+      "ticketType": "Loại vé",
+      "meal": "Chế độ ăn",
+      "interest": "Quan tâm",
+      "createdAt": "Đăng ký lúc",
+      "status": "Trạng thái",
+      "position": "Vị trí chờ"
+    },
+    "allTicketTypes": "Mọi loại vé",
+    "search": "Tìm tên, email…",
+    "selected": "Đã chọn {{count}}",
+    "approve": "Duyệt",
+    "reject": "Từ chối",
+    "approved": "Đã duyệt {{count}} đăng ký.",
+    "rejected": "Đã từ chối {{count}} đăng ký.",
+    "skipped": "(Bỏ qua {{count}} đăng ký đã thay đổi trạng thái.)",
+    "promoted": "{{count}} người trong danh sách chờ đã được xếp chỗ.",
+    "rejectTitle": "Từ chối {{count}} đăng ký?",
+    "rejectBody": "Người bị từ chối nhận email báo, mất các phiên quan tâm và không đăng ký lại được.",
+    "rejectReleases": "{{count}} chỗ được trả lại — người đầu danh sách chờ của cùng loại vé sẽ được xếp chỗ tự động.",
+    "empty": {
+      "Pending": "Không có đăng ký chờ duyệt",
+      "Approved": "Chưa có đăng ký được duyệt",
+      "Waitlisted": "Danh sách chờ trống",
+      "Rejected": "Chưa từ chối đăng ký nào",
+      "All": "Chưa có đăng ký nào"
+    },
+    "noMatch": "Không tìm thấy đăng ký khớp",
+    "waitlistNote": "Người chờ được xếp chỗ tự động theo thứ tự khi có chỗ trống (từ chối người đang giữ chỗ, tăng số vé). Muốn nhận thêm người: tăng số vé ở mục Vé. Chọn một loại vé để xem đúng hàng chờ của loại đó."
+  },
+  "registrationCard": {
+    "title": "Đăng ký tham dự",
+    "hasSessions": "Có {{count}} phiên",
+    "noSessions": "Chưa có phiên",
+    "addSession": "Thêm phiên →",
+    "hasTicketTypes": "Có {{count}} loại vé · {{seats}} chỗ",
+    "noTicketTypes": "Chưa có loại vé",
+    "addTicketType": "Thêm loại vé →",
+    "deadlineAhead": "Hạn đăng ký {{deadline}} (chưa qua)",
+    "deadlinePassed": "Hạn đăng ký {{deadline}} đã qua — chọn hạn mới khi mở",
+    "openNote": "Mở đăng ký thì hội nghị hiện công khai và không xóa được nữa.",
+    "open": "Mở đăng ký",
+    "extend": "Gia hạn",
+    "reopen": "Mở lại đăng ký",
+    "close": "Đóng ngay",
+    "openTitle": "Mở đăng ký",
+    "extendTitle": "Gia hạn đăng ký",
+    "reopenTitle": "Mở lại đăng ký",
+    "openDone": "Đã mở đăng ký.",
+    "extendDone": "Đã gia hạn đăng ký.",
+    "reopenDone": "Đã mở lại đăng ký.",
+    "closeDone": "Đã đóng đăng ký.",
+    "closeTitle": "Đóng đăng ký ngay?",
+    "closeDescription": "Người tham dự không đăng ký mới và không sửa phiên quan tâm được nữa. Có thể mở lại sau.",
+    "deadlineHint": "Giờ tại nơi tổ chức. Phải ở tương lai và không sau {{start}} (giờ bắt đầu ngày đầu).",
+    "approvalManual": "Chế độ: ban tổ chức duyệt từng đăng ký. Đổi ở \"Thông tin hội nghị\".",
+    "approvalAuto": "Chế độ: đăng ký được xác nhận tự động. Đổi ở \"Thông tin hội nghị\".",
+    "heldSeats": "chỗ đã giữ",
+    "until": "đến hạn {{deadline}}",
+    "leftDays": "còn {{days}} ngày {{hours}} giờ",
+    "leftHours": "còn {{hours}} giờ {{minutes}} phút",
+    "leftMinutes": "còn {{minutes}} phút",
+    "review": "Duyệt đăng ký →",
+    "closedAt": "Đã đóng đăng ký lúc {{deadline}}",
+    "closedCounts": "{{approved}} đã duyệt · {{waitlisted}} danh sách chờ.",
+    "interestsLocked": "Phiên quan tâm đã khóa — sẵn sàng xếp lịch (G5).",
+    "scheduled": "Đăng ký đã kết thúc. Lịch được quản lý ở nhóm xếp lịch."
+  },
+  "browse": {
+    "title": "Tìm hội nghị để tham dự",
+    "search": "Tìm theo tên, địa điểm",
+    "filters": {
+      "upcoming": "Sắp diễn ra",
+      "open": "Đang nhận đăng ký",
+      "past": "Đã diễn ra"
+    },
+    "total_one": "{{count}} hội nghị",
+    "total_other": "{{count}} hội nghị",
+    "empty": "Không tìm thấy hội nghị phù hợp. Thử từ khóa khác hoặc xem cả các hội nghị đã diễn ra.",
+    "clearFilters": "Xóa bộ lọc",
+    "openUntil": "Nhận đăng ký đến {{deadline}}",
+    "fromPrice": "Từ {{price}}",
+    "sessionCount_one": "{{count}} phiên",
+    "sessionCount_other": "{{count}} phiên",
+    "home": "Trang chủ",
+    "notFound": "Không tìm thấy hội nghị",
+    "backHome": "Về trang chủ",
+    "register": "Đăng ký tham dự",
+    "viewMyRegistration": "Xem đăng ký của tôi →",
+    "notAccepting": "Hội nghị hiện không nhận đăng ký.",
+    "program": "Chương trình",
+    "about": "Giới thiệu",
+    "days": "Ngày tổ chức",
+    "approval": "Xác nhận đăng ký",
+    "approvalManual": "Ban tổ chức duyệt từng đăng ký",
+    "approvalAuto": "Tự động xác nhận khi còn chỗ",
+    "ticketTypes": "Loại vé",
+    "remaining_one": "Còn {{count}} chỗ",
+    "remaining_other": "Còn {{count}} chỗ",
+    "soldOut_zero": "Hết vé",
+    "soldOut_one": "Hết vé · {{count}} người chờ",
+    "soldOut_other": "Hết vé · {{count}} người chờ",
+    "searchSessions": "Tìm theo tiêu đề…",
+    "programHintGuest": "Lịch giờ và phòng sẽ có sau khi ban tổ chức công bố chương trình. Đăng ký để đánh dấu phiên quan tâm.",
+    "programHintRegistered": "Bấm sao để đánh dấu phiên quan tâm — ban tổ chức sẽ cố xếp các phiên bạn quan tâm không trùng giờ. Sửa được đến khi đóng đăng ký.",
+    "programHintLocked": "Đã đóng đăng ký: không đổi được phiên quan tâm.",
+    "allTracks": "Tất cả",
+    "otherTrack": "Khác",
+    "noSessions": "Chưa có phiên nào.",
+    "noMatch": "Không có phiên phù hợp.",
+    "minutes": "{{minutes}} phút",
+    "speakersPending": "Diễn giả đang cập nhật",
+    "interest": "Quan tâm",
+    "interestToggle": "Quan tâm: {{title}}",
+    "sessionDetail": "Chi tiết phiên",
+    "abstract": "Tóm tắt",
+    "noAbstract": "Chưa có tóm tắt.",
+    "speakers": "Diễn giả",
+    "timeNote": "Giờ và phòng: sau khi ban tổ chức công bố chương trình."
+  },
+  "attend": {
+    "registerTitle": "Đăng ký tham dự",
+    "deadline": "Hạn đăng ký: {{deadline}}",
+    "concurrencyError": "Số vé vừa thay đổi, vui lòng kiểm tra lại và gửi lại.",
+    "sections": {
+      "ticket": "1. Loại vé",
+      "meal": "2. Chế độ ăn",
+      "interests": "3. Phiên quan tâm"
+    },
+    "mealTitle": "Chế độ ăn",
+    "interestsTitle": "Phiên quan tâm",
+    "ticketRequired": "Chọn một loại vé",
+    "soldOutWaitlist_zero": "Hết vé — đăng ký vào danh sách chờ",
+    "soldOutWaitlist_one": "Hết vé — đăng ký vào danh sách chờ ({{count}} người đang chờ)",
+    "soldOutWaitlist_other": "Hết vé — đăng ký vào danh sách chờ ({{count}} người đang chờ)",
+    "approvalManual": "Ban tổ chức duyệt từng đăng ký. Thanh toán (nếu có) theo hướng dẫn của ban tổ chức.",
+    "approvalAuto": "Đăng ký được xác nhận ngay khi còn chỗ. Thanh toán (nếu có) theo hướng dẫn của ban tổ chức.",
+    "fields": {
+      "diet": "Suất ăn",
+      "allergies": "Dị ứng (nếu có)",
+      "ticket": "Loại vé",
+      "dates": "Thời gian",
+      "registeredAt": "Đăng ký lúc"
+    },
+    "picked_one": "Đã chọn {{count}}",
+    "picked_other": "Đã chọn {{count}}",
+    "interestsHelp": "Không bắt buộc. Giúp ban tổ chức xếp các phiên bạn quan tâm không trùng giờ. Sửa được đến khi đóng đăng ký.",
+    "submit": "Gửi đăng ký",
+    "notOpenTitle": "Hội nghị hiện không nhận đăng ký",
+    "result": {
+      "approvedTitle": "Đăng ký thành công",
+      "approvedBody": "Email xác nhận đã được gửi tới {{email}}. Vé QR sẽ có trước ngày hội nghị.",
+      "pendingTitle": "Đã gửi đăng ký",
+      "pendingBody": "Ban tổ chức sẽ duyệt đăng ký của bạn. Bạn sẽ nhận email khi có kết quả.",
+      "waitlistTitle": "Bạn đang ở danh sách chờ",
+      "waitlistBody": "{{ticket}} đã hết, bạn ở vị trí {{position}}. Hệ thống tự xếp chỗ khi có người nhường, bạn sẽ nhận email khi được xác nhận.",
+      "backToConference": "Về trang hội nghị",
+      "viewMine": "Xem đăng ký của tôi"
+    },
+    "myTitle": "Đăng ký của tôi",
+    "myEmpty": "Bạn chưa đăng ký hội nghị nào. Tìm hội nghị đang nhận đăng ký ở trang chủ.",
+    "findConference": "Tìm hội nghị",
+    "monthShort": "TH{{month}}",
+    "notRegistered": "Bạn chưa đăng ký hội nghị này",
+    "conferencePage": "Trang hội nghị →",
+    "rejectedNote": "Ban tổ chức chưa chấp nhận đăng ký này. Bạn không đăng ký lại được ở hội nghị này.",
+    "lockedNote": "Đã đóng đăng ký — chế độ ăn và phiên quan tâm chỉ còn xem.",
+    "saved": "Đã lưu"
   }
 }

@@ -5,9 +5,9 @@
 
 ## 0. Đang ở đâu
 
-- **Vừa xong:** T3.1 (BE hội nghị, ngày, khung nghỉ, phòng, track), T3.2 (BE phiên, lời mời diễn giả, giờ rảnh), T3.3 (FE Shell A: hội nghị, ngày, khung nghỉ, phòng), T3.6 (FE BTC: phiên, track, diễn giả), T3.4 (FE diễn giả: lời mời trình bày, tự khai giờ rảnh), T4.1 (BE loại vé, mở đăng ký, xem công khai), T4.4 (BE đăng ký, quan tâm, duyệt, danh sách chờ, email)
+- **Vừa xong:** T3.1 (BE hội nghị, ngày, khung nghỉ, phòng, track), T3.2 (BE phiên, lời mời diễn giả, giờ rảnh), T3.3 (FE Shell A: hội nghị, ngày, khung nghỉ, phòng), T3.6 (FE BTC: phiên, track, diễn giả), T3.4 (FE diễn giả: lời mời trình bày, tự khai giờ rảnh), T4.1 (BE loại vé, mở đăng ký, xem công khai), T4.4 (BE đăng ký, quan tâm, duyệt, danh sách chờ, email), T4.3 (FE BTC: vé, mở đăng ký, duyệt), T4.2 (FE người tham dự: tìm, chi tiết, đăng ký, đăng ký của tôi)
 - **Đang làm:** —
-- **Tiếp theo:** T4.2, T4.3 (FE G4)
+- **Tiếp theo:** báo cáo G4 (Overleaf) → G5
 - **Nhánh đang mở:** —
 
 ## 1. Quy trình một task
@@ -194,15 +194,15 @@ Task thiết kế nhóm (D7–D14) chạy trước code; code của nhóm bắt 
 | ID   | Việc                               | Phụ thuộc | Trạng thái |
 |------|------------------------------------|-----------|------------|
 | T4.1 | BE: loại vé, mở đăng ký, công khai | D9, T3.2  | done       |
-| T4.2 | FE Shell B: tìm hội nghị, đăng ký  | T4.4      | todo       |
-| T4.3 | FE Shell A: loại vé, duyệt đăng ký | T4.4      | todo       |
+| T4.2 | FE Shell B: tìm hội nghị, đăng ký  | T4.4      | done       |
+| T4.3 | FE Shell A: loại vé, duyệt đăng ký | T4.4      | done       |
 | T4.4 | BE: đăng ký, quan tâm, duyệt       | T4.1      | done       |
 
 **Chi tiết:**
 - Đặc tả nhóm: `docs/specs/g4-registration.md` (mục 16: lý do chia task).
 - **T4.1** — Đặc tả: `plan/tasks/T4.1.md`. TicketType (+ `HeldCount` concurrency token), mở / gia hạn / đóng ngay / mở lại đăng ký, trạng thái hiệu lực (BR42), `ConferenceNotDraft`, `RegistrationCloseLocked`, 4 API công khai đọc (danh sách, chi tiết, chương trình, chi tiết phiên), quyền `Ticket.Manage`.
 - **T4.4** — Đặc tả: `plan/tasks/T4.4.md`. (tách từ T4.1, 2026-11-30) Registration (chế độ ăn), SessionInterest, giữ chỗ + concurrency, danh sách chờ tự đôn, duyệt / từ chối nhiều dòng, sự kiện RegistrationApproved + email, `TicketTypeInUse`, `interestCount`, quyền `Registration.Manage`.
-- **T4.2** — Trang chủ (tìm, lọc), chi tiết hội nghị + chương trình, form đăng ký + tick phiên quan tâm, đăng ký của tôi.
+- **T4.2** — Đặc tả: `plan/tasks/T4.2.md`. Trang chủ (tìm, lọc), chi tiết hội nghị + chương trình, form đăng ký + tick phiên quan tâm, đăng ký của tôi.
 - **T4.3** — Thẻ mở đăng ký ở Tổng quan, loại vé, duyệt đăng ký, cột "Quan tâm" ở Phiên.
 
 #### G5 — Xếp lịch trong hệ thống (P1: UC15–UC19)
@@ -515,3 +515,45 @@ Chỉ chia task khi P1–P4 xong.
   tính, `WaitlistPositions`, các handler của tôi / BTC, `TryGetUserId`, sao quan tâm gọi `PUT …/interests` — phần FE ở
   T4.2), không sửa code. Claude so thư mục làm việc với `ref/T4.4`: code giống hệt. Dời `.git/index.lock` rỗng do lệnh
   git của Claude để lại sang `.git/stale-index-lock-t44`. Huy commit + merge `--no-ff` vào `main`.
+- 2026-12-03 Claude kiểm `main` sau merge T4.4 (`43062c2`, đã push, tag `ref/T4.4` trên GitHub, nhánh đã xóa). Huy chọn
+  làm T4.3 trước T4.2 (BTC tạo vé, mở đăng ký thì phía người tham dự mới có dữ liệu thử). T4.3 → `spec`: viết
+  `plan/tasks/T4.3.md` (nhánh `task/T4.3-fe-registrations`). Claude chọn: `features/ticketTypes`,
+  `features/registrations` (phía BTC), mở / đóng đăng ký ở `features/conferences`; thẻ "Đăng ký tham dự" đặt trên
+  hàng số liệu Tổng quan; bộ lọc màn Đăng ký giữ trên URL; chỉ chọn được dòng `Pending` / `Waitlisted`; Badge sidebar
+  dùng chung lần tải tab "Chờ duyệt"; tab Danh sách chờ giữ thứ tự thời điểm đăng ký của backend (lọc loại vé để xem
+  đúng hàng chờ) — sửa đặc tả G4 mục 9. Chờ Huy duyệt.
+- 2026-12-03 Huy duyệt T4.3 ("làm theo mockup") → Claude tự code trên nhánh `task/T4.3-fe-registrations`:
+  `features/ticketTypes` (bảng, hộp thêm / sửa có giá khóa + báo trước số người được xếp chỗ, xóa),
+  `features/registrations` (5 ô số liệu, tab + lọc + tìm giữ trên địa chỉ trang, bảng chọn nhiều dòng, Duyệt / Từ
+  chối có xác nhận, Badge sidebar dùng chung lần tải), thẻ "Đăng ký tham dự" ở Tổng quan (Nháp / Đang nhận / Đã
+  đóng, một hộp chọn hạn cho mở / gia hạn / mở lại), ô hạn khóa khi đã mở (form vẽ lại theo `key` để không gửi hạn
+  cũ → `RegistrationCloseLocked`), cột Quan tâm + câu xóa phiên; tách `getFirstDayStart`. Thử bằng trình duyệt
+  Playwright trong máy ảo cloud (FE thật + API giả trả dữ liệu mẫu): sửa trùng id ô hạn giữa hộp và form (`name`
+  của Form), nhãn Danh sách chờ đổi viền màu chính, câu khóa hạn nêu cả "Mở lại". Kết quả máy ảo: format, lint 0
+  cảnh báo, typecheck, test 73/73 (14 file), build đạt. Sửa đặc tả G4 mục 9 (thứ tự tab Danh sách chờ). Viết mục 9
+  (5 nhóm, 41 mục), gắn tag `ref/T4.3`. T4.3 → `ui-test`.
+- 2026-12-03 Huy chạy `scratch\t43-check.cmd`: format, lint, typecheck, build đạt; test 71/73 — 2 test cũ không sửa ở
+  T4.3 quá giờ (i18n quá 5 giây mặc định, phòng quá 30 giây) khi máy Windows chạy 14 file song song (~250 giây) →
+  `vite.config.ts` thêm `maxWorkers: "50%"`, `testTimeout: 30_000`. Máy ảo chạy lại 2 file đạt. Gắn lại tag `ref/T4.3`.
+- 2026-12-03 Huy chạy lại: vẫn 71/73 — test phòng và test sửa giờ rảnh (diễn giả) quá 30 giây (số ghi riêng ở từng
+  test), cả bộ ~290 giây; các test khác cũng 20–28 giây → máy chậm, không phải lỗi code. Bỏ `maxWorkers` (không
+  nhanh hơn), bỏ số giờ ghi riêng ở 47 test (`}, 30_000)` / `60_000`), dùng một `testTimeout: 60_000` chung trong
+  `vite.config.ts`. Máy ảo: format, lint, typecheck, test 73/73 đạt. Gắn lại tag `ref/T4.3`.
+- 2026-12-03 Huy chạy lại (tắt API, dev server): format, lint, typecheck, build đạt; test 73/73 (14 file, 125 giây).
+- 2026-12-03 Huy: "chạy thử lỗi hết trên trình duyệt, làm FE liên tục, xem sau". Claude thử T4.3 trên trình duyệt với
+  API thật (hội nghị thử "Hội nghị thử T4.3"): vé thêm / sửa / trùng tên, mở / đóng / mở lại đăng ký, tìm, duyệt,
+  từ chối (đôn người chờ), email smtp4dev, khóa giá, cột Quan tâm, EN, nền tối → đúng; sửa 1 lỗi giao diện: thẻ đếm
+  ngược ở `RegistrationCard` xuống dòng khi cửa sổ hẹp (`Col md={6}` → `lg={6}`).
+- 2026-12-03 T4.2 code tiếp trên thư mục còn T4.3 chưa commit (nhánh `task/T4.2-fe-attendee`) → `ui-test`. Thử trên
+  trình duyệt với tài khoản mới `t42.user1@confhub.local`: khách xem, nút đăng ký → đăng nhập → quay lại form, đăng ký
+  vé hết chỗ → danh sách chờ vị trí 1, sao quan tâm, sửa chế độ ăn / phiên, BTC đóng đăng ký → sao khóa + chỉ xem (đã
+  mở lại tới 17:00 08/01/2027), 404, EN, nền tối, màn điện thoại. Sửa khi thử: hết vé chưa ai chờ ghi "Hết vé" (khóa
+  `_zero`), tiêu đề thẻ ở Chi tiết đăng ký bỏ số thứ tự, ô tìm phiên vào trong thẻ (màn hẹp che tiêu đề), sao dùng màu
+  chính như mockup, `colorPrimaryBg` khai rõ trong theme (antd tự sinh ra xám đục — ảnh hưởng cả mục menu Shell A và
+  thanh chọn dòng màn Đăng ký). BTC tự đăng ký hội nghị của mình → backend báo lỗi rõ (để nguyên). Máy ảo: format,
+  lint, typecheck, build, test 99/99 (16 file). Tag `ref/T4.2` = T4.3 + T4.2.
+- 2026-12-03 Huy chạy `scratch\t42-check.cmd` (gồm cả T4.3): format, lint, typecheck, build đạt; test 99/99 (16 file,
+  176 giây).
+- 2026-12-03 T4.3, T4.2 → `done`: Huy không gõ lại, commit thẳng bản tham khảo (gấp). Tách 2 commit: `T4.3` = cây
+  `ref/T4.3` (gắn lại, thêm sửa `lg={6}` của `RegistrationCard`), `T4.2` = phần còn lại (= `ref/T4.2`); merge
+  `--no-ff` lần lượt vào `main`.

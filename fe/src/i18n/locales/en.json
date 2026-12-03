@@ -5,11 +5,8 @@
   "shell": {
     "themeToLight": "Switch to light theme",
     "themeToDark": "Switch to dark theme",
-    "switchLanguage": "Switch to Vietnamese"
-  },
-  "home": {
-    "title": "Welcome to ConfHub",
-    "subtitle": "Conference and event management platform"
+    "switchLanguage": "Switch to Vietnamese",
+    "search": "Search conferences…"
   },
   "notFound": {
     "title": "Page not found",
@@ -22,7 +19,8 @@
       "label": "{{name}} account",
       "logout": "Sign out",
       "speaking": "Speaking invitations",
-      "manage": "Management"
+      "manage": "Management",
+      "myRegistrations": "My registrations"
     },
     "resendCountdown": "Resend verification email ({{seconds}}s)",
     "verifyEmail": {
@@ -154,7 +152,11 @@
     "ExpectedSizeRange": "Size must be between 1 and 10,000 (leave empty to estimate).",
     "InvalidMode": "Invalid availability choice.",
     "RangesRequired": "Add at least one time range.",
-    "RangesNotAllowed": "Only \"Some time ranges\" can have ranges."
+    "RangesNotAllowed": "Only \"Some time ranges\" can have ranges.",
+    "PriceRange": "Price must be a whole number from 0 to 100,000,000 ₫.",
+    "PriceWhole": "Price must be a whole number of dong.",
+    "QuotaRange": "Quota must be between 1 and 10,000.",
+    "RegistrationIdsRange": "Select between 1 and 100 registrations at a time."
   },
   "errors": {
     "Validation": "Please check the information you entered.",
@@ -200,7 +202,22 @@
     "NoAvailability": "You cannot choose \"Unavailable\" for every day. If you can't attend, decline the invitation.",
     "DaysMismatch": "The conference days have changed. Reload the page and try again.",
     "RangeOutsideDay": "Availability ranges must be within the day's hours.",
-    "ConferenceFinished": "The conference has ended and can no longer be changed."
+    "ConferenceFinished": "The conference has ended and can no longer be changed.",
+    "TicketTypeNameTaken": "This conference already has a ticket type with this name.",
+    "TooManyTicketTypes": "A conference can have at most 10 ticket types.",
+    "QuotaBelowHeld": "Quota cannot be less than the seats already held.",
+    "NoTicketTypes": "At least one ticket type is required to open registration.",
+    "NoSessions": "At least one session is required to open registration.",
+    "InvalidConferenceStatus": "The conference status does not allow this action.",
+    "RegistrationCloseLocked": "Registration is open: change the deadline with the Extend button on the Registration card.",
+    "RegistrationNotOpen": "This conference is not accepting registrations.",
+    "AlreadyRegistered": "You have already registered for this conference.",
+    "CannotRegisterOwnConference": "Organizers cannot register for their own conference.",
+    "RegistrationNotEditable": "This registration can no longer be changed.",
+    "TicketTypeInUse": "This ticket type already has registrations: its price cannot change and it cannot be deleted.",
+    "ConcurrencyConflict": "The data was just changed by someone else. Please try again.",
+    "TicketTypeNotInConference": "The ticket type does not belong to this conference.",
+    "SessionNotInConference": "A session does not belong to this conference."
   },
   "common": {
     "cancel": "Cancel",
@@ -218,7 +235,9 @@
     "days": "Days and breaks",
     "rooms": "Rooms",
     "sessions": "Sessions",
-    "speakers": "Speakers"
+    "speakers": "Speakers",
+    "tickets": "Tickets",
+    "registrations": "Registrations"
   },
   "forbidden": {
     "title": "You don't have access",
@@ -244,7 +263,8 @@
       "dayHours": "Default hours per day",
       "registrationCloseAt": "Registration deadline",
       "requireApproval": "Organizer must approve registrations",
-      "requireApprovalHint": "Off means registrations are approved automatically (configured in the Registration group)."
+      "requireApprovalHint": "Off means registrations are approved automatically (configured in the Registration group).",
+      "registrationCloseAtLocked": "Registration has been opened: change the deadline with \"Extend\" / \"Reopen registration\" on the Registration card."
     },
     "placeholders": {
       "nameVi": "Công nghệ Xanh 2026",
@@ -382,11 +402,12 @@
       "title": "Session",
       "duration": "Duration",
       "size": "Size",
-      "speakers": "Speakers"
+      "speakers": "Speakers",
+      "interest": "Interested"
     },
     "minutes": "{{minutes}}′",
     "estimated": "estimated",
-    "legend": "✓ accepted · … pending · ✗ declined. Warnings do not block saving.",
+    "legend": "✓ accepted · … awaiting reply · ✗ declined. Warnings do not block saving. Interested = people (pending, approved, waitlisted) who marked the session; the algorithm only uses approved ones.",
     "empty": "No sessions yet",
     "noMatch": "No sessions match the filter",
     "addTitle": "Add session",
@@ -423,7 +444,9 @@
       "NoSlotLongEnough": "No day has a continuous {{duration}}-minute block",
       "NoAcceptedSpeaker": "No speaker has accepted yet",
       "unknown": "Session needs attention"
-    }
+    },
+    "deleteInterests_one": "{{count}} attendee marked this session as interesting — the mark will be deleted too.",
+    "deleteInterests_other": "{{count}} attendees marked this session as interesting — their marks will be deleted too."
   },
   "speakers": {
     "title": "Speakers",
@@ -513,5 +536,242 @@
       "notFoundSubtitle": "You have no pending or accepted invitation in this conference, so you cannot declare availability.",
       "backToInvitations": "Back to speaking invitations"
     }
+  },
+  "ticketTypes": {
+    "title": "Tickets",
+    "add": "Add ticket type",
+    "addTitle": "Add ticket type",
+    "editTitle": "Edit ticket type",
+    "free": "Free",
+    "columns": {
+      "name": "Ticket type",
+      "price": "Price",
+      "quota": "Quota",
+      "held": "Held",
+      "waitlist": "Waitlisted"
+    },
+    "fields": {
+      "nameVi": "Name (Vietnamese)",
+      "nameEn": "Name (English)",
+      "price": "Price",
+      "quota": "Quota"
+    },
+    "placeholders": {
+      "nameVi": "Vé thường",
+      "nameEn": "Regular ticket"
+    },
+    "priceHint": "Enter 0 for free. No online payment — the price is for display only.",
+    "priceLocked_one": "{{count}} registration uses this ticket type — the price cannot change.",
+    "priceLocked_other": "{{count}} registrations use this ticket type — the price cannot change.",
+    "quotaCurrent": "{{held}} seats held, {{waitlist}} waitlisted.",
+    "quotaPromote": "Raising to {{quota}} → {{count}} waitlisted people get a seat.",
+    "quotaBelowHeld": "Cannot be less than the seats held ({{held}}).",
+    "remaining": "{{count}} left",
+    "soldOut": "Sold out",
+    "empty": "No ticket types yet — at least one is required to open registration.",
+    "note": "\"Held\" = approved + pending. A ticket type with registrations cannot change price or be deleted. Raising the quota automatically seats waitlisted people.",
+    "deleteTitle": "Delete ticket type \"{{name}}\"?",
+    "saved": "Ticket type saved.",
+    "savedPromoted": "Ticket type saved. {{count}} waitlisted people got a seat.",
+    "deleted": "Ticket type deleted."
+  },
+  "registrations": {
+    "title": "Registrations",
+    "status": {
+      "Pending": "Pending",
+      "Approved": "Approved",
+      "Waitlisted": "Waitlisted",
+      "Rejected": "Rejected",
+      "Cancelled": "Cancelled"
+    },
+    "tabs": {
+      "Pending": "Pending",
+      "Approved": "Approved",
+      "Waitlisted": "Waitlist",
+      "Rejected": "Rejected",
+      "All": "All"
+    },
+    "waitlistPosition": "Waitlist · #{{position}}",
+    "diet": {
+      "Regular": "Regular",
+      "Vegetarian": "Vegetarian"
+    },
+    "allergies": {
+      "Seafood": "Seafood",
+      "Peanut": "Peanut",
+      "Dairy": "Dairy",
+      "Gluten": "Gluten"
+    },
+    "meals": "regular · vegetarian meals (holding a seat)",
+    "mealAllergies": "Allergies: {{list}}",
+    "columns": {
+      "person": "Attendee",
+      "ticketType": "Ticket type",
+      "meal": "Meal",
+      "interest": "Interested",
+      "createdAt": "Registered at",
+      "status": "Status",
+      "position": "Position"
+    },
+    "allTicketTypes": "All ticket types",
+    "search": "Search name, email…",
+    "selected": "{{count}} selected",
+    "approve": "Approve",
+    "reject": "Reject",
+    "approved": "Approved {{count}} registrations.",
+    "rejected": "Rejected {{count}} registrations.",
+    "skipped": "(Skipped {{count}} that changed status.)",
+    "promoted": "{{count}} waitlisted people got a seat.",
+    "rejectTitle": "Reject {{count}} registrations?",
+    "rejectBody": "Rejected people get an email, lose their session interests and cannot register again.",
+    "rejectReleases": "{{count}} seats are released — the first waitlisted people of the same ticket type get them automatically.",
+    "empty": {
+      "Pending": "No pending registrations",
+      "Approved": "No approved registrations yet",
+      "Waitlisted": "The waitlist is empty",
+      "Rejected": "No rejected registrations",
+      "All": "No registrations yet"
+    },
+    "noMatch": "No matching registrations",
+    "waitlistNote": "Waitlisted people get a seat automatically, in order, when one frees up (rejecting a seat holder, raising the quota). To accept more people, raise the quota under Tickets. Pick a ticket type to see its exact queue."
+  },
+  "registrationCard": {
+    "title": "Registration",
+    "hasSessions": "{{count}} sessions",
+    "noSessions": "No sessions yet",
+    "addSession": "Add a session →",
+    "hasTicketTypes": "{{count}} ticket types · {{seats}} seats",
+    "noTicketTypes": "No ticket types yet",
+    "addTicketType": "Add a ticket type →",
+    "deadlineAhead": "Deadline {{deadline}} (not passed)",
+    "deadlinePassed": "Deadline {{deadline}} has passed — pick a new one when opening",
+    "openNote": "Opening registration makes the conference public; it can no longer be deleted.",
+    "open": "Open registration",
+    "extend": "Extend",
+    "reopen": "Reopen registration",
+    "close": "Close now",
+    "openTitle": "Open registration",
+    "extendTitle": "Extend registration",
+    "reopenTitle": "Reopen registration",
+    "openDone": "Registration opened.",
+    "extendDone": "Registration extended.",
+    "reopenDone": "Registration reopened.",
+    "closeDone": "Registration closed.",
+    "closeTitle": "Close registration now?",
+    "closeDescription": "Attendees can no longer register or change their session interests. You can reopen later.",
+    "deadlineHint": "Venue time. Must be in the future and no later than {{start}} (start of the first day).",
+    "approvalManual": "Mode: organizers approve each registration. Change it under \"Conference details\".",
+    "approvalAuto": "Mode: registrations are confirmed automatically. Change it under \"Conference details\".",
+    "heldSeats": "seats held",
+    "until": "until {{deadline}}",
+    "leftDays": "{{days}} d {{hours}} h left",
+    "leftHours": "{{hours}} h {{minutes}} min left",
+    "leftMinutes": "{{minutes}} min left",
+    "review": "Review registrations →",
+    "closedAt": "Registration closed at {{deadline}}",
+    "closedCounts": "{{approved}} approved · {{waitlisted}} waitlisted.",
+    "interestsLocked": "Session interests are locked — ready for scheduling (G5).",
+    "scheduled": "Registration has ended. The schedule is managed in the scheduling group."
+  },
+  "browse": {
+    "title": "Find a conference to attend",
+    "search": "Search by name or venue",
+    "filters": {
+      "upcoming": "Upcoming",
+      "open": "Open for registration",
+      "past": "Past"
+    },
+    "total_one": "{{count}} conference",
+    "total_other": "{{count}} conferences",
+    "empty": "No matching conferences. Try another keyword or include past conferences.",
+    "clearFilters": "Clear filters",
+    "openUntil": "Registration open until {{deadline}}",
+    "fromPrice": "From {{price}}",
+    "sessionCount_one": "{{count}} session",
+    "sessionCount_other": "{{count}} sessions",
+    "home": "Home",
+    "notFound": "Conference not found",
+    "backHome": "Back to home",
+    "register": "Register to attend",
+    "viewMyRegistration": "View my registration →",
+    "notAccepting": "This conference is not accepting registrations.",
+    "program": "Program",
+    "about": "About",
+    "days": "Dates",
+    "approval": "Registration confirmation",
+    "approvalManual": "Each registration is reviewed by the organizers",
+    "approvalAuto": "Confirmed automatically while seats remain",
+    "ticketTypes": "Ticket types",
+    "remaining_one": "{{count}} seat left",
+    "remaining_other": "{{count}} seats left",
+    "soldOut_zero": "Sold out",
+    "soldOut_one": "Sold out · {{count}} waiting",
+    "soldOut_other": "Sold out · {{count}} waiting",
+    "searchSessions": "Search by title…",
+    "programHintGuest": "Times and rooms will be available once the organizers publish the program. Register to mark sessions you are interested in.",
+    "programHintRegistered": "Click the star to mark sessions you are interested in — the organizers will try not to schedule them at the same time. Editable until registration closes.",
+    "programHintLocked": "Registration is closed: interested sessions can no longer change.",
+    "allTracks": "All",
+    "otherTrack": "Other",
+    "noSessions": "No sessions yet.",
+    "noMatch": "No matching sessions.",
+    "minutes": "{{minutes}} min",
+    "speakersPending": "Speakers to be announced",
+    "interest": "Interested",
+    "interestToggle": "Interested: {{title}}",
+    "sessionDetail": "Session details",
+    "abstract": "Abstract",
+    "noAbstract": "No abstract yet.",
+    "speakers": "Speakers",
+    "timeNote": "Time and room: after the organizers publish the program."
+  },
+  "attend": {
+    "registerTitle": "Register to attend",
+    "deadline": "Registration deadline: {{deadline}}",
+    "concurrencyError": "Ticket availability just changed. Please check and submit again.",
+    "sections": {
+      "ticket": "1. Ticket type",
+      "meal": "2. Meal",
+      "interests": "3. Interested sessions"
+    },
+    "mealTitle": "Meal",
+    "interestsTitle": "Interested sessions",
+    "ticketRequired": "Choose a ticket type",
+    "soldOutWaitlist_zero": "Sold out — join the waitlist",
+    "soldOutWaitlist_one": "Sold out — join the waitlist ({{count}} waiting)",
+    "soldOutWaitlist_other": "Sold out — join the waitlist ({{count}} waiting)",
+    "approvalManual": "Each registration is reviewed by the organizers. Payment (if any) follows the organizers' instructions.",
+    "approvalAuto": "Registrations are confirmed immediately while seats remain. Payment (if any) follows the organizers' instructions.",
+    "fields": {
+      "diet": "Meal",
+      "allergies": "Allergies (if any)",
+      "ticket": "Ticket type",
+      "dates": "Dates",
+      "registeredAt": "Registered at"
+    },
+    "picked_one": "{{count}} selected",
+    "picked_other": "{{count}} selected",
+    "interestsHelp": "Optional. Helps the organizers avoid scheduling your sessions at the same time. Editable until registration closes.",
+    "submit": "Submit registration",
+    "notOpenTitle": "This conference is not accepting registrations",
+    "result": {
+      "approvedTitle": "Registration confirmed",
+      "approvedBody": "A confirmation email was sent to {{email}}. Your QR ticket will be available before the conference.",
+      "pendingTitle": "Registration submitted",
+      "pendingBody": "The organizers will review your registration. You will receive an email with the result.",
+      "waitlistTitle": "You are on the waitlist",
+      "waitlistBody": "{{ticket}} is sold out, you are number {{position}}. A seat is assigned automatically when one frees up, and you will get an email.",
+      "backToConference": "Back to conference",
+      "viewMine": "View my registration"
+    },
+    "myTitle": "My registrations",
+    "myEmpty": "You have not registered for any conference. Find one open for registration on the home page.",
+    "findConference": "Find conferences",
+    "monthShort": "M{{month}}",
+    "notRegistered": "You have not registered for this conference",
+    "conferencePage": "Conference page →",
+    "rejectedNote": "The organizers did not accept this registration. You cannot register again for this conference.",
+    "lockedNote": "Registration is closed — meal and interested sessions are read-only.",
+    "saved": "Saved"
   }
 }

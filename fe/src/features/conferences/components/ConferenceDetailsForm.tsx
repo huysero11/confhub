@@ -5,11 +5,11 @@ import { Alert, App, Button, Card, Flex, Form, Typography } from "antd";
 import { useTranslation } from "react-i18next";
 import { getErrorMessage } from "@/i18n/errorMessage";
 import { useFormErrors, type FormErrorOptions } from "@/features/auth/hooks/useFormErrors";
+import { getFirstDayStart } from "../firstDayStart";
 import { toDetailsFields, toDetailsRequest, type ConferenceDetailsFields } from "../formValues";
 import { useUpdateConference } from "../hooks/useConferenceMutations";
 import { useConferenceFormRules } from "../hooks/useConferenceFormRules";
 import type { ConferenceDetail } from "../types";
-import { combineDateAndTime, parseApiDate, parseApiTime } from "../venueTime";
 import { ConferenceInfoFields, RegistrationFields } from "./ConferenceFormFields";
 
 const detailsErrorOptions: FormErrorOptions = {
@@ -31,16 +31,6 @@ export function ConferenceDetailsForm({ conference }: ConferenceDetailsFormProps
   const updateConference = useUpdateConference(conference.id);
   const rules = useConferenceFormRules();
   const alertError = useFormErrors(form, updateConference.error, detailsErrorOptions);
-
-  // Giờ bắt đầu ngày đầu tiên của hội nghị (backend trả các ngày đã sắp theo ngày).
-  function getFirstDayStart() {
-    const firstDay = conference.days[0];
-    if (!firstDay) {
-      return null;
-    }
-
-    return combineDateAndTime(parseApiDate(firstDay.date), parseApiTime(firstDay.startTime));
-  }
 
   function submit(fields: ConferenceDetailsFields) {
     if (updateConference.isPending) {
@@ -76,7 +66,8 @@ export function ConferenceDetailsForm({ conference }: ConferenceDetailsFormProps
         {/* Các ô thông tin */}
         <ConferenceInfoFields />
         <RegistrationFields
-          registrationCloseRules={rules.registrationCloseRules(getFirstDayStart)}
+          registrationCloseRules={rules.registrationCloseRules(() => getFirstDayStart(conference))}
+          isCloseAtLocked={conference.status !== "Draft"}
         />
 
         {/* Ghi chú và nút lưu */}

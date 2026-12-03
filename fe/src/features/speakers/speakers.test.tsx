@@ -45,7 +45,7 @@ describe("màn Diễn giả", () => {
     expect(screen.getByText(viText.availability.alwaysFree)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: viText.speakers.reinvite }));
     expect(await screen.findByText(viText.speakers.reinvited)).toBeInTheDocument();
-  }, 30_000);
+  });
 
   it("sửa thay giờ rảnh: chặn khoảng chồng và mọi ngày không tham gia; gửi đủ mọi ngày", async () => {
     mockSpeakersPage();
@@ -101,5 +101,5 @@ describe("màn Diễn giả", () => {
       ],
     });
     await waitFor(() => expect(screen.queryByText(viText.speakers.editOnBehalf)).toBeNull());
-  }, 30_000);
+  });
 });

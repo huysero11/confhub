@@ -3,7 +3,6 @@
 import { createBrowserRouter, Navigate, type RouteObject } from "react-router";
 import { ShellA } from "@/layouts/ShellA/ShellA";
 import { ShellB } from "@/layouts/ShellB/ShellB";
-import { HomePage } from "@/pages/HomePage";
 import { NotFoundPage } from "@/pages/NotFoundPage";
 import { ForbiddenPage } from "@/pages/ForbiddenPage";
 import { RegisterPage } from "@/features/auth/pages/RegisterPage";
@@ -24,6 +23,13 @@ import { SessionsPage } from "@/features/sessions/pages/SessionsPage";
 import { SpeakersPage } from "@/features/speakers/pages/SpeakersPage";
 import { MySpeakingPage } from "@/features/speaking/pages/MySpeakingPage";
 import { MyAvailabilityPage } from "@/features/speaking/pages/MyAvailabilityPage";
+import { TicketTypesPage } from "@/features/ticketTypes/pages/TicketTypesPage";
+import { RegistrationsPage } from "@/features/registrations/pages/RegistrationsPage";
+import { HomePage } from "@/features/browse/pages/HomePage";
+import { ConferenceDetailPage } from "@/features/browse/pages/ConferenceDetailPage";
+import { ConferenceRegisterPage } from "@/features/attend/pages/ConferenceRegisterPage";
+import { MyRegistrationsPage } from "@/features/attend/pages/MyRegistrationsPage";
+import { MyRegistrationPage } from "@/features/attend/pages/MyRegistrationPage";
 
 // ---------------- DANH SÁCH ROUTE ----------------
 
@@ -33,7 +39,35 @@ export const appRoutes: RouteObject[] = [
     path: "/",
     element: <ShellB />,
     children: [
+      // Tìm và xem hội nghị: khách xem được
       { index: true, element: <HomePage /> },
+      { path: "conferences/:conferenceId", element: <ConferenceDetailPage /> },
+
+      // Đăng ký tham dự và đăng ký của tôi: phải đăng nhập
+      {
+        path: "conferences/:conferenceId/register",
+        element: (
+          <RequireAuth>
+            <ConferenceRegisterPage />
+          </RequireAuth>
+        ),
+      },
+      {
+        path: "me/registrations",
+        element: (
+          <RequireAuth>
+            <MyRegistrationsPage />
+          </RequireAuth>
+        ),
+      },
+      {
+        path: "me/registrations/:conferenceId",
+        element: (
+          <RequireAuth>
+            <MyRegistrationPage />
+          </RequireAuth>
+        ),
+      },
 
       // Đăng ký và xác thực email
       { path: "register", element: <RegisterPage /> },
@@ -112,6 +146,22 @@ export const appRoutes: RouteObject[] = [
         element: (
           <RequirePermission permission={Permissions.SpeakerManage}>
             <SpeakersPage />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: "conferences/:conferenceId/tickets",
+        element: (
+          <RequirePermission permission={Permissions.TicketManage}>
+            <TicketTypesPage />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: "conferences/:conferenceId/registrations",
+        element: (
+          <RequirePermission permission={Permissions.RegistrationManage}>
+            <RegistrationsPage />
           </RequirePermission>
         ),
       },

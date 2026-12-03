@@ -42,6 +42,9 @@ describe("màn Phiên", () => {
     expect(screen.getByText(viText.sessions.warnings.NoAcceptedSpeaker)).toBeInTheDocument();
     expect(screen.getByText(viText.sessions.estimated)).toBeInTheDocument();
     expect(screen.getByText("Trần Long ✓")).toBeInTheDocument();
+    // Cột Quan tâm (G4)
+    const aiRow = screen.getByText("AI trong nông nghiệp").closest("tr") as HTMLElement;
+    expect(within(aiRow).getByText("142")).toBeInTheDocument();
 
     // Lọc theo track Kinh tế → chỉ còn phiên của track đó
     const filter = screen.getByRole("radiogroup");
@@ -54,7 +57,7 @@ describe("màn Phiên", () => {
     await user.type(screen.getByLabelText(viText.sessions.search), "ai");
     expect(screen.getByText("AI trong nông nghiệp")).toBeInTheDocument();
     expect(screen.queryByText("Kinh tế tuần hoàn")).toBeNull();
-  }, 30_000);
+  });
 
   it("thêm track trùng tên báo dưới ô; xóa track đang dùng báo TrackInUse", async () => {
     mockSessionsPage();
@@ -87,7 +90,7 @@ describe("màn Phiên", () => {
     const popover = confirm.closest(".ant-popover") as HTMLElement;
     await user.click(within(popover).getByRole("button", { name: viText.common.delete }));
     expect(await within(dialog).findByText(viText.errors.TrackInUse)).toBeInTheDocument();
-  }, 30_000);
+  });
 
   it("đủ 5 track thì nút thêm track tắt", async () => {
     mockSessionsPage();
@@ -100,7 +103,7 @@ describe("màn Phiên", () => {
 
     expect(await screen.findByText("Track (5/5):")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Track$/ })).toBeDisabled();
-  }, 30_000);
+  });
 
   it("thêm phiên: gửi đúng body, ngăn kéo chuyển sang sửa phiên vừa tạo để mời diễn giả", async () => {
     mockSessionsPage();
@@ -152,7 +155,7 @@ describe("màn Phiên", () => {
       durationMinutes: 90,
       expectedSize: null,
     });
-  }, 30_000);
+  });
 
   it("diễn giả trong phiên: mời email chưa có tài khoản báo dưới ô; mời lại; gỡ người đã nhận lời hỏi rõ", async () => {
     mockSessionsPage();
@@ -196,9 +199,9 @@ describe("màn Phiên", () => {
     const popover = confirm.closest(".ant-popover") as HTMLElement;
     await user.click(within(popover).getByRole("button", { name: viText.speakers.remove }));
     await waitFor(() => expect(apiMock.history.delete).toHaveLength(1));
-  }, 30_000);
+  });
 
-  it("xóa phiên hỏi kèm số lời mời rồi đóng ngăn kéo", async () => {
+  it("xóa phiên hỏi kèm số lời mời và số người quan tâm (G4) rồi đóng ngăn kéo", async () => {
     mockSessionsPage();
     apiMock.onDelete(`${apiPath}/sessions/session-1`).reply(204);
     const user = userEvent.setup();
@@ -209,11 +212,16 @@ describe("màn Phiên", () => {
     await user.click(await within(drawer).findByRole("button", { name: viText.sessions.delete }));
     const confirm = await screen.findByText("Xóa phiên kèm 2 lời mời?");
     const popover = confirm.closest(".ant-popover") as HTMLElement;
+    expect(
+      within(popover).getByText(
+        "142 người tham dự đã đánh dấu quan tâm phiên này — các dấu quan tâm sẽ bị xóa theo.",
+      ),
+    ).toBeInTheDocument();
     await user.click(within(popover).getByRole("button", { name: viText.common.delete }));
 
     expect(await screen.findByText(viText.sessions.deleted)).toBeInTheDocument();
     await waitFor(() => expect(screen.queryByText(viText.sessions.editTitle)).toBeNull());
-  }, 30_000);
+  });
 
   it("thiếu Speaker.Manage: không có mục Diễn giả, ngăn kéo không có phần mời; mở thẳng trang → 403", async () => {
     mockSessionsPage();
@@ -233,5 +241,5 @@ describe("màn Phiên", () => {
 
     await memoryRouter.navigate(`${conferencePath}/speakers`);
     expect(await screen.findByText(viText.forbidden.title)).toBeInTheDocument();
-  }, 30_000);
+  });
 });
