@@ -13,14 +13,21 @@ public sealed class HttpCurrentUser(IHttpContextAccessor httpContextAccessor) : 
     {
         get
         {
-            var userIdClaim = httpContextAccessor.HttpContext?.User.FindFirst(JwtClaimNames.UserId)?.Value;
-            if (!Guid.TryParse(userIdClaim, out var userId))
+            if (!TryGetUserId(out var userId))
             {
                 throw new UnauthorizedException(UnauthorizedException.DefaultCode, "Authentication is required.");
             }
 
             return userId;
         }
+    }
+
+    // Endpoint [AllowAnonymous] vẫn qua UseAuthentication: token hợp lệ thì HttpContext.User có claim,
+    // không có / hết hạn thì User rỗng → false.
+    public bool TryGetUserId(out Guid userId)
+    {
+        var userIdClaim = httpContextAccessor.HttpContext?.User.FindFirst(JwtClaimNames.UserId)?.Value;
+        return Guid.TryParse(userIdClaim, out userId);
     }
 
     public bool HasPermission(string permission)

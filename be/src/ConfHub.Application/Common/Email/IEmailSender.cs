@@ -7,4 +7,6 @@ public interface IEmailSender
     Task SendPasswordResetEmailAsync(string email, string fullName, string rawToken, CancellationToken cancellationToken);
     Task SendSpeakerInvitationEmailAsync(SpeakerInvitationEmail invitation, CancellationToken cancellationToken);
     Task SendSpeakerRemovedEmailAsync(SpeakerRemovedEmail removal, CancellationToken cancellationToken);
+    Task SendRegistrationApprovedEmailAsync(RegistrationApprovedEmail approval, CancellationToken cancellationToken);
+    Task SendRegistrationRejectedEmailAsync(RegistrationRejectedEmail rejection, CancellationToken cancellationToken);
 }

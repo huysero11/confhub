@@ -95,7 +95,8 @@ public sealed class RegistrationOpeningApiTests : IDisposable
             "PriceWhole");
 
         var update = new { nameVi = "Vé phổ thông", nameEn = "Standard ticket", price = 250_000m, quota = 300 };
-        AssertNoContent(await _api.SendAsync(HttpMethod.Put, $"{path}/{ticketTypeId}", owner.Token, update));
+        var updated = await ReadOkJsonAsync(await _api.SendAsync(HttpMethod.Put, $"{path}/{ticketTypeId}", owner.Token, update));
+        Assert.Equal(0, updated.GetProperty("promotedCount").GetInt32());
         var list = await ReadOkJsonAsync(await _api.SendAsync(HttpMethod.Get, path, owner.Token));
         Assert.Equal(1, list.GetArrayLength());
         Assert.Equal("Vé phổ thông", list[0].GetProperty("nameVi").GetString());

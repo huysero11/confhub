@@ -1,9 +1,13 @@
 using ConfHub.Application.Common.Persistence;
+using ConfHub.Application.Common.Security;
+using ConfHub.Application.Common.Time;
 using ConfHub.Application.Conferences.Specifications;
+using ConfHub.Application.Registrations.Specifications;
 using ConfHub.Application.Sessions.Specifications;
 using ConfHub.Application.Tracks.Specifications;
 using ConfHub.Domain.Accounts;
 using ConfHub.Domain.Conferences;
+using ConfHub.Domain.Registrations;
 using ConfHub.Domain.Sessions;
 using MediatR;
 
@@ -13,7 +17,10 @@ public sealed class GetProgramQueryHandler(
     IReadRepository<Conference> conferenceRepository,
     IReadRepository<Track> trackRepository,
     IReadRepository<Session> sessionRepository,
-    IReadRepository<User> userRepository) : IRequestHandler<GetProgramQuery, ProgramResponse>
+    IReadRepository<User> userRepository,
+    IReadRepository<Registration> registrationRepository,
+    ICurrentUser currentUser,
+    VenueClock venueClock) : IRequestHandler<GetProgramQuery, ProgramResponse>
 {
     public async Task<ProgramResponse> Handle(GetProgramQuery request, CancellationToken cancellationToken)
     {
@@ -49,6 +56,27 @@ public sealed class GetProgramQueryHandler(
                 session.Id, session.TitleVi, session.TitleEn, session.TrackId, session.DurationMinutes, speakers));
         }
 
-        return new ProgramResponse(programTracks, programSessions);
+        // ---------- PHIÊN QUAN TÂM CỦA NGƯỜI XEM (có token, UC13) ----------
+        List<Guid>? myInterestSessionIds = null;
+        var canEditInterests = false;
+        if (currentUser.TryGetUserId(out var userId))
+        {
+            var registration = await registrationRepository.FirstOrDefaultAsync(
+                new RegistrationByUserSpec(conference.Id, userId), cancellationToken);
+            if (registration is not null
+                && registration.Status != RegistrationStatus.Rejected
+                && registration.Status != RegistrationStatus.Cancelled)
+            {
+                myInterestSessionIds = [];
+                foreach (var sessionInterest in registration.SessionInterests)
+                {
+                    myInterestSessionIds.Add(sessionInterest.SessionId);
+                }
+
+                canEditInterests = conference.IsAcceptingRegistrations(venueClock.UtcNow);
+            }
+        }
+
+        return new ProgramResponse(programTracks, programSessions, myInterestSessionIds, canEditInterests);
     }
 }

@@ -44,4 +44,28 @@ public sealed class TicketType : BaseEntity, IAggregateRoot
         Price = price;
         Quota = quota;
     }
+
+    // ---------- GIỮ CHỖ (BR50, BR52) ----------
+
+    // Còn chỗ thì giữ một chỗ. Mọi thay đổi HeldCount đi qua 2 hàm này và lưu cùng lần với đăng ký.
+    public bool TryHoldSeat()
+    {
+        if (HeldCount >= Quota)
+        {
+            return false;
+        }
+
+        HeldCount++;
+        return true;
+    }
+
+    public void ReleaseSeat()
+    {
+        if (HeldCount == 0)
+        {
+            throw new InvalidOperationException("No held seat to release.");
+        }
+
+        HeldCount--;
+    }
 }

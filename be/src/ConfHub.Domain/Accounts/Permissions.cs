@@ -7,4 +7,5 @@ public static class Permissions
     public const string SessionManage = "Session.Manage";
     public const string SpeakerManage = "Speaker.Manage";
     public const string TicketManage = "Ticket.Manage";
+    public const string RegistrationManage = "Registration.Manage";
 }

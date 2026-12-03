@@ -200,7 +200,7 @@ Kiểu dữ liệu: **Guid** (khóa), **chuỗi**, **số nguyên**, **số th�
 **SessionInterest** — phiên quan tâm (P1)
 | Cột | Kiểu | Mô tả |
 |---|---|---|
-| UserId, SessionId | FK, khóa ghép | Lưu thưa. Đầu vào ma trận **W** và ước lượng quy mô |
+| RegistrationId, SessionId | FK, unique ghép | Lưu thưa, thuộc aggregate Registration (T4.4: đổi từ UserId). Đầu vào ma trận **W** (lọc đăng ký `Approved`) và ước lượng quy mô |
 
 **SessionCheckIn** — vào phòng từng phiên (P2)
 | Cột | Kiểu | Mô tả |

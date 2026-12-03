@@ -68,7 +68,7 @@ namespace ConfHub.Infrastructure.Persistence.Migrations
                             Code = "Organizer",
                             CreatedAt = new DateTime(2026, 9, 29, 0, 0, 0, 0, DateTimeKind.Utc),
                             Name = "Ban tổ chức",
-                            Permissions = "[\"Conference.Manage\",\"Room.Manage\",\"Session.Manage\",\"Speaker.Manage\",\"Ticket.Manage\"]"
+                            Permissions = "[\"Conference.Manage\",\"Room.Manage\",\"Session.Manage\",\"Speaker.Manage\",\"Ticket.Manage\",\"Registration.Manage\"]"
                         },
                         new
                         {
@@ -364,6 +364,82 @@ namespace ConfHub.Infrastructure.Persistence.Migrations
                         .IsUnique();
 
                     b.ToTable("Tracks", (string)null);
+                });
+
+            modelBuilder.Entity("ConfHub.Domain.Registrations.Registration", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Allergies")
+                        .HasColumnType("int")
+                        .HasColumnName("AllergyFlags");
+
+                    b.Property<Guid>("ConferenceId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("DietType")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("TicketCode")
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<Guid>("TicketTypeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TicketCode")
+                        .IsUnique()
+                        .HasFilter("[TicketCode] IS NOT NULL");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("ConferenceId", "UserId")
+                        .IsUnique();
+
+                    b.HasIndex("TicketTypeId", "Status", "CreatedAt");
+
+                    b.ToTable("Registrations", (string)null);
+                });
+
+            modelBuilder.Entity("ConfHub.Domain.Registrations.SessionInterest", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("RegistrationId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("SessionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SessionId");
+
+                    b.HasIndex("RegistrationId", "SessionId")
+                        .IsUnique();
+
+                    b.ToTable("SessionInterests", (string)null);
                 });
 
             modelBuilder.Entity("ConfHub.Domain.Registrations.TicketType", b =>
@@ -757,6 +833,44 @@ namespace ConfHub.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("ConfHub.Domain.Registrations.Registration", b =>
+                {
+                    b.HasOne("ConfHub.Domain.Conferences.Conference", null)
+                        .WithMany()
+                        .HasForeignKey("ConferenceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ConfHub.Domain.Registrations.TicketType", null)
+                        .WithMany()
+                        .HasForeignKey("TicketTypeId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("ConfHub.Domain.Accounts.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("ConfHub.Domain.Registrations.SessionInterest", b =>
+                {
+                    b.HasOne("ConfHub.Domain.Registrations.Registration", null)
+                        .WithMany("SessionInterests")
+                        .HasForeignKey("RegistrationId")
+                        .OnDelete(DeleteBehavior.ClientCascade)
+                        .IsRequired();
+
+                    b.HasOne("ConfHub.Domain.Sessions.Session", null)
+                        .WithMany()
+                        .HasForeignKey("SessionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("ConfHub.Domain.Registrations.TicketType", b =>
                 {
                     b.HasOne("ConfHub.Domain.Conferences.Conference", null)
@@ -830,6 +944,11 @@ namespace ConfHub.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("ConfHub.Domain.Conferences.ConferenceDay", b =>
                 {
                     b.Navigation("Breaks");
+                });
+
+            modelBuilder.Entity("ConfHub.Domain.Registrations.Registration", b =>
+                {
+                    b.Navigation("SessionInterests");
                 });
 
             modelBuilder.Entity("ConfHub.Domain.Sessions.Session", b =>
