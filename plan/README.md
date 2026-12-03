@@ -7,7 +7,7 @@
 
 - **Vừa xong:** T3.1 (BE hội nghị, ngày, khung nghỉ, phòng, track), T3.2 (BE phiên, lời mời diễn giả, giờ rảnh), T3.3 (FE Shell A: hội nghị, ngày, khung nghỉ, phòng), T3.6 (FE BTC: phiên, track, diễn giả), T3.4 (FE diễn giả: lời mời trình bày, tự khai giờ rảnh), T4.1 (BE loại vé, mở đăng ký, xem công khai), T4.4 (BE đăng ký, quan tâm, duyệt, danh sách chờ, email), T4.3 (FE BTC: vé, mở đăng ký, duyệt), T4.2 (FE người tham dự: tìm, chi tiết, đăng ký, đăng ký của tôi)
 - **Đang làm:** —
-- **Tiếp theo:** báo cáo G4 (Overleaf) → G5
+- **Tiếp theo:** D10 (thiết kế G5 Xếp lịch: đặc tả UC15–UC19, biểu đồ, mockup) → T5.1
 - **Nhánh đang mở:** —
 
 ## 1. Quy trình một task
@@ -557,3 +557,13 @@ Chỉ chia task khi P1–P4 xong.
 - 2026-12-03 T4.3, T4.2 → `done`: Huy không gõ lại, commit thẳng bản tham khảo (gấp). Tách 2 commit: `T4.3` = cây
   `ref/T4.3` (gắn lại, thêm sửa `lg={6}` của `RegistrationCard`), `T4.2` = phần còn lại (= `ref/T4.2`); merge
   `--no-ff` lần lượt vào `main`.
+- 2026-12-03 Báo cáo G4: báo cáo tuần G-4 phần 1 (thiết kế G4 + T4.1), 2 (T4.4), 3 (T4.3), 4 (T4.2) ở
+  `scratch/bao-cao-tuan-G4-phan*.md`. Overleaf: chương 3 mục "Nhóm chức năng Đăng ký tham dự" (UC09–UC14, BR41–BR61,
+  4 biểu đồ hoạt động, 2 trạng thái, 3 tuần tự, ERD, bảng 18 API, 12 mã lỗi); chương 4 mục "Cài đặt nhóm chức năng
+  Đăng ký tham dự" (2 khối nghiệp vụ, khóa lạc quan `HeldCount`, `WaitlistPromoter`, `TryGetUserId`, mã vé + outbox,
+  giao diện, 18 ảnh chụp, kiểm thử). Biểu đồ render lại với phông Liberation Serif cả lúc PlantUML dàn chữ (trước chỉ
+  đổi phông ở SVG → chữ đậm bị hở) → `docs/diagrams/pdf|png/g4-*`; ảnh JPG ở `docs/screenshots/g4/` (JPG cho nhanh
+  biên dịch). Đổi nhãn trùng G1: `fig:hd-dang-ky-tham-du`, `fig:td-dang-ky-tham-du`. Biên dịch Overleaf thành công
+  8,5 giây (giới hạn gói miễn phí 10 giây — nhóm sau cần cân nhắc). Dữ liệu mẫu cho ảnh: hội nghị "Hội nghị Công
+  nghệ Xanh 2027" đã mở đăng ký tới 17:00 05/03/2027, 2 loại vé (Vé thường 3 vé, Vé sinh viên 1 vé), 5 đăng ký
+  (attendee, supplier đã duyệt; staff bị từ chối; admin được đôn lên chờ duyệt; `t42.user1` danh sách chờ).
