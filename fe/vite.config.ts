@@ -22,5 +22,8 @@ export default defineConfig({
     // jsdom: giả lập trình duyệt (DOM, localStorage) để chạy test component ngoài trình duyệt.
     environment: "jsdom",
     setupFiles: ["./src/test/setup.ts"],
+    // Giới hạn thời gian chung cho mọi test (thay cho số ghi riêng ở từng test): máy Windows chạy cả bộ mất
+    // ~5 phút, test giao diện dài (mở hộp, gõ, lưu) có lúc gần 30 giây dù code đúng (T4.3).
+    testTimeout: 60_000,
   },
 });

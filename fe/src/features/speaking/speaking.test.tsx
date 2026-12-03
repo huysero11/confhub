@@ -29,7 +29,7 @@ describe("màn Lời mời trình bày", () => {
 
     await waitFor(() => expect(memoryRouter.state.location.pathname).toBe("/login"));
     expect(memoryRouter.state.location.search).toBe("?returnUrl=%2Fme%2Fspeaking");
-  }, 30_000);
+  });
 
   it("menu tài khoản có mục Lời mời trình bày; danh sách gom theo hội nghị, nút theo trạng thái", async () => {
     mockSignedIn();
@@ -61,7 +61,7 @@ describe("màn Lời mời trình bày", () => {
     expect(
       screen.getAllByRole("button", { name: viText.speaking.declareAvailability }),
     ).toHaveLength(1);
-  }, 30_000);
+  });
 
   it("nhận lời khi chưa khai → gửi Accepted, nhắc khai giờ rảnh kèm link đúng hội nghị", async () => {
     mockSignedIn();
@@ -83,7 +83,7 @@ describe("màn Lời mời trình bày", () => {
       "/me/speaking/conf-1/availability",
     );
     expect(JSON.parse(apiMock.history.put[0].data as string)).toEqual({ response: "Accepted" });
-  }, 30_000);
+  });
 
   it("nhận lời khi đã khai → chỉ báo đã nhận, không nhắc", async () => {
     mockSignedIn();
@@ -97,7 +97,7 @@ describe("màn Lời mời trình bày", () => {
 
     expect(await screen.findByText(viText.speaking.accepted)).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: viText.speaking.toAvailability })).toBeNull();
-  }, 30_000);
+  });
 
   it("từ chối hỏi xác nhận rồi mới gửi Declined; rút lui lỗi trạng thái → báo lỗi", async () => {
     mockSignedIn();
@@ -121,7 +121,7 @@ describe("màn Lời mời trình bày", () => {
     await user.click(screen.getByRole("button", { name: viText.speaking.withdraw }));
     await confirmPopover(user, viText.speaking.withdrawConfirm);
     expect(await screen.findByText(viText.errors.InvalidInvitationStatus)).toBeInTheDocument();
-  }, 30_000);
+  });
 
   it("không có lời mời → thông báo rỗng", async () => {
     apiMock.onPost("/auth/refresh").reply(200, attendeeSession);
@@ -129,7 +129,7 @@ describe("màn Lời mời trình bày", () => {
     await renderApp("/me/speaking");
 
     expect(await screen.findByText(viText.speaking.emptyTitle)).toBeInTheDocument();
-  }, 30_000);
+  });
 });
 
 describe("màn Khai giờ rảnh", () => {
@@ -155,7 +155,7 @@ describe("màn Khai giờ rảnh", () => {
         { dayId: "day-2", mode: "Unavailable", ranges: [] },
       ],
     });
-  }, 30_000);
+  });
 
   it("lưu có cảnh báo → ở lại màn và hiện cảnh báo", async () => {
     mockSignedIn();
@@ -174,7 +174,7 @@ describe("màn Khai giờ rảnh", () => {
       await screen.findByText(viText.availability.warnings.NoRangeLongEnough),
     ).toBeInTheDocument();
     expect(memoryRouter.state.location.pathname).toBe("/me/speaking/conf-1/availability");
-  }, 30_000);
+  });
 
   it("không có lời mời phù hợp (404) → thông báo, nút về danh sách", async () => {
     mockSignedIn();
@@ -187,5 +187,5 @@ describe("màn Khai giờ rảnh", () => {
       screen.getByRole("button", { name: viText.speaking.availability.backToInvitations }),
     );
     await waitFor(() => expect(memoryRouter.state.location.pathname).toBe("/me/speaking"));
-  }, 30_000);
+  });
 });

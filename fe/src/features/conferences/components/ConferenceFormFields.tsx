@@ -85,9 +85,14 @@ export function ConferenceInfoFields() {
 type RegistrationFieldsProps = {
   // Quy tắc hạn đăng ký (cần biết giờ bắt đầu ngày đầu tiên — khác nhau giữa Tạo và Tổng quan).
   registrationCloseRules: Rule[];
+  // Đã mở đăng ký: hạn chỉ đổi qua nút Gia hạn / Mở lại ở thẻ Đăng ký tham dự (BR46).
+  isCloseAtLocked?: boolean;
 };
 
-export function RegistrationFields({ registrationCloseRules }: RegistrationFieldsProps) {
+export function RegistrationFields({
+  registrationCloseRules,
+  isCloseAtLocked = false,
+}: RegistrationFieldsProps) {
   const { t } = useTranslation();
 
   return (
@@ -96,9 +101,11 @@ export function RegistrationFields({ registrationCloseRules }: RegistrationField
       <Form.Item
         name="registrationCloseAt"
         label={t("conference.fields.registrationCloseAt")}
-        rules={registrationCloseRules}
+        extra={isCloseAtLocked ? t("conference.fields.registrationCloseAtLocked") : undefined}
+        rules={isCloseAtLocked ? [] : registrationCloseRules}
       >
         <DatePicker
+          disabled={isCloseAtLocked}
           showTime={{ format: "HH:mm" }}
           // Gõ / chọn xong là nhận luôn, không phải bấm thêm nút OK.
           needConfirm={false}

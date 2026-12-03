@@ -1,5 +1,5 @@
-// SessionTable.tsx — bảng phiên: vạch màu track + tiêu đề + cảnh báo · thời lượng · quy mô ·
-// diễn giả kèm ký hiệu trạng thái lời mời. Bấm một dòng → báo trang mở ngăn kéo sửa phiên.
+// SessionTable.tsx — bảng phiên: vạch màu track + tiêu đề + cảnh báo · thời lượng · quy mô · số người quan
+// tâm (G4) · diễn giả kèm ký hiệu trạng thái lời mời. Bấm một dòng → báo trang mở ngăn kéo sửa phiên.
 import { Flex, Table, Typography, theme } from "antd";
 import { useTranslation } from "react-i18next";
 import { getSessionTitle } from "../sessionText";
@@ -80,6 +80,12 @@ export function SessionTable({
             session.expectedSize ?? (
               <Typography.Text type="secondary">{t("sessions.estimated")}</Typography.Text>
             ),
+        },
+        {
+          key: "interest",
+          title: t("sessions.columns.interest"),
+          dataIndex: "interestCount",
+          align: "right",
         },
         {
           key: "speakers",
