@@ -9,6 +9,8 @@ import type {
   ConferenceListItem,
   CreateConferenceRequest,
   CreatedIdResponse,
+  OpenRegistrationRequest,
+  RegistrationStateResponse,
 } from "./types";
 
 const conferencesPath = "/manage/conferences";
@@ -39,6 +41,25 @@ export async function updateConference(conferenceId: string, request: Conference
 
 export async function deleteConference(conferenceId: string) {
   await apiClient.delete(`${conferencesPath}/${conferenceId}`);
+}
+
+// ---------- MỞ / ĐÓNG ĐĂNG KÝ ----------
+
+export async function openRegistration(conferenceId: string, request: OpenRegistrationRequest) {
+  const response = await apiClient.post<RegistrationStateResponse>(
+    `${conferencesPath}/${conferenceId}/registration/open`,
+    request,
+  );
+
+  return response.data;
+}
+
+export async function closeRegistration(conferenceId: string) {
+  const response = await apiClient.post<RegistrationStateResponse>(
+    `${conferencesPath}/${conferenceId}/registration/close`,
+  );
+
+  return response.data;
 }
 
 // ---------- NGÀY ----------

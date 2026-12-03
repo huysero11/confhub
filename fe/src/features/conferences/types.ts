@@ -54,6 +54,18 @@ export type CreatedIdResponse = {
   id: string;
 };
 
+// ---------- MỞ / ĐÓNG ĐĂNG KÝ ----------
+
+// Một API cho mở, gia hạn và mở lại (BR45, BR46).
+export type OpenRegistrationRequest = {
+  registrationCloseAt: string;
+};
+
+export type RegistrationStateResponse = {
+  status: ConferenceStatus;
+  registrationCloseAt: string;
+};
+
 // ---------- NGÀY VÀ KHUNG NGHỈ ----------
 
 export type ConferenceDay = {

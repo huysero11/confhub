@@ -347,7 +347,8 @@ không tồn tại → 404 `NotFound`.
 xóa dấu quan tâm, đôn danh sách chờ (BR51, BR57), gửi email từ chối. Giao diện báo thêm "2 người trong danh sách
 chờ đã được xếp chỗ" nếu có.
 
-**Luồng con — Danh sách chờ:** tab "Danh sách chờ" sắp theo loại vé rồi vị trí chờ; BTC chỉ xem hoặc từ chối —
+**Luồng con — Danh sách chờ:** tab "Danh sách chờ" sắp theo thời điểm đăng ký (đúng thứ tự đôn trong từng loại vé;
+chọn một loại vé ở ô lọc để xem đúng hàng chờ của loại đó — T4.3), cột "Vị trí chờ"; BTC chỉ xem hoặc từ chối —
 việc đôn là tự động (BR51). Muốn nhận thêm người thì tăng số vé ở mục Vé (UC09).
 
 **Ngoại lệ:** **E1** danh sách id rỗng / quá 100 → 400 `Validation` · **E2** id không thuộc hội nghị → bỏ qua (tính

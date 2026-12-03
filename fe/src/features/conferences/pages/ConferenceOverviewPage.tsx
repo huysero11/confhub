@@ -1,5 +1,5 @@
 // ConferenceOverviewPage.tsx — trang Tổng quan (/manage/conferences/:conferenceId):
-// tên + trạng thái, nút xóa (chỉ khi Nháp), 4 số liệu và form sửa thông tin.
+// tên + trạng thái, nút xóa (chỉ khi Nháp), thẻ Đăng ký tham dự (G4), 4 số liệu và form sửa thông tin.
 import { useState } from "react";
 import { Button, Flex } from "antd";
 import { DeleteOutlined } from "@ant-design/icons";
@@ -11,6 +11,7 @@ import { ConferenceQueryFallback } from "../components/ConferenceQueryFallback";
 import { ConferenceStatsRow } from "../components/ConferenceStatsRow";
 import { ConferenceStatusTag } from "../components/ConferenceStatusTag";
 import { DeleteConferenceModal } from "../components/DeleteConferenceModal";
+import { RegistrationCard } from "../components/RegistrationCard";
 import { useConference } from "../hooks/useConference";
 import { useConferenceIdParam } from "../hooks/useConferenceIdParam";
 import { useConferenceStats } from "../hooks/useConferenceStats";
@@ -48,11 +49,18 @@ export function ConferenceOverviewPage() {
       />
 
       <Flex vertical gap="large">
+        {/* Mở / gia hạn / đóng đăng ký */}
+        <RegistrationCard conference={conference} sessionCount={stats?.sessionCount} />
+
         {/* Số liệu */}
         <ConferenceStatsRow stats={stats} />
 
-        {/* Form sửa thông tin */}
-        <ConferenceDetailsForm conference={conference} />
+        {/* Form sửa thông tin. Mở / gia hạn / đóng đăng ký đổi hạn và trạng thái → vẽ lại form với giá trị
+            mới; nếu không, ô hạn (đã khóa) còn giữ hạn cũ và lần lưu sau bị backend từ chối (BR46). */}
+        <ConferenceDetailsForm
+          key={`${conference.status}-${conference.registrationCloseAt}`}
+          conference={conference}
+        />
       </Flex>
 
       {/* Hộp xác nhận xóa */}
