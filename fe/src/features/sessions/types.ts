@@ -35,6 +35,8 @@ export type SessionListItem = {
   speakers: SessionSpeaker[];
   // Mã cảnh báo BR30: NoRoomBigEnough, NoSlotLongEnough, NoAcceptedSpeaker.
   warnings: string[];
+  // Số người tham dự đã đánh dấu quan tâm phiên (G4).
+  interestCount: number;
 };
 
 export type SessionSpeakerDetail = SessionSpeaker & {
@@ -52,6 +54,7 @@ export type SessionDetail = {
   durationMinutes: number;
   expectedSize: number | null;
   speakers: SessionSpeakerDetail[];
+  interestCount: number;
 };
 
 export type SessionRequest = {

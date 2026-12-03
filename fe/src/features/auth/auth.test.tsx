@@ -91,7 +91,7 @@ describe("tài khoản", () => {
     expect((await screen.findAllByText(viText.auth.checkEmail.resent)).length).toBeGreaterThan(0);
     expect(screen.getByRole("button", { name: /Gửi lại email xác thực/ })).toBeDisabled();
     dateNow.mockRestore();
-  }, 60_000);
+  });
 
   it("xác thực: Active, chờ duyệt, token hỏng/thiếu; mỗi token chỉ gửi một lần trong StrictMode", async () => {
     apiMock.onPost("/auth/resend-verification").reply(202);
@@ -117,7 +117,7 @@ describe("tài khoản", () => {
     await userEvent.click(screen.getByRole("button", { name: viText.auth.checkEmail.resend }));
     expect((await screen.findAllByText(viText.auth.checkEmail.resent)).length).toBeGreaterThan(0);
     expect(screen.getByRole("button", { name: /Gửi lại email xác thực/ })).toBeDisabled();
-  }, 60_000);
+  });
 
   it("đăng nhập: dịch lỗi 401/403, hiện tên; đăng xuất lỗi vẫn xóa phiên và cache", async () => {
     const codes = [
@@ -179,7 +179,7 @@ describe("tài khoản", () => {
     expect(apiMock.history.post.filter((request) => request.url === "/auth/refresh")).toHaveLength(
       1,
     );
-  }, 60_000);
+  });
 
   it("khôi phục cookie hiện user; đăng xuất thành công về khách", async () => {
     apiMock.onPost("/auth/refresh").reply(200, session);
@@ -196,7 +196,7 @@ describe("tài khoản", () => {
       "/auth/logout",
     ]);
     expect(getSession()).toBeNull();
-  }, 30_000);
+  });
 
   it("quên mật khẩu luôn thông báo chung; đặt lại báo token hỏng hoặc thành công", async () => {
     apiMock.onPost("/auth/forgot-password").reply(202);
@@ -240,5 +240,5 @@ describe("tài khoản", () => {
       token: "valid",
       newPassword: "NewPassword123",
     });
-  }, 60_000);
+  });
 });

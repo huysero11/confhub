@@ -5,6 +5,8 @@ import type { ConferenceDetail, ConferenceListItem } from "@/features/conference
 import type { SessionDetail, SessionListItem, Track } from "@/features/sessions/types";
 import type { Availability, ConferenceSpeaker } from "@/features/speakers/types";
 import type { MyConferenceInvitations } from "@/features/speaking/types";
+import type { RegistrationPage } from "@/features/registrations/types";
+import type { TicketType } from "@/features/ticketTypes/types";
 
 export const organizerSession: SessionResponse = {
   accessToken: "organizer-token",
@@ -16,6 +18,16 @@ export const organizerSession: SessionResponse = {
     role: "Organizer",
     organization: "ConfHub",
     permissions: ["Conference.Manage", "Room.Manage", "Session.Manage", "Speaker.Manage"],
+  },
+};
+
+// Ban tổ chức có cả 2 quyền G4 (loại vé, đăng ký) — test của T4.3 dùng; test G3 giữ phiên trên để các màn
+// cũ không gọi thêm API vé / đăng ký.
+export const fullOrganizerSession: SessionResponse = {
+  ...organizerSession,
+  user: {
+    ...organizerSession.user,
+    permissions: [...organizerSession.user.permissions, "Ticket.Manage", "Registration.Manage"],
   },
 };
 
@@ -98,6 +110,7 @@ export const sessionList: SessionListItem[] = [
       { speakerId: "speaker-2", fullName: "Nguyễn Hoa", invitationStatus: "Pending" },
     ],
     warnings: [],
+    interestCount: 142,
   },
   {
     id: "session-2",
@@ -108,6 +121,7 @@ export const sessionList: SessionListItem[] = [
     expectedSize: 150,
     speakers: [{ speakerId: "speaker-3", fullName: "Phạm Bình", invitationStatus: "Declined" }],
     warnings: ["NoRoomBigEnough", "NoSlotLongEnough", "NoAcceptedSpeaker"],
+    interestCount: 0,
   },
 ];
 
@@ -136,6 +150,7 @@ export const sessionDetail: SessionDetail = {
       invitationStatus: "Declined",
     },
   ],
+  interestCount: 142,
 };
 
 // Giờ rảnh chưa khai: mọi ngày "Cả ngày" theo giờ của ngày (như backend trả).
@@ -271,3 +286,76 @@ export const myInvitations: MyConferenceInvitations[] = [
     ],
   },
 ];
+
+// ---------- LOẠI VÉ, ĐĂNG KÝ (T4.3) ----------
+
+// Vé thường còn chỗ; vé sinh viên hết chỗ, 2 người chờ; vé khách mời miễn phí, chưa ai đăng ký.
+export const ticketTypes: TicketType[] = [
+  {
+    id: "ticket-1",
+    nameVi: "Vé thường",
+    nameEn: "Regular ticket",
+    price: 300000,
+    quota: 250,
+    heldCount: 238,
+    registrationCount: 240,
+    waitlistCount: 0,
+  },
+  {
+    id: "ticket-2",
+    nameVi: "Vé sinh viên",
+    nameEn: "Student ticket",
+    price: 100000,
+    quota: 50,
+    heldCount: 50,
+    registrationCount: 54,
+    waitlistCount: 2,
+  },
+  {
+    id: "ticket-3",
+    nameVi: "Vé khách mời",
+    nameEn: "Guest ticket",
+    price: 0,
+    quota: 20,
+    heldCount: 0,
+    registrationCount: 0,
+    waitlistCount: 0,
+  },
+];
+
+// Tab "Chờ duyệt": 2 người chờ duyệt (đăng ký lúc 09:41 và 10:02 ngày 30/11 giờ nơi tổ chức).
+export const pendingRegistrationPage: RegistrationPage = {
+  items: [
+    {
+      id: "registration-1",
+      fullName: "Nguyễn Minh",
+      email: "minh@vidu.com",
+      organization: "Công ty Sao Mai",
+      ticketTypeId: "ticket-1",
+      status: "Pending",
+      dietType: "Vegetarian",
+      allergies: ["Peanut"],
+      interestCount: 2,
+      createdAt: "2027-11-30T02:41:00Z",
+      waitlistPosition: null,
+    },
+    {
+      id: "registration-2",
+      fullName: "Lê Thu Hà",
+      email: "ha.le@vidu.com",
+      organization: null,
+      ticketTypeId: "ticket-2",
+      status: "Pending",
+      dietType: "Regular",
+      allergies: [],
+      interestCount: 4,
+      createdAt: "2027-11-30T03:02:00Z",
+      waitlistPosition: null,
+    },
+  ],
+  page: 1,
+  pageSize: 20,
+  total: 2,
+  counts: { pending: 2, approved: 252, waitlisted: 2, rejected: 3 },
+  meals: { regular: 235, vegetarian: 41, seafood: 12, peanut: 5, dairy: 0, gluten: 0 },
+};

@@ -39,7 +39,7 @@ describe("chặn route và Shell A", () => {
 
     expect(await screen.findByRole("heading", { name: viText.days.title })).toBeInTheDocument();
     expect(memoryRouter.state.location.pathname).toBe(`${conferencePath}/days`);
-  }, 30_000);
+  });
 
   it("người tham dự mở trang quản lý → 403, menu không có Trang quản lý", async () => {
     apiMock.onPost("/auth/refresh").reply(200, attendeeSession);
@@ -52,7 +52,7 @@ describe("chặn route và Shell A", () => {
     await user.click(screen.getByRole("button", { name: /Tài khoản của Trần An/ }));
     expect(await screen.findByText(attendeeSession.user.email)).toBeInTheDocument();
     expect(screen.queryByRole("menuitem", { name: viText.auth.userMenu.manage })).toBeNull();
-  }, 30_000);
+  });
 
   it("BTC thiếu Room.Manage: không có mục Phòng, mở thẳng trang Phòng → 403", async () => {
     apiMock.onPost("/auth/refresh").reply(200, {
@@ -73,7 +73,7 @@ describe("chặn route và Shell A", () => {
 
     await memoryRouter.navigate(`${conferencePath}/rooms`);
     expect(await screen.findByText(viText.forbidden.title)).toBeInTheDocument();
-  }, 30_000);
+  });
 
   it("BTC đăng xuất ở trang quản lý → về trang chủ (không sang trang đăng nhập)", async () => {
     apiMock.onPost("/auth/refresh").reply(200, organizerSession);
@@ -87,7 +87,7 @@ describe("chặn route và Shell A", () => {
 
     expect(await screen.findByRole("heading", { name: viText.home.title })).toBeInTheDocument();
     expect(memoryRouter.state.location.pathname).toBe("/");
-  }, 30_000);
+  });
 });
 
 describe("hội nghị của tôi", () => {
@@ -107,7 +107,7 @@ describe("hội nghị của tôi", () => {
 
     await user.click(screen.getByRole("button", { name: `Mở ${conferenceListItem.nameVi}` }));
     await waitFor(() => expect(memoryRouter.state.location.pathname).toBe(conferencePath));
-  }, 30_000);
+  });
 
   it("chưa có hội nghị → màn trống có nút tạo", async () => {
     apiMock.onPost("/auth/refresh").reply(200, organizerSession);
@@ -118,7 +118,7 @@ describe("hội nghị của tôi", () => {
     expect(await screen.findByText(viText.conferences.list.emptyTitle)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: /Tạo hội nghị/ }));
     expect(memoryRouter.state.location.pathname).toBe("/manage/conferences/new");
-  }, 30_000);
+  });
 });
 
 describe("tạo hội nghị", () => {
@@ -180,7 +180,7 @@ describe("tạo hội nghị", () => {
       dayStartTime: "08:00",
       dayEndTime: "17:00",
     });
-  }, 30_000);
+  });
 });
 
 describe("tổng quan", () => {
@@ -241,7 +241,7 @@ describe("tổng quan", () => {
       registrationCloseAt: "2027-12-01T23:59:00+07:00",
       requireApproval: true,
     });
-  }, 30_000);
+  });
 
   it("xóa: nêu những gì sẽ mất, gõ đúng tên mới xóa được, xong về danh sách", async () => {
     mockOverviewApis();
@@ -267,7 +267,7 @@ describe("tổng quan", () => {
 
     await waitFor(() => expect(memoryRouter.state.location.pathname).toBe("/manage/conferences"));
     expect(apiMock.history.delete).toHaveLength(1);
-  }, 30_000);
+  });
 
   it("hội nghị không ở trạng thái Nháp thì không có nút xóa; không tồn tại → Không tìm thấy", async () => {
     mockOverviewApis();
@@ -284,7 +284,7 @@ describe("tổng quan", () => {
 
     await memoryRouter.navigate("/manage/conferences/missing");
     expect(await screen.findByText(viText.conference.notFoundTitle)).toBeInTheDocument();
-  }, 30_000);
+  });
 });
 
 describe("ngày và khung nghỉ", () => {
@@ -323,7 +323,7 @@ describe("ngày và khung nghỉ", () => {
       startTime: "14:00",
       endTime: "14:15",
     });
-  }, 30_000);
+  });
 
   it("xóa ngày báo số khung nghỉ và giờ rảnh mất theo; còn 1 ngày thì nút xóa tắt", async () => {
     apiMock.onPost("/auth/refresh").reply(200, organizerSession);
@@ -348,7 +348,7 @@ describe("ngày và khung nghỉ", () => {
     await waitFor(() =>
       expect(screen.getAllByRole("button", { name: viText.common.delete })[0]).toBeDisabled(),
     );
-  }, 30_000);
+  });
 
   it("thêm ngày trùng → lỗi DayDateTaken hiện dưới ô ngày", async () => {
     apiMock.onPost("/auth/refresh").reply(200, organizerSession);
@@ -369,5 +369,5 @@ describe("ngày và khung nghỉ", () => {
       startTime: "08:00",
       endTime: "17:00",
     });
-  }, 30_000);
+  });
 });

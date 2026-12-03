@@ -7,6 +7,8 @@ export const Permissions = {
   RoomManage: "Room.Manage",
   SessionManage: "Session.Manage",
   SpeakerManage: "Speaker.Manage",
+  TicketManage: "Ticket.Manage",
+  RegistrationManage: "Registration.Manage",
 } as const;
 
 export type Permission = (typeof Permissions)[keyof typeof Permissions];

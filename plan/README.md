@@ -6,9 +6,9 @@
 ## 0. Đang ở đâu
 
 - **Vừa xong:** T3.1 (BE hội nghị, ngày, khung nghỉ, phòng, track), T3.2 (BE phiên, lời mời diễn giả, giờ rảnh), T3.3 (FE Shell A: hội nghị, ngày, khung nghỉ, phòng), T3.6 (FE BTC: phiên, track, diễn giả), T3.4 (FE diễn giả: lời mời trình bày, tự khai giờ rảnh), T4.1 (BE loại vé, mở đăng ký, xem công khai), T4.4 (BE đăng ký, quan tâm, duyệt, danh sách chờ, email)
-- **Đang làm:** —
-- **Tiếp theo:** T4.2, T4.3 (FE G4)
-- **Nhánh đang mở:** —
+- **Đang làm:** T4.3 (`ui-test` — Huy chạy `scratch\t43-check.cmd`, thử giao diện, xem mục 9)
+- **Tiếp theo:** code T4.3 → T4.2
+- **Nhánh đang mở:** `task/T4.3-fe-registrations`
 
 ## 1. Quy trình một task
 
@@ -195,7 +195,7 @@ Task thiết kế nhóm (D7–D14) chạy trước code; code của nhóm bắt 
 |------|------------------------------------|-----------|------------|
 | T4.1 | BE: loại vé, mở đăng ký, công khai | D9, T3.2  | done       |
 | T4.2 | FE Shell B: tìm hội nghị, đăng ký  | T4.4      | todo       |
-| T4.3 | FE Shell A: loại vé, duyệt đăng ký | T4.4      | todo       |
+| T4.3 | FE Shell A: loại vé, duyệt đăng ký | T4.4      | ui-test    |
 | T4.4 | BE: đăng ký, quan tâm, duyệt       | T4.1      | done       |
 
 **Chi tiết:**
@@ -515,3 +515,28 @@ Chỉ chia task khi P1–P4 xong.
   tính, `WaitlistPositions`, các handler của tôi / BTC, `TryGetUserId`, sao quan tâm gọi `PUT …/interests` — phần FE ở
   T4.2), không sửa code. Claude so thư mục làm việc với `ref/T4.4`: code giống hệt. Dời `.git/index.lock` rỗng do lệnh
   git của Claude để lại sang `.git/stale-index-lock-t44`. Huy commit + merge `--no-ff` vào `main`.
+- 2026-12-03 Claude kiểm `main` sau merge T4.4 (`43062c2`, đã push, tag `ref/T4.4` trên GitHub, nhánh đã xóa). Huy chọn
+  làm T4.3 trước T4.2 (BTC tạo vé, mở đăng ký thì phía người tham dự mới có dữ liệu thử). T4.3 → `spec`: viết
+  `plan/tasks/T4.3.md` (nhánh `task/T4.3-fe-registrations`). Claude chọn: `features/ticketTypes`,
+  `features/registrations` (phía BTC), mở / đóng đăng ký ở `features/conferences`; thẻ "Đăng ký tham dự" đặt trên
+  hàng số liệu Tổng quan; bộ lọc màn Đăng ký giữ trên URL; chỉ chọn được dòng `Pending` / `Waitlisted`; Badge sidebar
+  dùng chung lần tải tab "Chờ duyệt"; tab Danh sách chờ giữ thứ tự thời điểm đăng ký của backend (lọc loại vé để xem
+  đúng hàng chờ) — sửa đặc tả G4 mục 9. Chờ Huy duyệt.
+- 2026-12-03 Huy duyệt T4.3 ("làm theo mockup") → Claude tự code trên nhánh `task/T4.3-fe-registrations`:
+  `features/ticketTypes` (bảng, hộp thêm / sửa có giá khóa + báo trước số người được xếp chỗ, xóa),
+  `features/registrations` (5 ô số liệu, tab + lọc + tìm giữ trên địa chỉ trang, bảng chọn nhiều dòng, Duyệt / Từ
+  chối có xác nhận, Badge sidebar dùng chung lần tải), thẻ "Đăng ký tham dự" ở Tổng quan (Nháp / Đang nhận / Đã
+  đóng, một hộp chọn hạn cho mở / gia hạn / mở lại), ô hạn khóa khi đã mở (form vẽ lại theo `key` để không gửi hạn
+  cũ → `RegistrationCloseLocked`), cột Quan tâm + câu xóa phiên; tách `getFirstDayStart`. Thử bằng trình duyệt
+  Playwright trong máy ảo cloud (FE thật + API giả trả dữ liệu mẫu): sửa trùng id ô hạn giữa hộp và form (`name`
+  của Form), nhãn Danh sách chờ đổi viền màu chính, câu khóa hạn nêu cả "Mở lại". Kết quả máy ảo: format, lint 0
+  cảnh báo, typecheck, test 73/73 (14 file), build đạt. Sửa đặc tả G4 mục 9 (thứ tự tab Danh sách chờ). Viết mục 9
+  (5 nhóm, 41 mục), gắn tag `ref/T4.3`. T4.3 → `ui-test`.
+- 2026-12-03 Huy chạy `scratch\t43-check.cmd`: format, lint, typecheck, build đạt; test 71/73 — 2 test cũ không sửa ở
+  T4.3 quá giờ (i18n quá 5 giây mặc định, phòng quá 30 giây) khi máy Windows chạy 14 file song song (~250 giây) →
+  `vite.config.ts` thêm `maxWorkers: "50%"`, `testTimeout: 30_000`. Máy ảo chạy lại 2 file đạt. Gắn lại tag `ref/T4.3`.
+- 2026-12-03 Huy chạy lại: vẫn 71/73 — test phòng và test sửa giờ rảnh (diễn giả) quá 30 giây (số ghi riêng ở từng
+  test), cả bộ ~290 giây; các test khác cũng 20–28 giây → máy chậm, không phải lỗi code. Bỏ `maxWorkers` (không
+  nhanh hơn), bỏ số giờ ghi riêng ở 47 test (`}, 30_000)` / `60_000`), dùng một `testTimeout: 60_000` chung trong
+  `vite.config.ts`. Máy ảo: format, lint, typecheck, test 73/73 đạt. Gắn lại tag `ref/T4.3`.
+- 2026-12-03 Huy chạy lại (tắt API, dev server): format, lint, typecheck, build đạt; test 73/73 (14 file, 125 giây).
