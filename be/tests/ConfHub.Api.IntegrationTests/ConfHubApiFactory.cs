@@ -1,5 +1,6 @@
 using ConfHub.Api.IntegrationTests.Support;
 using ConfHub.Application.Common.Email;
+using ConfHub.Application.Schedules;
 using ConfHub.Infrastructure.Persistence;
 using MassTransit;
 using Microsoft.AspNetCore.Hosting;
@@ -15,6 +16,7 @@ namespace ConfHub.Api.IntegrationTests;
 // - RabbitMQ thay bằng test harness của MassTransit (hàng đợi trong bộ nhớ) → không cần Docker.
 // - Nạp thêm TestProbeController (controller mẫu của test) để thử cơ chế phân quyền.
 // - Email thay bằng FakeEmailSender (ghi lại thay vì gửi), đồng hồ thay bằng TestClock (tua được).
+// - Hangfire tắt; bộ gửi job xếp lịch thay bằng RecordingScheduleRunDispatcher (test tự chạy job).
 public sealed class ConfHubApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
     private const string ConnectionString =
@@ -23,6 +25,8 @@ public sealed class ConfHubApiFactory : WebApplicationFactory<Program>, IAsyncLi
     public FakeEmailSender EmailSender { get; } = new();
 
     public TestClock Clock { get; } = new();
+
+    public RecordingScheduleRunDispatcher ScheduleRunDispatcher { get; } = new();
 
     public async Task InitializeAsync()
     {
@@ -47,6 +51,7 @@ public sealed class ConfHubApiFactory : WebApplicationFactory<Program>, IAsyncLi
 
         // Test tự tạo tài khoản mình cần, không dùng tài khoản mẫu.
         builder.UseSetting("DevSeed:Enabled", "false");
+        builder.UseSetting("BackgroundJobs:Enabled", "false");
 
         builder.ConfigureTestServices(services =>
         {
@@ -54,6 +59,7 @@ public sealed class ConfHubApiFactory : WebApplicationFactory<Program>, IAsyncLi
             services.AddMassTransitTestHarness();
             services.AddSingleton<IEmailSender>(EmailSender);
             services.AddSingleton<TimeProvider>(Clock);
+            services.AddSingleton<IScheduleRunDispatcher>(ScheduleRunDispatcher);
         });
     }
 }

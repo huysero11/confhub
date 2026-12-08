@@ -36,14 +36,15 @@ Kiểm tra frontend: `npm run lint`, `npm run typecheck`, `npm run test`, `npm r
 
 **Mở bằng trình duyệt:**
 
-| Địa chỉ                        | Chương trình | Dùng để                                      |
-|--------------------------------|--------------|----------------------------------------------|
-| `http://localhost:5065/scalar` | API ConfHub  | Tài liệu API + gửi thử request               |
-| `http://localhost:5065/health` | API ConfHub  | Kiểm tra API, CSDL, RabbitMQ còn sống        |
-| `http://localhost:5000`        | smtp4dev     | Hộp thư giả: xem email API gửi ra            |
-| `http://localhost:15672`       | RabbitMQ     | Trang quản lý hàng đợi (guest / guest)       |
-| `http://localhost:5341`        | Seq          | Xem log của API                              |
-| `http://localhost:5173`        | Frontend     | Giao diện React (từ T1.3)                    |
+| Địa chỉ                          | Chương trình | Dùng để                                   |
+|----------------------------------|--------------|-------------------------------------------|
+| `http://localhost:5065/scalar`   | API ConfHub  | Tài liệu API + gửi thử request            |
+| `http://localhost:5065/health`   | API ConfHub  | Kiểm tra API, CSDL, RabbitMQ còn sống     |
+| `http://localhost:5065/hangfire` | API ConfHub  | Job chạy nền: xếp lịch, trạng thái (T5.1) |
+| `http://localhost:5000`          | smtp4dev     | Hộp thư giả: xem email API gửi ra         |
+| `http://localhost:15672`         | RabbitMQ     | Trang quản lý hàng đợi (guest / guest)    |
+| `http://localhost:5341`          | Seq          | Xem log của API                           |
+| `http://localhost:5173`          | Frontend     | Giao diện React (từ T1.3)                 |
 
 **Chỉ các chương trình dùng với nhau** (không mở bằng trình duyệt):
 

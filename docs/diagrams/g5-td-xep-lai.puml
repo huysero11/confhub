@@ -1,0 +1,39 @@
+@startuml g5-td-xep-lai
+' Biểu đồ tuần tự UC19: xếp lại hạn chế xáo trộn từ bản đã công bố
+' Đặc tả: docs/specs/g5-scheduling.md mục 8, BR78, BR79; thuật toán PROJECT.md 6.9
+!include _style.iuml
+autonumber
+
+actor "Ban tổ chức" as U
+participant "Giao diện" as FE
+participant "API + Handler" as H
+database "SQL Server" as DB
+queue "Hangfire" as HF
+participant "Job xếp lịch" as J
+participant "Rescheduler\n(thư viện T2.5)" as R
+
+U -> FE : Mở trang Lịch (bản công bố có 1 vi phạm)
+U -> FE : "Xếp lại", ghim 3 phiên keynote
+FE -> H : POST .../schedule-versions/{v2}/reschedule\n{ lockedSessionIds: [3 id] }
+H -> DB : Bản gốc có vị trí? ghim thuộc bản gốc\nvà đã xếp? BR62
+H -> DB : Thêm bản Running { Method = Reschedule,\nBaseVersionId = v2 }
+H -> HF : Enqueue RunScheduleJob(v5, lockedSessionIds)
+H --> FE : 202 { id: v5, number: 5 }
+
+HF -> J : Run(v5)
+J -> DB : Dữ liệu hiện tại + vị trí của bản gốc v2
+J -> J : Dựng bài toán mới;\nvị trí gốc → (mốc, phòng);\nkhông còn là mốc / mất phòng → bỏ khỏi lịch gốc
+J -> R : Run(baseSchedule, lockedIds)
+R -> R : 1. giữ phiên hợp lệ (ghim trước)
+R -> R : 2. tham lam xếp phiên còn thiếu
+R -> R : 3. nhường chỗ một bậc
+R -> R : 4. leo đồi với f' = f + 0,5·D/n
+R --> J : Schedule, UnplacedSessions,\nDisplacedSessions, ChangedSessionIds
+J -> DB : ScheduleItem (chép cờ ghim còn hiệu lực),\nchỉ số, Status = Draft
+
+FE -> H : GET .../schedule-versions/{v5}
+H --> FE : items (basePlacement khi bị dời),\nmetrics.disruptedCount = 2
+FE --> U : "2 phiên bị dời so với Bản 2", nhãn "Đã dời"
+U -> FE : Công bố Bản 5 (UC17)
+note over FE, DB : Email chỉ tới người bị ảnh hưởng (BR75)
+@enduml

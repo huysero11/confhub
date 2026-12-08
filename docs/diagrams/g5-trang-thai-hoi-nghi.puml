@@ -1,0 +1,39 @@
+@startuml g5-trang-thai-hoi-nghi
+' Conference.Status đủ vòng đời (G3 + G4 + G5).
+' Đặc tả: g3-conference.md mục 2, g4-registration.md mục 2, g5-scheduling.md mục 2, BR42, BR81, BR82
+!include _style.iuml
+hide empty description
+
+state "Nháp\n(Draft)" as Draft
+state "Đang nhận đăng ký\n(RegistrationOpen)" as Open
+state "Đã đóng đăng ký\n(RegistrationClosed)" as Closed
+state "Đã công bố lịch\n(Scheduled)" as Scheduled
+state "Đã kết thúc\n(Finished)" as Finished
+state DeletedEnd <<end>>
+
+[*] -down-> Draft : Tạo hội nghị (UC03)
+Draft -right-> DeletedEnd : Xóa (BR24)
+Draft -down-> Open : Mở đăng ký (BR45)
+Open --> Open : Gia hạn (BR46)
+Open -down-> Closed : Tới hạn — job ghi lại (BR81)\n/ BTC "Đóng ngay" (BR46)
+Closed -up-> Open : BTC "Mở lại" (BR46)
+Closed -down-> Scheduled : Công bố lần đầu (UC17)
+Scheduled --> Scheduled : Công bố lại\nsau xếp lại (UC19)
+Closed -right-> Finished : Qua ngày cuối,\nchưa công bố (BR81)
+Scheduled -down-> Finished : Qua ngày cuối (BR81)
+Finished -down-> [*]
+
+note right of Closed
+  Phiên quan tâm khóa (đầu vào W).
+  Chạy xếp lịch, chỉnh bản nháp được
+end note
+note right of Scheduled
+  Chương trình công khai có giờ, phòng.
+  Phiên quan tâm mở lại (BR76);
+  không mở lại đăng ký được
+end note
+note right of Finished
+  Chỉ xem: mọi thao tác sửa
+  → ConferenceFinished (BR82)
+end note
+@enduml

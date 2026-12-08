@@ -5,6 +5,7 @@ using ConfHub.Api.Json;
 using ConfHub.Api.RateLimiting;
 using ConfHub.Application;
 using ConfHub.Infrastructure;
+using ConfHub.Infrastructure.BackgroundJobs;
 using ConfHub.Infrastructure.Persistence.Seeding;
 using Scalar.AspNetCore;
 using Serilog;
@@ -57,6 +58,9 @@ if (app.Environment.IsDevelopment())
 
 app.MapControllers();
 app.MapHealthChecks("/health").AllowAnonymous();
+
+// ----- Chạy nền (Hangfire): job định kỳ + bảng điều khiển /hangfire ở Development -----
+app.UseBackgroundJobs();
 
 // ----- Tài khoản mẫu cho máy dev (bật bằng DevSeed:Enabled, cần chạy migration trước) -----
 if (app.Environment.IsDevelopment())

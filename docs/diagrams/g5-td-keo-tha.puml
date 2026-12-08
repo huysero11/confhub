@@ -1,0 +1,42 @@
+@startuml g5-td-keo-tha
+' Biểu đồ tuần tự UC16: kéo thả một phiên, gợi ý ô hợp lệ, lưu và kiểm lại
+' Đặc tả: docs/specs/g5-scheduling.md mục 5, BR68–BR71
+!include _style.iuml
+autonumber
+
+actor "Ban tổ chức" as U
+participant "Giao diện\n(React, dnd-kit)" as FE
+participant "API\n(Controller)" as API
+participant "Handler\n(MediatR)" as H
+database "SQL Server" as DB
+participant "ConfHub.Scheduling" as LIB
+
+== Bắt đầu kéo ==
+U -> FE : Kéo phiên "Startup xanh"
+FE -> API : GET .../schedule-versions/{v}/items/{s}/options
+API -> H : GetPlacementOptionsQuery
+H -> DB : Bản + dữ liệu hội nghị
+H -> H : Dựng bài toán + lịch hiện tại (bỏ phiên đang kéo)
+loop mỗi mốc mà phiên vừa độ dài × mỗi phòng
+  H -> LIB : ConstraintChecker.CheckPlacement(schedule, s, slot, room)
+  LIB --> H : [] hoặc [H1, H4…]
+end
+API --> FE : 200 { cells: [{ dayId, startTime, roomId, codes }] }
+FE --> U : Ô xanh / ô đỏ; rê chuột thấy lý do
+
+== Thả ==
+U -> FE : Thả vào N1 10:00, P103
+FE -> API : PUT .../items/{s}/placement\n{ dayId, startTime: "10:00", roomId }
+API -> H : PlaceSessionCommand
+H -> DB : Bản (Draft? — BR69), ngày, phòng thuộc hội nghị?
+alt vị trí không vẽ được (BR70)
+  API --> FE : 400 PlacementOutsideDay
+  FE --> U : Trả phiên về chỗ cũ, báo lỗi
+else
+  H -> DB : Cập nhật ScheduleItem (kể cả khi vi phạm)
+  H -> LIB : Validate + MetricsCalculator (BR68)
+  H -> DB : Lưu chỉ số mới của bản
+  API --> FE : 200 chi tiết bản (vị trí, vi phạm, chỉ số)
+  FE --> U : Vẽ lại lưới; vi phạm viền đỏ:\n"Trùng giờ diễn giả với «Blockchain…»"
+end
+@enduml

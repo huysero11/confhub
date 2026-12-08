@@ -1,0 +1,38 @@
+@startuml g5-hd-xep-lai
+' Biểu đồ hoạt động UC19: xếp lịch lại khi có biến động
+' Đặc tả: docs/specs/g5-scheduling.md mục 8, BR78, BR79
+!include _style.iuml
+
+|Ban tổ chức|
+start
+:Sửa dữ liệu khi có biến động
+(giờ rảnh diễn giả, xóa phòng, thêm phiên…);
+|Hệ thống|
+:Lưu thay đổi; bản đang công bố KHÔNG tự đổi;
+:Khi mở trang Lịch: kiểm lại bản công bố
+→ "Lịch đã công bố có 1 vi phạm — Xếp lại" (BR78);
+|Ban tổ chức|
+:Bấm "Xếp lại";
+:Chọn bản gốc (mặc định bản công bố)
+và các phiên ghim;
+|Hệ thống|
+:Kiểm BR62, tạo bản **Running** (Reschedule,
+BaseVersionId = bản gốc);
+|Job nền|
+:Bước 1 — giữ phiên còn hợp lệ của bản gốc
+(phiên ghim trước; vị trí không còn là mốc → bị gỡ);
+:Bước 2 — tham lam xếp tiếp phiên bị gỡ / phiên mới;
+:Bước 3 — phiên còn thiếu: thử nhờ
+một phiên không ghim nhường chỗ;
+:Bước 4 — leo đồi với f' = f + 0,5·D/n;
+:Lưu vị trí, bản → **Draft**;
+|Ban tổ chức|
+:Xem bản mới: "2 phiên bị dời so với Bản 2",
+nhãn "Đã dời", phiên ghim bị gỡ (nếu có);
+:Chỉnh thêm nếu cần (UC16);
+:Công bố (UC17);
+|Hệ thống|
+:Email chỉ tới người quan tâm / diễn giả
+của phiên bị đổi vị trí (BR75);
+stop
+@enduml

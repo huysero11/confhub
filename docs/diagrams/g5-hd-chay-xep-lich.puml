@@ -1,0 +1,60 @@
+@startuml g5-hd-chay-xep-lich
+' Biểu đồ hoạt động UC15: chạy xếp lịch tự động (chạy nền)
+' Đặc tả: docs/specs/g5-scheduling.md mục 4, BR62–BR68
+!include _style.iuml
+
+|Ban tổ chức|
+start
+:Mở trang Lịch của hội nghị;
+:Bấm "Chạy xếp lịch";
+:Giữ mặc định M4, trọng số 0,7 / 0,2 / 0,1
+hoặc đổi ở "Tùy chọn nâng cao" (BR64);
+:Bấm "Chạy";
+|Hệ thống|
+if (Đã đóng đăng ký (hoặc đã công bố),
+có phòng, có phiên, không có lần chạy khác,
+chưa quá 10 bản nháp? (BR62)) then (không)
+  :Báo lỗi theo mã;
+  |Ban tổ chức|
+  stop
+else (có)
+endif
+|Hệ thống|
+:Tạo bản lịch mới **Running**
+(số bản, phương pháp, trọng số);
+:Đưa job vào hàng đợi Hangfire,
+trả 202 kèm id bản;
+fork
+  |Ban tổ chức|
+  :Thấy "Đang xếp lịch Bản 4…";
+  repeat
+    :Giao diện hỏi trạng thái
+    sau mỗi 2 giây;
+  repeat while (Bản còn Running?) is (còn) not (xong)
+fork again
+  |Job nền|
+  :Đọc dữ liệu hiện tại: ngày, khung nghỉ,
+  phòng, phiên, diễn giả Accepted, giờ rảnh,
+  quan tâm của đăng ký Approved (BR63);
+  :Dựng bài toán (mốc 15 phút, ma trận W,
+  ánh xạ Guid ↔ số nguyên);
+  :Chạy phương pháp: tham lam + Hungarian
+  → cải thiện (M3 / M3R / M4);
+  if (Chạy được trong 10 phút?) then (có)
+    :Lưu vị trí từng phiên
+    (phiên chưa xếp: mã lý do + số mốc bị chặn — BR67);
+    :Lưu C, B, S, f, thời gian chạy;
+    :Bản → **Draft**;
+  else (lỗi / quá giờ)
+    :Bản → **Failed**, ghi log;
+  endif
+end fork
+|Ban tổ chức|
+if (Bản Draft?) then (có)
+  :Xem lưới lịch, dải chỉ số,
+  cột "Chưa xếp" kèm lý do (UC16);
+else (Failed)
+  :Thấy "Chạy xếp lịch lỗi — thử lại";
+endif
+stop
+@enduml

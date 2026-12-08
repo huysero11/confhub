@@ -95,7 +95,7 @@ thao tác của BTC trong nhóm này.
   → 404 `NotFound` ở mọi API công khai (kể cả với chính BTC — BTC xem ở trang quản lý).
 - **BR42 — Trạng thái hiệu lực:** hội nghị `RegistrationOpen` đã qua `RegistrationCloseAt` được coi là
   `RegistrationClosed` ở mọi chỗ đọc và kiểm quy tắc. G4 chưa có job chạy nền (Hangfire ở T5.1) nên không ghi lại
-  trạng thái lúc tới hạn; T5.1 thêm job ghi. "Đang nhận đăng ký" = trạng thái hiệu lực `RegistrationOpen`.
+  trạng thái lúc tới hạn; T5.1 thêm job ghi (G5 BR81). "Đang nhận đăng ký" = trạng thái hiệu lực `RegistrationOpen`.
 
 **Loại vé, mở đăng ký (UC09)**
 - **BR43 — Loại vé:** tên tiếng Việt và tiếng Anh bắt buộc ≤ 100 (BR17), tên tiếng Việt không trùng trong hội nghị
@@ -128,7 +128,7 @@ thao tác của BTC trong nhóm này.
   - Sắp theo ngày đầu tăng dần (*Đã diễn ra*: giảm dần); 12 hội nghị mỗi trang.
 - **BR48 — Chương trình trước khi xếp lịch:**
   - Hiện mọi phiên của hội nghị, gom theo track (phiên không track ở nhóm "Khác"), **chưa có giờ / phòng** —
-    G5 thêm sau khi công bố.
+    G5 thêm sau khi công bố (BR77).
   - Chỉ hiện diễn giả đã nhận lời (họ tên, đơn vị, giới thiệu); phiên chưa có ai nhận lời hiện
     "Diễn giả đang cập nhật".
   - Không hiện dữ liệu nội bộ: quy mô dự kiến, cảnh báo, lời mời đang chờ / bị từ chối, số người quan tâm.
@@ -158,6 +158,7 @@ thao tác của BTC trong nhóm này.
   nhận đăng ký và đăng ký chưa bị từ chối. Suất tùy chọn trong khung nghỉ để G6 (UC22).
 - **BR55 — Phiên quan tâm:**
   - Tick khi đăng ký (không bắt buộc, được 0 phiên) và sửa sau ở trang chương trình hoặc trang đăng ký của tôi.
+  - G5 sửa (BR76): mở lại khi hội nghị `Scheduled` (đã công bố lịch) tới hết hội nghị.
   - Chỉ người có đăng ký `Pending` / `Approved` / `Waitlisted` của hội nghị; chỉ khi hội nghị còn nhận đăng ký —
     **đóng đăng ký thì khóa** vì đây là đầu vào ma trận W của thuật toán (`RegistrationNotOpen`).
   - Phiên phải thuộc hội nghị (400 `SessionNotInConference`); mỗi lần lưu thay cả bộ.
@@ -170,7 +171,7 @@ thao tác của BTC trong nhóm này.
   - Chọn nhiều dòng làm một lần (≤ 100 dòng mỗi lần). Dòng đã đổi trạng thái trước đó (BTC mở 2 tab, vừa được đôn…)
     được **bỏ qua**, kết quả báo số dòng đã đổi và số dòng bỏ qua.
   - Từ chối người đang giữ chỗ thì nhả chỗ (BR51) và **xóa các dấu quan tâm** của người đó trong hội nghị.
-  - Làm được khi hội nghị `RegistrationOpen` hoặc `RegistrationClosed`; G5 quyết định sau khi công bố lịch.
+  - Làm được khi hội nghị `RegistrationOpen`, `RegistrationClosed` hoặc `Scheduled` (G5 BR76 — tới khi `Finished`).
 - **BR58 — Khi được duyệt** (BTC duyệt hoặc tự duyệt / tự đôn): sinh mã vé `TicketCode` (chuỗi ngẫu nhiên khó đoán,
   không dùng Id — ERD mục 0) và gửi email báo duyệt qua outbox (mục 11). QR vé hiện ở G7 (UC29).
 - **BR59 — Email:** chỉ gửi khi trạng thái đổi do người khác / hệ thống: được duyệt, bị từ chối. Tự đăng ký không gửi

@@ -68,7 +68,7 @@ namespace ConfHub.Infrastructure.Persistence.Migrations
                             Code = "Organizer",
                             CreatedAt = new DateTime(2026, 9, 29, 0, 0, 0, 0, DateTimeKind.Utc),
                             Name = "Ban tổ chức",
-                            Permissions = "[\"Conference.Manage\",\"Room.Manage\",\"Session.Manage\",\"Speaker.Manage\",\"Ticket.Manage\",\"Registration.Manage\"]"
+                            Permissions = "[\"Conference.Manage\",\"Room.Manage\",\"Session.Manage\",\"Speaker.Manage\",\"Ticket.Manage\",\"Registration.Manage\",\"Schedule.Manage\"]"
                         },
                         new
                         {
@@ -483,6 +483,125 @@ namespace ConfHub.Infrastructure.Persistence.Migrations
                     b.ToTable("TicketTypes", (string)null);
                 });
 
+            modelBuilder.Entity("ConfHub.Domain.Schedules.ScheduleItem", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("ConferenceDayId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsLocked")
+                        .HasColumnType("bit");
+
+                    b.Property<Guid?>("RoomId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("SessionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<TimeOnly?>("StartTime")
+                        .HasColumnType("time(0)");
+
+                    b.Property<string>("UnplacedReason")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<Guid>("VersionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ConferenceDayId");
+
+                    b.HasIndex("RoomId");
+
+                    b.HasIndex("SessionId");
+
+                    b.HasIndex("VersionId", "SessionId")
+                        .IsUnique();
+
+                    b.ToTable("ScheduleItems", (string)null);
+                });
+
+            modelBuilder.Entity("ConfHub.Domain.Schedules.ScheduleVersion", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("BaseVersionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ConferenceId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int?>("ConflictCount")
+                        .HasColumnType("int");
+
+                    b.Property<double>("ConflictWeight")
+                        .HasColumnType("float")
+                        .HasColumnName("W1");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("DurationMs")
+                        .HasColumnType("int");
+
+                    b.Property<double?>("LoadStdDev")
+                        .HasColumnType("float");
+
+                    b.Property<double>("LoadWeight")
+                        .HasColumnType("float")
+                        .HasColumnName("W2");
+
+                    b.Property<string>("Method")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<int>("Number")
+                        .HasColumnType("int");
+
+                    b.Property<double?>("Objective")
+                        .HasColumnType("float");
+
+                    b.Property<DateTime?>("PublishedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<double>("WasteWeight")
+                        .HasColumnType("float")
+                        .HasColumnName("W3");
+
+                    b.Property<int?>("WastedSeats")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BaseVersionId");
+
+                    b.HasIndex("ConferenceId", "Number")
+                        .IsUnique();
+
+                    b.HasIndex(new[] { "ConferenceId" }, "IX_ScheduleVersions_OnePublished")
+                        .IsUnique()
+                        .HasFilter("[Status] = N'Published'");
+
+                    b.HasIndex(new[] { "ConferenceId" }, "IX_ScheduleVersions_OneRunning")
+                        .IsUnique()
+                        .HasFilter("[Status] = N'Running'");
+
+                    b.ToTable("ScheduleVersions", (string)null);
+                });
+
             modelBuilder.Entity("ConfHub.Domain.Sessions.Session", b =>
                 {
                     b.Property<Guid>("Id")
@@ -880,6 +999,45 @@ namespace ConfHub.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("ConfHub.Domain.Schedules.ScheduleItem", b =>
+                {
+                    b.HasOne("ConfHub.Domain.Conferences.ConferenceDay", null)
+                        .WithMany()
+                        .HasForeignKey("ConferenceDayId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("ConfHub.Domain.Conferences.Room", null)
+                        .WithMany()
+                        .HasForeignKey("RoomId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("ConfHub.Domain.Sessions.Session", null)
+                        .WithMany()
+                        .HasForeignKey("SessionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ConfHub.Domain.Schedules.ScheduleVersion", null)
+                        .WithMany("Items")
+                        .HasForeignKey("VersionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("ConfHub.Domain.Schedules.ScheduleVersion", b =>
+                {
+                    b.HasOne("ConfHub.Domain.Schedules.ScheduleVersion", null)
+                        .WithMany()
+                        .HasForeignKey("BaseVersionId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("ConfHub.Domain.Conferences.Conference", null)
+                        .WithMany()
+                        .HasForeignKey("ConferenceId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("ConfHub.Domain.Sessions.Session", b =>
                 {
                     b.HasOne("ConfHub.Domain.Conferences.Conference", null)
@@ -949,6 +1107,11 @@ namespace ConfHub.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("ConfHub.Domain.Registrations.Registration", b =>
                 {
                     b.Navigation("SessionInterests");
+                });
+
+            modelBuilder.Entity("ConfHub.Domain.Schedules.ScheduleVersion", b =>
+                {
+                    b.Navigation("Items");
                 });
 
             modelBuilder.Entity("ConfHub.Domain.Sessions.Session", b =>
