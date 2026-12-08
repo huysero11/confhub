@@ -93,6 +93,18 @@ Dùng kịch bản này làm chuẩn khi thiết kế màn hình và viết báo
   / hội nghị; mở đăng ký cần ≥ 1 loại vé + ≥ 1 phiên; hết hạn tính khi đọc (job ở T5.1); phiên quan tâm khóa khi đóng
   đăng ký; tên loại vé song ngữ; email chỉ khi được duyệt / bị từ chối; mã vé sinh khi duyệt.
 
+**Quyết định nhóm G5 — xếp lịch (D10, chốt 2026-12-03).** Đặc tả đủ: `docs/specs/g5-scheduling.md`.
+- Huy chốt: **công bố cần mọi phiên đã xếp + 0 vi phạm** (BR73); **phiên quan tâm mở lại sau khi công bố** (khóa từ lúc
+  đóng đăng ký tới lúc công bố — BR76); **email khi công bố**: lần đầu mọi người đã duyệt + diễn giả, công bố lại chỉ
+  người có phiên quan tâm / phiên trình bày bị dời (BR75); **kéo thả vào chỗ vi phạm vẫn lưu, tô đỏ, chặn công bố**
+  (BR70).
+- Claude chọn (Huy duyệt cùng đặc tả): chạy khi đã đóng đăng ký hoặc đã công bố; mặc định M4, trọng số 0,7 / 0,2 / 0,1,
+  chọn được ở tùy chọn nâng cao; mỗi lần chạy / xếp lại một bản mới (tối đa 10 bản nháp); chạy nền Hangfire, giao diện
+  hỏi trạng thái 2 giây; bản lịch **kiểm lại theo dữ liệu hiện tại khi đọc** (không lưu cờ "cần xếp lại"); vị trí lưu
+  theo `ConferenceDayId` + `StartTime`; bản công bố chỉ xem, đổi bằng "Xếp lại" (thuật toán T2.5) ra bản nháp mới; xóa
+  phòng / ngày → vị trí ở đó thành chưa xếp; job mỗi phút ghi `RegistrationClosed` / `Finished`, `Finished` chỉ xem;
+  một quyền `Schedule.Manage`; email qua `ScheduleChanged` → consumer phát một message cho mỗi người nhận.
+
 ## 4. Phân hệ dịch vụ đi kèm
 
 ### Hai loại hàng hóa — quy tắc tính khác nhau (dễ làm sai)

@@ -175,6 +175,33 @@ public sealed class Conference : BaseEntity, IAggregateRoot
         RegistrationCloseAt = new DateTime(wholeMinuteTicks, DateTimeKind.Utc);
     }
 
+    // ---------- XẾP LỊCH (G5) ----------
+    // BR62: chạy xếp lịch khi đầu vào đã khóa (đã đóng đăng ký) hoặc khi chạy lại sau công bố.
+    public void EnsureCanSchedule(DateTime nowUtc)
+    {
+        var status = GetStatus(nowUtc);
+        if (status != ConferenceStatus.RegistrationClosed && status != ConferenceStatus.Scheduled)
+        {
+            throw CreateInvalidStatusException();
+        }
+    }
+
+    // BR81: job định kỳ ghi lại trạng thái theo thời gian. Cần đã tải các ngày.
+    // Hạn đăng ký luôn trước ngày đầu (BR22) nên hội nghị đã qua ngày cuối chắc chắn đã qua hạn.
+    public void RefreshStatus(DateTime nowUtc, DateOnly today)
+    {
+        if (Status == ConferenceStatus.RegistrationOpen && nowUtc >= RegistrationCloseAt)
+        {
+            Status = ConferenceStatus.RegistrationClosed;
+        }
+
+        var canFinish = Status == ConferenceStatus.RegistrationClosed || Status == ConferenceStatus.Scheduled;
+        if (canFinish && _days.Count > 0 && LastDate() < today)
+        {
+            Status = ConferenceStatus.Finished;
+        }
+    }
+
     // ---------- NGÀY TỔ CHỨC ----------
     public ConferenceDay? FindDay(Guid dayId)
     {
@@ -363,5 +390,19 @@ public sealed class Conference : BaseEntity, IAggregateRoot
                 throw new DomainException(ConferenceErrorCodes.DayDateTaken, "The conference already has this date.");
             }
         }
+    }
+
+    private DateOnly LastDate()
+    {
+        var lastDate = DateOnly.MinValue;
+        foreach (var day in _days)
+        {
+            if (day.Date > lastDate)
+            {
+                lastDate = day.Date;
+            }
+        }
+
+        return lastDate;
     }
 }

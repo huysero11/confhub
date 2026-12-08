@@ -1,0 +1,45 @@
+@startuml g5-hd-lich-ca-nhan
+' Biểu đồ hoạt động UC18: lịch trình cá nhân, cảnh báo trùng giờ
+' Đặc tả: docs/specs/g5-scheduling.md mục 7, BR76, BR77, BR83, BR84
+!include _style.iuml
+
+|Người tham dự|
+start
+:Mở "Lịch của tôi" (từ trang đăng ký
+hoặc email công bố);
+|Hệ thống|
+if (Có đăng ký Pending / Approved / Waitlisted?) then (không)
+  :404;
+  stop
+else (có)
+endif
+:Lấy các phiên quan tâm của người đó;
+if (Hội nghị đã công bố lịch?) then (chưa)
+  |Người tham dự|
+  :Thấy danh sách phiên quan tâm không giờ
+  + "Chương trình chưa công bố";
+  stop
+else (rồi)
+endif
+|Hệ thống|
+:Ghép ngày, giờ, phòng theo bản Published;
+:Tìm các cặp phiên cùng ngày
+có khoảng thời gian giao nhau (BR84);
+|Người tham dự|
+:Xem lịch theo ngày; phiên trùng giờ tô vàng
+"Trùng giờ với «…»"; đầu trang đếm số cặp trùng;
+if (Hội nghị đã kết thúc?) then (rồi)
+  :Chỉ xem, sao khóa (BR82);
+  stop
+else (chưa)
+endif
+while (Còn cặp trùng và muốn bỏ bớt?) is (có)
+  :Bấm sao để bỏ một phiên;
+  |Hệ thống|
+  :Thay bộ phiên quan tâm (BR76),
+  tính lại các cặp trùng;
+  |Người tham dự|
+  :Cảnh báo cập nhật ngay;
+endwhile (không)
+stop
+@enduml

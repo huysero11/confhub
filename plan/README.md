@@ -5,10 +5,10 @@
 
 ## 0. Đang ở đâu
 
-- **Vừa xong:** T3.1 (BE hội nghị, ngày, khung nghỉ, phòng, track), T3.2 (BE phiên, lời mời diễn giả, giờ rảnh), T3.3 (FE Shell A: hội nghị, ngày, khung nghỉ, phòng), T3.6 (FE BTC: phiên, track, diễn giả), T3.4 (FE diễn giả: lời mời trình bày, tự khai giờ rảnh), T4.1 (BE loại vé, mở đăng ký, xem công khai), T4.4 (BE đăng ký, quan tâm, duyệt, danh sách chờ, email), T4.3 (FE BTC: vé, mở đăng ký, duyệt), T4.2 (FE người tham dự: tìm, chi tiết, đăng ký, đăng ký của tôi)
-- **Đang làm:** —
-- **Tiếp theo:** D10 (thiết kế G5 Xếp lịch: đặc tả UC15–UC19, biểu đồ, mockup) → T5.1
-- **Nhánh đang mở:** —
+- **Vừa xong:** T3.1 (BE hội nghị, ngày, khung nghỉ, phòng, track), T3.2 (BE phiên, lời mời diễn giả, giờ rảnh), T3.3 (FE Shell A: hội nghị, ngày, khung nghỉ, phòng), T3.6 (FE BTC: phiên, track, diễn giả), T3.4 (FE diễn giả: lời mời trình bày, tự khai giờ rảnh), T4.1 (BE loại vé, mở đăng ký, xem công khai), T4.4 (BE đăng ký, quan tâm, duyệt, danh sách chờ, email), T4.3 (FE BTC: vé, mở đăng ký, duyệt), T4.2 (FE người tham dự: tìm, chi tiết, đăng ký, đăng ký của tôi), T5.1 (BE chạy xếp lịch nền, xem bản lịch, job trạng thái hội nghị)
+- **Đang làm:** không có (T5.1 chờ Huy commit + merge)
+- **Tiếp theo:** T5.5 → T5.4 → T5.2 → T5.3 (T5.5 bắt đầu sau khi T5.1 vào `main`)
+- **Nhánh đang mở:** `task/T5.1-run-schedule`
 
 ## 1. Quy trình một task
 
@@ -100,7 +100,7 @@ Task thiết kế nhóm (D7–D14) chạy trước code; code của nhóm bắt 
 | D7  | Thiết kế G1 Tài khoản                  | D1, D2     | done       |
 | D8  | Thiết kế G3 Hội nghị, phiên            | D7         | done       |
 | D9  | Thiết kế G4 Đăng ký                    | D8         | done       |
-| D10 | Thiết kế G5 Xếp lịch                   | D9         | todo       |
+| D10 | Thiết kế G5 Xếp lịch                   | D9         | done       |
 | D11 | Thiết kế G6 Dịch vụ                    | D10        | todo       |
 | D12 | Thiết kế G7 Vận hành tại chỗ           | D11        | todo       |
 | D13 | Thiết kế G8 Hỏi đáp và AI              | D10        | todo       |
@@ -207,18 +207,23 @@ Task thiết kế nhóm (D7–D14) chạy trước code; code của nhóm bắt 
 
 #### G5 — Xếp lịch trong hệ thống (P1: UC15–UC19)
 
-| ID   | Việc                            | Phụ thuộc       | Trạng thái |
-|------|---------------------------------|-----------------|------------|
-| T5.1 | Job Hangfire chạy thuật toán    | D10, T2.3, T4.1 | todo       |
-| T5.2 | Lưới lịch kéo thả + công bố     | T5.1            | todo       |
-| T5.3 | Lịch cá nhân (UC18)             | T5.2            | todo       |
-| T5.4 | Xếp lại hạn chế xáo trộn (UC19) | T5.2            | todo       |
+| ID   | Việc                                         | Phụ thuộc       | Trạng thái |
+|------|----------------------------------------------|-----------------|------------|
+| T5.1 | BE: chạy xếp lịch nền, xem bản lịch          | D10, T2.6, T4.4 | done       |
+| T5.2 | FE Shell A: trang Lịch, thẻ Lịch             | T5.4            | todo       |
+| T5.3 | BE + FE Shell B: lịch của tôi, giờ công khai | T5.2            | todo       |
+| T5.4 | BE: xếp lại, `Finished` chỉ xem              | T5.5            | todo       |
+| T5.5 | BE: chỉnh tay, công bố, email lịch           | T5.1            | todo       |
 
 **Chi tiết:**
-- **T5.1** — Lưu ScheduleVersion + ScheduleItem, phiên chưa xếp kèm lý do.
-- **T5.2** — Kiểm ràng buộc tức thời + ghim + công bố + cache Redis.
-- **T5.3** — Lịch cá nhân + cảnh báo trùng giờ.
-- **T5.4** — Xếp lại + sự kiện ScheduleChanged.
+- Đặc tả nhóm: `docs/specs/g5-scheduling.md` (mục 16: lý do chia task). Thứ tự làm: T5.1 → T5.5 → T5.4 → T5.2 → T5.3.
+- **T5.1** — Đặc tả: `plan/tasks/T5.1.md`. Hangfire; `ScheduleVersion` + `ScheduleItem`; dựng bài toán từ CSDL (Guid ↔
+  int); job chạy M3 / M3R / M4; API danh sách, chạy, chi tiết (kiểm lại khi đọc), xóa bản; job trạng thái hội nghị;
+  xóa phòng / ngày chuyển vị trí về chưa xếp; quyền `Schedule.Manage`.
+- **T5.5** — Vị trí gợi ý, đặt / bỏ / ghim; công bố + `ScheduleChanged` → email từng người.
+- **T5.4** — Xếp lại (`Rescheduler`), chạy mới khi đã công bố; `Finished` chỉ xem (sửa handler G3 / G4).
+- **T5.2** — Lưới + `@dnd-kit/core`, hộp chạy / xếp lại / công bố, các bản, ngăn kéo phiên, thẻ Lịch, mục Lịch.
+- **T5.3** — Chương trình công khai có vị trí, lịch của tôi + trùng giờ, mở lại quan tâm, giờ ở lời mời.
 
 **— Hết P1 —**
 
@@ -567,3 +572,54 @@ Chỉ chia task khi P1–P4 xong.
   8,5 giây (giới hạn gói miễn phí 10 giây — nhóm sau cần cân nhắc). Dữ liệu mẫu cho ảnh: hội nghị "Hội nghị Công
   nghệ Xanh 2027" đã mở đăng ký tới 17:00 05/03/2027, 2 loại vé (Vé thường 3 vé, Vé sinh viên 1 vé), 5 đăng ký
   (attendee, supplier đã duyệt; staff bị từ chối; admin được đôn lên chờ duyệt; `t42.user1` danh sách chờ).
+- 2026-12-03 D10 → `review`. Huy chốt 4 điểm (ghi PROJECT.md mục 3): công bố cần mọi phiên đã xếp + 0 vi phạm; phiên
+  quan tâm mở lại sau khi công bố; email lần đầu cho mọi người đã duyệt + diễn giả, công bố lại chỉ người bị ảnh
+  hưởng; kéo thả vào chỗ vi phạm vẫn lưu, tô đỏ, chặn công bố. Viết `docs/specs/g5-scheduling.md` (BR62–BR85, đặc tả
+  UC15–UC19, 2 bảng trạng thái, 10 API BTC + 4 API bổ sung, 9 mã lỗi mới, quyền `Schedule.Manage`, sự kiện
+  `ScheduleChanged` → email từng người, chạy nền Hangfire) + 13 biểu đồ `g5-*.puml` (UC, ERD, 2 trạng thái, 5 hoạt
+  động, 4 tuần tự; render thử PlantUML 1.2025.4 không lỗi) + mockup `docs/ui/g5-scheduling.html` (trang Lịch 14 trạng
+  thái: lưới giờ × phòng, kéo thả ô xanh / đỏ, vi phạm, chạy, các bản, công bố, xếp lại; thẻ Lịch ở Tổng quan;
+  chương trình công khai theo ngày; lịch của tôi + trùng giờ; lời mời có giờ; sáng / tối, vi / en, khung điện thoại;
+  chạy thử Chrome không lỗi console). `erd.md` mục 4: `ScheduleItem` lưu `ConferenceDayId` + `StartTime` thay
+  `StartAt`, `UnplacedReason` JSON mã; `ScheduleVersion` thêm `Number`, `Method`, `PublishedAt`. Sửa chú thích G3 mục
+  14, G4 BR42 / BR48 / BR55 / BR57 trỏ sang G5. Đề xuất chia task (mục 16): T5.1 BE chạy + xem, **T5.5** BE chỉnh tay +
+  công bố + email, T5.4 BE xếp lại + dữ liệu đổi, T5.2 FE Shell A, T5.3 BE + FE lịch của tôi — chờ Huy duyệt trước khi
+  sửa bảng G5.
+- 2026-12-04 Huy duyệt D10 ("ok làm đi") → D10 `done`. Bảng G5 sửa theo đề xuất: T5.1 BE chạy + xem, **T5.5** (mới) BE
+  chỉnh tay + công bố + email, T5.4 BE xếp lại + `Finished` chỉ xem, T5.2 FE Shell A, T5.3 BE + FE lịch của tôi
+  (T5.2 đổi phụ thuộc T5.1 → T5.4, T5.3 → T5.2). Khi đặc tả T5.1 sửa spec G5: `Finished` chỉ do job ghi (không tính
+  khi đọc — cần ngày cuối); xóa phòng / ngày chuyển vị trí về chưa xếp làm ngay ở T5.1 (khóa ngoại NO ACTION sẽ chặn
+  xóa); BR82 dời sang T5.4. Tạo nhánh `task/T5.1-run-schedule` (từ `main`, mang theo tài liệu D10 chưa commit).
+- 2026-12-04 T5.1 → `spec` → `review`: viết `plan/tasks/T5.1.md` (không có quyết định nghiệp vụ mới — mọi điểm nghiệp
+  vụ đã chốt ở D10) rồi Claude code luôn. Domain `ScheduleVersion` / `ScheduleItem` (Id Guid v7, `ValueGeneratedNever`),
+  `Conference.EnsureCanSchedule` + `RefreshStatus`; Application `Schedules/` (chạy, job, chi tiết kiểm lại theo dữ liệu
+  hiện tại, danh sách, xóa, job trạng thái; `SchedulingModel` ánh xạ Guid ↔ int; Application tham chiếu
+  `ConfHub.Scheduling`); Infrastructure Hangfire (`BackgroundJobs:Enabled`, job không tự thử lại, lỗi → log + `Failed`
+  ở scope mới), 2 configuration (`ScheduleVersions.ConferenceId` NoAction, `ScheduleItems.SessionId` Cascade, phòng /
+  ngày NoAction), seed `Schedule.Manage`; xóa phòng / ngày chuyển vị trí lịch về chưa xếp; README thêm `/hangfire`;
+  test Application (4 lớp) + Api (`ScheduleApiTests`, hàng đợi giả). Chờ Huy chạy `scratch\t51-check.cmd` (thêm gói
+  Hangfire, build, migration `T5_1_Schedules`, test).
+- 2026-12-05 T5.1: `t51-check` lần 2 lỗi 2 analyzer (CA1711 tên kiểu kết thúc bằng `Queue` → `IScheduleRunQueue` đổi thành
+  `IScheduleRunDispatcher`, kéo theo `HangfireScheduleRunDispatcher`, `RecordingScheduleRunDispatcher`; CA1720
+  `UnplacedReasons.Single` → `FromCode`). Lần 3: build 0 cảnh báo, migration `T5_1_Schedules`, 2 test chưa theo code
+  mới (quyền Organizer thêm `Schedule.Manage`; test job trạng thái tua đồng hồ 31 ngày làm token hết hạn → đọc cột
+  `Status` trong CSDL thay vì gọi API). Lần 4: Application 321/321, Infrastructure 37/37, Api 119/119, model không đổi.
+- 2026-12-06 T5.1 → `ui-test`: thử thật trên trình duyệt tích hợp (`scratch\run-api.cmd`; Docker chưa bật nên RabbitMQ
+  lỗi — không ảnh hưởng G5) với hội nghị "Hội nghị thử T4.3" (thêm 2 phòng thử, đóng đăng ký ngay): còn mở đăng ký →
+  422; chạy `{}` → 202 + `Location`, bấm lần hai → 409; job ra `Draft` M4 2/2 phiên, 0 vi phạm (322 ms); M3 cũng ra
+  `Draft`; tổng trọng số ≠ 1 → 400 `WeightSum`; xóa phòng đang có phiên → 204, 2 phiên về chưa xếp `RoomRemoved`; xóa
+  bản → 204; `/hangfire` 11 job thành công, 0 lỗi, `conference-status` chạy mỗi phút. Để lại 1 bản `Draft` cho T5.2.
+  Viết mục 9 (8 nhóm theo use case, 71 mục). Gắn tag `ref/T5.1` rồi `reset --mixed`. T5.5 chờ T5.1 `done` (phụ thuộc).
+- 2026-12-07 T5.1 sửa theo góp ý của Huy (giá trị trả về không ai dùng, tên lệch nghĩa): `UnplaceRoom` / `UnplaceDay`,
+  `Conference.RefreshStatus`, `RefreshConferenceStatusesCommand` thôi trả số / `bool` (chỉ test dùng); đổi tên
+  `draftCount` → `draftOrFailedCount`, `trackList` / `tracks` → `tracks` / `trackResponses` (+ `dayResponses`,
+  `roomResponses`, `itemResponses`, `CreateItemResponses`), `SchedulingInput.Interests` → `InterestPairs`,
+  `SchedulingModel.Interests` → `InterestEntries` (+ biến dạng thư viện `schedulingDays`…), `objectiveWeights` /
+  `objectiveResult`, `childVersions`. Cập nhật mục 3, mục 9 T5.1. `t51-check`: build 0 cảnh báo, Application 321/321,
+  Infrastructure 37/37, Api 119/119, model không đổi. `Claude outputs/confhub-db.dbml` cập nhật tới `T5_1_Schedules`.
+- 2026-12-08 T5.1 → `done`: Huy xem hết 8 nhóm mục 9 (hỏi: `ScheduleWeights.Default` static, các bước `RunScheduleCommandHandler`
+  / `ExecuteScheduleRunCommandHandler` / `GetScheduleVersionQueryHandler`, Hangfire `Enqueue` và worker gọi
+  `ScheduleRunJob`, `SchedulingModel` đổi dữ liệu Guid ↔ số, dựng `SchedulingProblem` + Hungarian, FK NoAction khi xóa
+  phòng / ngày, job định kỳ `conference-status`, vì sao chạy nền và Hangfire thay vì RabbitMQ), không sửa code. Claude so
+  thư mục làm việc với `ref/T5.1`: chỉ khác phần đổi tên ngày 2026-12-07 → gắn lại `ref/T5.1` theo code mới. Huy commit +
+  merge `--no-ff` vào `main`.
