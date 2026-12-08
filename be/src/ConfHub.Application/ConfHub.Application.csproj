@@ -2,6 +2,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\ConfHub.Domain\ConfHub.Domain.csproj" />
+    <ProjectReference Include="..\ConfHub.Scheduling\ConfHub.Scheduling.csproj" />
   </ItemGroup>
 
   <ItemGroup>

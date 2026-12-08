@@ -148,29 +148,35 @@ Kiểu dữ liệu: **Guid** (khóa), **chuỗi**, **số nguyên**, **số th�
 
 ## 4. Xếp lịch (P1 — 2 bảng)
 
-**ScheduleVersion** — một phiên bản lịch (mỗi lần chạy)
+> D10 (2026-12-03): vị trí lưu theo `ConferenceDayId` + `StartTime` (thay `StartAt`), lý do chưa xếp là JSON mã; thêm `Number`, `Method`, `PublishedAt`. Chi tiết G5: `docs/specs/g5-scheduling.md`.
+
+**ScheduleVersion** — một phiên bản lịch (mỗi lần chạy / xếp lại)
 | Cột | Kiểu | Mô tả |
 |---|---|---|
 | ConferenceId | FK | |
-| BaseVersionId | FK → ScheduleVersion, null | Khác null = lần **xếp lại**: bản đã công bố làm gốc để phạt xáo trộn |
+| Number | số nguyên | Số thứ tự bản trong hội nghị (Bản 1, 2…); unique (ConferenceId, Number) (D10) |
+| BaseVersionId | FK → ScheduleVersion, null | Khác null = lần **xếp lại**: bản gốc để phạt xáo trộn |
+| Method | enum | `LocalSearch` (M3) · `Restart` (M3R) · `Annealing` (M4) · `Reschedule` (D10) |
 | W1, W2, W3 | số thực | Trọng số dùng cho lần chạy này (phục vụ phân tích độ nhạy) |
-| Status | enum | `Running` · `Failed` · `Draft` · `Published` · `Superseded`. Mỗi hội nghị chỉ 1 bản `Published` |
-| DurationMs | số nguyên | Thời gian chạy |
-| ConflictCount | số nguyên | **C** — lượt xung đột nguyện vọng |
+| Status | enum | `Running` · `Failed` · `Draft` · `Published` · `Superseded`. Mỗi hội nghị tối đa 1 bản `Published` và 1 bản `Running` (unique có lọc) |
+| PublishedAt | thời điểm, null | Lúc công bố (D10) |
+| DurationMs | số nguyên | Thời gian chạy thuật toán |
+| ConflictCount | số nguyên | **C** — lượt xung đột nguyện vọng (lúc lưu gần nhất) |
 | LoadStdDev | số thực | **B** — độ lệch tải |
 | WastedSeats | số nguyên | **S** — sức chứa lãng phí |
 | Objective | số thực | **f** sau chuẩn hóa |
 
-> Số phiên đã xếp, số phiên bị xáo trộn: đếm từ ScheduleItem, không lưu. Ma trận W: tính từ SessionInterest mỗi lần chạy.
+> Số phiên đã xếp, số phiên bị xáo trộn, vi phạm: tính từ ScheduleItem khi đọc, không lưu. Ma trận W: tính từ SessionInterest (đăng ký `Approved`) mỗi lần chạy / kiểm lại.
 
 **ScheduleItem** — vị trí một phiên trong phiên bản
 | Cột | Kiểu | Mô tả |
 |---|---|---|
 | VersionId, SessionId | FK | Unique (VersionId, SessionId) |
-| RoomId | FK, null | Phòng được gán |
-| StartAt | thời điểm, null | Giờ bắt đầu (giờ kết thúc = StartAt + thời lượng). **Null = chưa xếp được** |
-| UnscheduledReason | chuỗi, null | vd "Diễn giả kín lịch" |
-| IsLocked | logic | BTC ghim; thuật toán không được dời |
+| ConferenceDayId | FK, null | Ngày — vị trí đi theo ngày khi BTC đổi ngày tháng (D10, thay `StartAt`) |
+| StartTime | giờ, null | Giờ bắt đầu (giờ địa phương); kết thúc = StartTime + thời lượng |
+| RoomId | FK, null | Phòng. Ba cột ngày / giờ / phòng cùng null (**chưa xếp**) hoặc cùng có |
+| UnplacedReason | chuỗi (JSON), null | Mã → số mốc bị chặn, vd `{"H1":6,"H5":30}`; `RoomRemoved` / `DayRemoved` khi xóa phòng / ngày (D10) |
+| IsLocked | logic | BTC ghim; thuật toán xếp lại không được dời / đổi phòng |
 
 ---
 

@@ -1,0 +1,56 @@
+@startuml g5-hd-chinh-sua-lich
+' Biểu đồ hoạt động UC16: xem và chỉnh sửa lịch đề xuất (kéo thả)
+' Đặc tả: docs/specs/g5-scheduling.md mục 5, BR68–BR72
+!include _style.iuml
+
+|Ban tổ chức|
+start
+:Mở trang Lịch, chọn một bản;
+|Hệ thống|
+:Dựng lại bài toán theo dữ liệu hiện tại,
+kiểm H1–H5, tính lại chỉ số (BR68);
+|Ban tổ chức|
+:Xem lưới theo ngày (giờ × phòng),
+dải chỉ số, cột "Chưa xếp";
+if (Bản là Draft?) then (không)
+  :Chỉ xem — muốn đổi thì
+  "Xếp lại" ra bản nháp mới (BR69, UC19);
+  stop
+else (có)
+endif
+while (Muốn chỉnh?) is (có)
+  |Ban tổ chức|
+  if (Thao tác?) then (kéo phiên)
+    |Hệ thống|
+    :Tính vị trí gợi ý: mỗi mốc × phòng
+    kèm mã vi phạm (BR71);
+    |Ban tổ chức|
+    :Thấy ô xanh (hợp lệ) / đỏ (vi phạm);
+    :Thả vào một ô;
+    |Hệ thống|
+    if (Vị trí vẽ được trên lưới?
+    (ngày, phòng của hội nghị, trong giờ ngày,
+    không bắt đầu trong khung nghỉ — BR70)) then (có)
+      :Lưu vị trí mới
+      (kể cả khi vi phạm — Huy chốt);
+    else (không)
+      :Báo lỗi 400, giữ vị trí cũ;
+    endif
+  elseif () then (kéo ra "Chưa xếp")
+    |Hệ thống|
+    :Bỏ ngày, giờ, phòng của phiên (BR72);
+  else (ghim / bỏ ghim)
+    |Hệ thống|
+    :Đổi cờ ghim (chỉ phiên đã xếp);
+  endif
+  |Hệ thống|
+  :Kiểm lại cả bản, lưu chỉ số mới;
+  |Ban tổ chức|
+  :Thấy lưới vẽ lại; phiên vi phạm viền đỏ
+  kèm lý do; dải chỉ số cập nhật;
+endwhile (xong)
+|Ban tổ chức|
+:Công bố (UC17) khi mọi phiên đã xếp
+và không còn vi phạm;
+stop
+@enduml

@@ -1,0 +1,30 @@
+@startuml g5-trang-thai-ban-lich
+' ScheduleVersion.Status. Đặc tả: docs/specs/g5-scheduling.md mục 2, BR65, BR66, BR69, BR74
+!include _style.iuml
+hide empty description
+
+state "Đang chạy\n(Running)" as Running
+state "Lỗi\n(Failed)" as Failed
+state "Nháp\n(Draft)" as Draft
+state "Đang công bố\n(Published)" as Published
+state "Đã thay thế\n(Superseded)" as Superseded
+
+[*] --> Running : BTC chạy xếp lịch (UC15)\nhoặc xếp lại (UC19)
+Running --> Draft : Job chạy xong:\nlưu vị trí + chỉ số
+Running --> Failed : Lỗi, hoặc quá 10 phút\n(BR65)
+Draft --> Draft : Chỉnh tay (UC16):\nđặt / bỏ xếp / ghim
+Draft --> Published : Công bố (UC17)\n[mọi phiên đã xếp,\n0 vi phạm — BR73]
+Published --> Superseded : Bản khác được công bố
+Draft --> [*] : Xóa
+Failed --> [*] : Xóa
+
+note right of Published
+  Mỗi hội nghị tối đa 1 bản Published.
+  Không sửa, không xóa: muốn đổi thì
+  "Xếp lại" ra bản nháp mới (BR69, BR79)
+end note
+note right of Superseded
+  Lịch sử chương trình đã gửi
+  người tham dự — chỉ xem
+end note
+@enduml

@@ -549,7 +549,7 @@ màn diễn giả thuộc **Shell B**.
 - **G4 (D9):** mở / đóng đăng ký và điều kiện chuyển trạng thái; hội nghị `Draft` không hiện công khai; sửa / xóa phiên
   đã có người đánh dấu quan tâm (UC13).
 - **G5 (D10):** sửa phòng, ngày, phiên, lời mời, giờ rảnh khi đã có lịch / lịch đã công bố → đánh dấu lịch cần xếp lại
-  (UC19); xóa phòng đang được xếp phiên.
+  (UC19); xóa phòng đang được xếp phiên. → Đã chốt ở `g5-scheduling.md` BR78, BR82.
 - **G6 (D11):** thiết bị sẵn có tại phòng, danh mục dịch vụ, suất phục vụ trong khung nghỉ.
 - **G8 (D13):** slide + tóm tắt của từng diễn giả (UC33, UC34).
 

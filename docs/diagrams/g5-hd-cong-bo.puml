@@ -1,0 +1,44 @@
+@startuml g5-hd-cong-bo
+' Biểu đồ hoạt động UC17: công bố chương trình, gửi email
+' Đặc tả: docs/specs/g5-scheduling.md mục 6, 9, BR73–BR75
+!include _style.iuml
+
+|Ban tổ chức|
+start
+:Đang xem bản nháp, bấm "Công bố";
+|Hệ thống|
+:Kiểm lại bản theo dữ liệu hiện tại (BR68);
+|Ban tổ chức|
+:Xem hộp xác nhận: số phiên đã xếp, số vi phạm,
+số người sẽ nhận email;
+if (Mọi phiên đã xếp và 0 vi phạm? (BR73)) then (không)
+  :Nút "Công bố" tắt; bấm lý do
+  để tới phiên cần sửa (UC16);
+  stop
+else (có)
+endif
+:Bấm "Công bố";
+|Hệ thống|
+:Kiểm lại BR73 (dữ liệu có thể vừa đổi);
+:Bản → **Published**, bản công bố trước → **Superseded**;
+:Hội nghị → **Scheduled**;
+:Ghi sự kiện ScheduleChanged vào outbox
+(cùng giao dịch — BR74);
+|Ban tổ chức|
+:Thấy "Đã công bố Bản 3";
+|Consumer|
+:Nhận ScheduleChangedMessage;
+if (Có bản công bố trước đó?) then (không — lần đầu)
+  :Người nhận = mọi đăng ký Approved
+  + mọi diễn giả Accepted;
+else (có — công bố lại)
+  :So bản mới với bản cũ → phiên bị đổi vị trí;
+  :Người nhận = người Approved quan tâm phiên bị đổi
+  + diễn giả Accepted của phiên bị đổi (BR75);
+endif
+:Gộp theo người, phát một
+SendScheduleEmailMessage cho mỗi người;
+:Consumer email: bản còn Published
+thì gửi email song ngữ;
+stop
+@enduml

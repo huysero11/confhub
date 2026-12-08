@@ -1,0 +1,104 @@
+@startuml g5-erd-xep-lich
+' ERD nhóm Xếp lịch (2 bảng mới + Conference, ConferenceDay, Room, Session của G3).
+' Nguồn: docs/design/erd.md mục 4. Đặc tả: docs/specs/g5-scheduling.md mục 2.
+
+skinparam defaultFontName "Times New Roman"
+skinparam nodesep 40
+skinparam ranksep 60
+skinparam shadowing false
+skinparam class {
+  BackgroundColor White
+  BorderColor #0E5A62
+  ArrowColor #5E6E75
+  HeaderBackgroundColor #E3EFF0
+}
+hide circle
+hide methods
+hide stereotypes
+skinparam linetype polyline
+
+entity Conference {
+  * Id : uniqueidentifier <<PK>>
+  --
+  * Status : nvarchar
+  ...
+}
+
+entity ConferenceDay {
+  * Id : uniqueidentifier <<PK>>
+  --
+  * ConferenceId : uniqueidentifier <<FK>>
+  * Date : date
+  * StartTime : time
+  * EndTime : time
+}
+
+entity Room {
+  * Id : uniqueidentifier <<PK>>
+  --
+  * ConferenceId : uniqueidentifier <<FK>>
+  * Name : nvarchar
+  * Capacity : int
+}
+
+entity Session {
+  * Id : uniqueidentifier <<PK>>
+  --
+  * ConferenceId : uniqueidentifier <<FK>>
+  * DurationMinutes : int
+  ExpectedSize : int
+  ...
+}
+
+package "Xếp lịch" {
+  entity ScheduleVersion {
+    * Id : uniqueidentifier <<PK>>
+    --
+    * ConferenceId : uniqueidentifier <<FK>>
+    * Number : int
+    BaseVersionId : uniqueidentifier <<FK>>
+    * Method : nvarchar
+    * W1 : float
+    * W2 : float
+    * W3 : float
+    * Status : nvarchar
+    PublishedAt : datetime2 (UTC)
+    DurationMs : int
+    ConflictCount : int
+    LoadStdDev : float
+    WastedSeats : int
+    Objective : float
+    * CreatedAt : datetime2
+    UQ (ConferenceId, Number)
+    UQ (ConferenceId) khi Status = Published
+    UQ (ConferenceId) khi Status = Running
+  }
+  entity ScheduleItem {
+    * Id : uniqueidentifier <<PK>>
+    --
+    * VersionId : uniqueidentifier <<FK>>
+    * SessionId : uniqueidentifier <<FK>>
+    ConferenceDayId : uniqueidentifier <<FK>>
+    StartTime : time
+    RoomId : uniqueidentifier <<FK>>
+    * IsLocked : bit
+    UnplacedReason : nvarchar (JSON)
+    * CreatedAt : datetime2
+    UQ (VersionId, SessionId)
+  }
+}
+
+Conference ||--o{ ConferenceDay
+Conference ||--o{ Room
+Conference ||--o{ Session
+Conference ||--o{ ScheduleVersion
+ScheduleVersion |o--o{ ScheduleVersion : "bản gốc\n(xếp lại)"
+ScheduleVersion ||--o{ ScheduleItem : "vị trí"
+Session ||--o{ ScheduleItem
+ConferenceDay |o--o{ ScheduleItem : "ngày"
+Room |o--o{ ScheduleItem : "phòng"
+note bottom of ScheduleItem
+  ConferenceDayId, StartTime, RoomId
+  cùng null (chưa xếp) hoặc cùng có
+end note
+@enduml

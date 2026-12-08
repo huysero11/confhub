@@ -1,5 +1,6 @@
-// ConfHub — các bảng hiện có trong CSDL (sau migration T3_2_Sessions)
+// ConfHub — các bảng hiện có trong CSDL (sau migration T5_1_Schedules)
 // Sinh từ ConfHubDbContextModelSnapshot.cs. Mọi bảng nghiệp vụ có CreatedAt (AuditInterceptor tự gán).
+// Không vẽ: các bảng schema HangFire (Hangfire tự tạo khi API khởi động — hàng đợi job, T5.1).
 
 Project ConfHub {
   database_type: 'SQLServer'
@@ -11,7 +12,8 @@ Table Roles {
   Id uniqueidentifier [pk]
   Code nvarchar(30) [not null, unique, note: 'Attendee | Organizer | Supplier | Staff | Admin']
   Name nvarchar(100) [not null]
-  Permissions nvarchar(max) [not null, note: 'JSON mảng quyền. Organizer: Conference.Manage, Room.Manage, Session.Manage, Speaker.Manage']
+  Permissions nvarchar(max) [not null, note: '''JSON mảng quyền. Organizer: Conference.Manage, Room.Manage, Session.Manage, Speaker.Manage,
+Ticket.Manage, Registration.Manage, Schedule.Manage''']
   CreatedAt datetime2 [not null]
 }
 
@@ -57,7 +59,8 @@ Table Conferences {
   Venue nvarchar(300) [not null]
   RegistrationCloseAt datetime2 [not null, note: 'UTC']
   RequireApproval bit [not null]
-  Status nvarchar(30) [not null, note: 'Draft ở G3']
+  Status nvarchar(30) [not null, note: '''Draft | RegistrationOpen | RegistrationClosed | Scheduled | Finished.
+Job mỗi phút ghi RegistrationClosed khi tới hạn, Finished khi qua ngày cuối (BR81)''']
   CreatedAt datetime2 [not null]
 
   Indexes {
@@ -164,6 +167,106 @@ Table SpeakerAvailabilities {
   }
 }
 
+// ---------- VÉ, ĐĂNG KÝ (T4.1, T4.4) ----------
+
+Table TicketTypes {
+  Id uniqueidentifier [pk]
+  ConferenceId uniqueidentifier [not null]
+  NameVi nvarchar(100) [not null]
+  NameEn nvarchar(100) [not null]
+  Price "decimal(12,0)" [not null, note: '0 = miễn phí; khóa khi đã có đăng ký']
+  Quota int [not null, note: '1–10 000; không nhỏ hơn HeldCount']
+  HeldCount int [not null, note: 'Số chỗ đang giữ (Approved + Pending). Concurrency token: giành chỗ cuối → 409']
+  CreatedAt datetime2 [not null]
+
+  Indexes {
+    (ConferenceId, NameVi) [unique]
+  }
+}
+
+Table Registrations {
+  Id uniqueidentifier [pk]
+  ConferenceId uniqueidentifier [not null]
+  UserId uniqueidentifier [not null]
+  TicketTypeId uniqueidentifier [not null]
+  Status nvarchar(20) [not null, note: 'Pending | Approved | Waitlisted | Rejected | Cancelled (G9)']
+  DietType nvarchar(20) [not null, note: 'Regular | Vegetarian']
+  AllergyFlags int [not null, note: 'Cờ bit: 1 hải sản, 2 đậu phộng, 4 sữa, 8 gluten']
+  TicketCode nvarchar(32) [note: 'Sinh khi được duyệt']
+  CreatedAt datetime2 [not null, note: 'Thứ tự danh sách chờ']
+
+  Indexes {
+    (ConferenceId, UserId) [unique, note: 'Mỗi người 1 đăng ký mỗi hội nghị']
+    TicketCode [unique, note: 'lọc TicketCode IS NOT NULL']
+    UserId
+    (TicketTypeId, Status, CreatedAt) [note: 'Tìm người chờ lâu nhất']
+  }
+}
+
+Table SessionInterests {
+  Id uniqueidentifier [pk]
+  RegistrationId uniqueidentifier [not null]
+  SessionId uniqueidentifier [not null]
+  CreatedAt datetime2 [not null]
+
+  Note: 'Đầu vào ma trận W của thuật toán — chỉ tính đăng ký Approved (BR56)'
+
+  Indexes {
+    (RegistrationId, SessionId) [unique]
+    SessionId
+  }
+}
+
+// ---------- XẾP LỊCH (T5.1) ----------
+
+Table ScheduleVersions {
+  Id uniqueidentifier [pk, note: 'Guid v7 tự cấp trong Domain (đưa vào hàng đợi ngay sau khi lưu)']
+  ConferenceId uniqueidentifier [not null]
+  Number int [not null, note: 'Bản 1, 2, … trong hội nghị']
+  BaseVersionId uniqueidentifier [note: 'Bản gốc của lần xếp lại (T5.4)']
+  Method nvarchar(20) [not null, note: 'LocalSearch (M3) | Restart (M3R) | Annealing (M4) | Reschedule']
+  Status nvarchar(20) [not null, note: '''Running | Failed | Draft | Published | Superseded.
+Running quá 10 phút coi là Failed (BR65)''']
+  W1 float [not null, note: 'Trọng số xung đột nguyện vọng (mặc định 0,7)']
+  W2 float [not null, note: 'Trọng số cân bằng tải (0,2)']
+  W3 float [not null, note: 'Trọng số lãng phí sức chứa (0,1)']
+  PublishedAt datetime2 [note: 'UTC; T5.5 ghi']
+  DurationMs int [note: 'null tới khi chạy xong']
+  ConflictCount int [note: 'C lúc lưu']
+  LoadStdDev float [note: 'B lúc lưu']
+  WastedSeats int [note: 'S lúc lưu']
+  Objective float [note: 'f lúc lưu']
+  CreatedAt datetime2 [not null]
+
+  Indexes {
+    (ConferenceId, Number) [unique]
+    ConferenceId [unique, name: 'IX_ScheduleVersions_OnePublished', note: 'lọc Status = Published']
+    ConferenceId [unique, name: 'IX_ScheduleVersions_OneRunning', note: 'lọc Status = Running']
+    BaseVersionId
+  }
+}
+
+Table ScheduleItems {
+  Id uniqueidentifier [pk, note: 'Guid v7 tự cấp trong Domain']
+  VersionId uniqueidentifier [not null]
+  SessionId uniqueidentifier [not null]
+  ConferenceDayId uniqueidentifier [note: 'null = chưa xếp']
+  StartTime "time(0)" [note: 'null = chưa xếp']
+  RoomId uniqueidentifier [note: 'null = chưa xếp']
+  IsLocked bit [not null, note: 'Ghim (T5.5)']
+  UnplacedReason nvarchar(200) [note: 'JSON mã → số mốc bị chặn, vd {"H1":6,"H5":30} hoặc {"RoomRemoved":1}']
+  CreatedAt datetime2 [not null]
+
+  Note: 'Ngày, giờ, phòng cùng có (đã xếp) hoặc cùng null (chưa xếp, kèm lý do)'
+
+  Indexes {
+    (VersionId, SessionId) [unique]
+    SessionId
+    ConferenceDayId
+    RoomId
+  }
+}
+
 // ---------- OUTBOX MASSTRANSIT (T0.4, bảng do thư viện tạo) ----------
 
 Table OutboxState {
@@ -247,6 +350,25 @@ Ref: SessionSpeakers.SessionId > Sessions.Id [delete: cascade]
 Ref: SessionSpeakers.SpeakerId > Users.Id [delete: restrict]
 Ref: SpeakerAvailabilities.ConferenceDayId > ConferenceDays.Id [delete: cascade]
 Ref: SpeakerAvailabilities.SpeakerId > Users.Id [delete: restrict]
+
+Ref: TicketTypes.ConferenceId > Conferences.Id [delete: cascade]
+Ref: Registrations.ConferenceId > Conferences.Id [delete: cascade]
+// NoAction: tránh 2 đường cascade từ Conferences; xóa loại vé đã có đăng ký → 409 TicketTypeInUse
+Ref: Registrations.TicketTypeId > TicketTypes.Id [delete: no action]
+Ref: Registrations.UserId > Users.Id [delete: restrict]
+// ClientCascade: CSDL NO ACTION, EF tự xóa dấu quan tâm khi xóa đăng ký đã tải
+Ref: SessionInterests.RegistrationId > Registrations.Id [delete: no action]
+Ref: SessionInterests.SessionId > Sessions.Id [delete: cascade]
+
+// NoAction: Conferences → Sessions → ScheduleItems đã là đường cascade; hội nghị có bản lịch không còn Draft (BR24)
+Ref: ScheduleVersions.ConferenceId > Conferences.Id [delete: no action]
+Ref: ScheduleVersions.BaseVersionId > ScheduleVersions.Id [delete: no action]
+Ref: ScheduleItems.VersionId > ScheduleVersions.Id [delete: cascade]
+// Xóa phiên → mất vị trí của phiên ở mọi bản (BR78)
+Ref: ScheduleItems.SessionId > Sessions.Id [delete: cascade]
+// NoAction: handler xóa phòng / ngày chuyển vị trí về chưa xếp trước (BR78)
+Ref: ScheduleItems.ConferenceDayId > ConferenceDays.Id [delete: no action]
+Ref: ScheduleItems.RoomId > Rooms.Id [delete: no action]
 
 Ref: OutboxMessage.OutboxId > OutboxState.OutboxId
 Ref: OutboxMessage.(InboxMessageId, InboxConsumerId) > InboxState.(MessageId, ConsumerId)

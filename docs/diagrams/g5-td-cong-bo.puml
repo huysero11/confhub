@@ -1,0 +1,46 @@
+@startuml g5-td-cong-bo
+' Biểu đồ tuần tự UC17: công bố, outbox, consumer tìm người nhận, email từng người
+' Đặc tả: docs/specs/g5-scheduling.md mục 6, 9, 11, BR73–BR75
+!include _style.iuml
+autonumber
+
+actor "Ban tổ chức" as U
+participant "Giao diện" as FE
+participant "API" as API
+participant "Handler" as H
+database "SQL Server" as DB
+queue "RabbitMQ" as MQ
+participant "Consumer\nScheduleChanged" as N
+participant "Consumer\ngửi email" as C
+
+U -> FE : Bấm "Công bố" ở Bản 3
+FE -> API : POST .../schedule-versions/{v}/publish
+API -> H : PublishScheduleCommand
+H -> DB : Bản, hội nghị, dữ liệu hiện tại
+H -> H : Kiểm lại: mọi phiên đã xếp, 0 vi phạm (BR73)
+alt còn phiên chưa xếp / còn vi phạm
+  API --> FE : 422 UnplacedSessions / ScheduleHasViolations
+else đủ điều kiện
+  H -> H : version.Publish() → Published,\nbản cũ.Supersede(), conference → Scheduled,\nsự kiện SchedulePublished
+  H -> DB : Lưu + ScheduleChangedMessage vào outbox\n(một giao dịch — BR74)
+  API --> FE : 200 { conferenceStatus: "Scheduled", recipientCount }
+  FE --> U : "Đã công bố Bản 3"
+end
+
+== Chạy nền ==
+DB -> MQ : Outbox chuyển ScheduleChangedMessage\n{ ConferenceId, VersionId, PreviousVersionId }
+MQ -> N : ScheduleChangedMessage
+alt PreviousVersionId = null (lần đầu)
+  N -> DB : Người Approved + diễn giả Accepted
+else công bố lại
+  N -> DB : Vị trí bản cũ và bản mới → phiên bị đổi
+  N -> DB : Người Approved quan tâm phiên bị đổi\n+ diễn giả Accepted của phiên bị đổi
+end
+loop mỗi người nhận (đã gộp)
+  N -> MQ : SendScheduleEmailMessage { VersionId, PreviousVersionId, UserId }
+end
+note right of MQ : G6 (T6.4) thêm consumer\ntính lại đơn hàng thuê
+MQ -> C : SendScheduleEmailMessage
+C -> DB : Bản còn Published? phiên của người đó
+C -> C : Gửi email song ngữ\n(lỗi → MassTransit thử lại riêng email này)
+@enduml

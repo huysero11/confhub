@@ -1,6 +1,7 @@
 using ConfHub.Application.Accounts;
 using ConfHub.Application.Common.Behaviors;
 using ConfHub.Application.Registrations;
+using ConfHub.Application.Schedules;
 using ConfHub.Application.Speakers;
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
@@ -24,6 +25,7 @@ public static class DependencyInjection
         services.AddScoped<SessionIssuer>();
         services.AddScoped<SpeakerAvailabilityService>();
         services.AddScoped<WaitlistPromoter>();
+        services.AddScoped<SchedulingInputLoader>();
 
         return services;
     }

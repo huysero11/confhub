@@ -1,0 +1,52 @@
+@startuml g5-td-chay-xep-lich
+' Biểu đồ tuần tự UC15: chạy xếp lịch nền bằng Hangfire, giao diện hỏi trạng thái
+' Đặc tả: docs/specs/g5-scheduling.md mục 4, 9, BR62–BR65
+!include _style.iuml
+autonumber
+
+actor "Ban tổ chức" as U
+participant "Giao diện\n(React)" as FE
+participant "API\n(Controller)" as API
+participant "Handler\n(MediatR)" as H
+database "SQL Server" as DB
+queue "Hangfire" as HF
+participant "Job xếp lịch" as J
+participant "ConfHub.Scheduling\n(thư viện G2)" as LIB
+
+== Bấm chạy ==
+U -> FE : "Chạy xếp lịch" (M4, 0,7 / 0,2 / 0,1)
+FE -> API : POST .../conferences/{id}/schedule-versions\n{ method: "Annealing", weights }
+note right of API : [MustHavePermission(Schedule.Manage)]
+API -> H : RunScheduleCommand
+H -> DB : Hội nghị của người gọi? (BR16)\ntrạng thái hiệu lực, số phòng, số phiên,\ncó bản Running? số bản nháp? (BR62)
+H -> DB : Thêm ScheduleVersion { Number = 4, Status = Running }
+H -> HF : Enqueue RunScheduleJob(versionId)
+API --> FE : 202 { id, number: 4, status: "Running" }
+FE --> U : "Đang xếp lịch Bản 4…"
+
+== Chạy nền ==
+HF -> J : Run(versionId)
+J -> DB : Ngày + khung nghỉ, phòng, phiên,\nlời mời Accepted, giờ rảnh,\nquan tâm của đăng ký Approved (BR63)
+J -> J : SchedulingProblemBuilder:\nGuid → int, giờ → phút
+J -> LIB : new SchedulingProblem(...)\n(mốc 15 phút, ma trận W)
+J -> LIB : AnnealingScheduler.Run()
+LIB --> J : Schedule + UnplacedSessions
+J -> LIB : ObjectiveCalculator.Evaluate(schedule)
+LIB --> J : C = 5, B, S, f
+J -> DB : Thêm ScheduleItem từng phiên (int → Guid;\nchưa xếp: UnplacedReason JSON),\nchỉ số, DurationMs, Status = Draft
+alt lỗi / ngoại lệ
+  J -> DB : Status = Failed (ghi log Seq)
+end
+
+== Hỏi trạng thái ==
+loop mỗi 2 giây khi status = Running
+  FE -> API : GET .../schedule-versions/{v}
+  API --> FE : { status: "Running" }
+end
+FE -> API : GET .../schedule-versions/{v}
+API -> H : GetScheduleVersionQuery
+H -> DB : Bản + vị trí + dữ liệu hiện tại
+H -> LIB : ConstraintChecker.Validate,\nMetricsCalculator.Calculate (BR68)
+API --> FE : 200 { items, violations, metrics, ... }
+FE --> U : Lưới lịch + "5 lượt xung đột · 0 vi phạm · 11/12 phiên"
+@enduml
