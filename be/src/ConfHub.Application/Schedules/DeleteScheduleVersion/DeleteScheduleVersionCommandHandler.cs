@@ -1,4 +1,3 @@
-using ConfHub.Application.Common.Exceptions;
 using ConfHub.Application.Common.Persistence;
 using ConfHub.Application.Common.Security;
 using ConfHub.Application.Common.Time;
@@ -25,10 +24,7 @@ public sealed class DeleteScheduleVersionCommandHandler(
         conference = ConferenceAccess.EnsureOwned(conference, request.ConferenceId, userId);
 
         var version = await versionRepository.GetByIdAsync(request.VersionId, cancellationToken);
-        if (version is null || version.ConferenceId != conference.Id)
-        {
-            throw new NotFoundException(nameof(ScheduleVersion), request.VersionId);
-        }
+        version = ScheduleVersionAccess.EnsureInConference(version, conference.Id, request.VersionId);
 
         version.EnsureDeletable(venueClock.UtcNow);
 

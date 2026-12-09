@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Net;
+using System.Text;
 using ConfHub.Application.Common.Email;
 using MailKit.Net.Smtp;
 using MailKit.Security;
@@ -165,6 +166,109 @@ public sealed class SmtpEmailSender(
         var subject = $"Đăng ký chưa được chấp nhận / Registration not accepted: {rejection.ConferenceNameEn}";
 
         return SendAsync(rejection.Email, rejection.FullName, subject, body, cancellationToken);
+    }
+
+    // BR75: một email mỗi người, gộp vai người tham dự (link "Lịch của tôi") và diễn giả (phiên mình trình bày).
+    public Task SendScheduleEmailAsync(ScheduleEmail schedule, CancellationToken cancellationToken)
+    {
+        var baseUrl = frontendOptions.Value.BaseUrl.TrimEnd('/');
+        var agendaLink = baseUrl + "/me/registrations/" + schedule.ConferenceId + "/agenda";
+        var speakingLink = baseUrl + "/me/speaking";
+
+        var body = BuildSchedulePart(schedule, true, agendaLink, speakingLink)
+            + "<hr>"
+            + BuildSchedulePart(schedule, false, agendaLink, speakingLink);
+
+        var subject = $"Chương trình có thay đổi / Programme updated: {schedule.ConferenceNameEn}";
+        if (schedule.IsFirstPublish)
+        {
+            subject = $"Chương trình đã công bố / Programme published: {schedule.ConferenceNameEn}";
+        }
+
+        return SendAsync(schedule.Email, schedule.FullName, subject, body, cancellationToken);
+    }
+
+    // ---------- EMAIL LỊCH: HELPER ----------
+    // Helper của SendScheduleEmailAsync (cùng lớp): nội dung bằng một ngôn ngữ.
+    private static string BuildSchedulePart(ScheduleEmail schedule, bool isVietnamese, string agendaLink, string speakingLink)
+    {
+        var encodedName = WebUtility.HtmlEncode(schedule.FullName);
+        var encodedConference = WebUtility.HtmlEncode(isVietnamese ? schedule.ConferenceNameVi : schedule.ConferenceNameEn);
+        var html = new StringBuilder();
+        html.Append(isVietnamese ? $"<p>Xin chào {encodedName},</p>" : $"<p>Hello {encodedName},</p>");
+
+        if (schedule.IsFirstPublish)
+        {
+            html.Append(isVietnamese
+                ? $"<p>Chương trình hội nghị <b>{encodedConference}</b> đã được công bố.</p>"
+                : $"<p>The programme of <b>{encodedConference}</b> has been published.</p>");
+            if (schedule.Sessions.Count > 0)
+            {
+                html.Append(isVietnamese ? "<p>Phiên bạn trình bày:</p>" : "<p>Sessions you are presenting:</p>");
+            }
+        }
+        else
+        {
+            html.Append(isVietnamese
+                ? $"<p>Chương trình hội nghị <b>{encodedConference}</b> có thay đổi ở các phiên của bạn:</p>"
+                : $"<p>The programme of <b>{encodedConference}</b> has changed for your sessions:</p>");
+        }
+
+        // Lần đầu: "tiêu đề: vị trí". Công bố lại: "tiêu đề (bạn trình bày): vị trí cũ → vị trí mới".
+        var hasSpeakerSession = false;
+        if (schedule.Sessions.Count > 0)
+        {
+            html.Append("<ul>");
+            foreach (var session in schedule.Sessions)
+            {
+                hasSpeakerSession = hasSpeakerSession || session.IsSpeaker;
+                html.Append("<li><b>").Append(WebUtility.HtmlEncode(isVietnamese ? session.TitleVi : session.TitleEn)).Append("</b>");
+                if (!schedule.IsFirstPublish && session.IsSpeaker)
+                {
+                    html.Append(isVietnamese ? " (bạn trình bày)" : " (you are presenting)");
+                }
+
+                html.Append(": ");
+                if (!schedule.IsFirstPublish)
+                {
+                    html.Append(FormatPlacement(session.OldPlacement, isVietnamese)).Append(" → ");
+                }
+
+                html.Append(FormatPlacement(session.NewPlacement, isVietnamese)).Append("</li>");
+            }
+
+            html.Append("</ul>");
+        }
+
+        if (schedule.IsAttendee)
+        {
+            html.Append("<p><a href=\"").Append(agendaLink).Append("\">")
+                .Append(isVietnamese ? "Xem lịch của tôi" : "View my agenda")
+                .Append("</a></p>");
+        }
+
+        if (hasSpeakerSession)
+        {
+            html.Append("<p><a href=\"").Append(speakingLink).Append("\">")
+                .Append(isVietnamese ? "Xem lời mời trình bày" : "View speaking invitations")
+                .Append("</a></p>");
+        }
+
+        return html.ToString();
+    }
+
+    // Helper của BuildSchedulePart (cùng lớp): "05/12/2026 09:00–10:00, Phòng A".
+    private static string FormatPlacement(ScheduleEmailPlacement? placement, bool isVietnamese)
+    {
+        if (placement is null)
+        {
+            return isVietnamese ? "chưa có giờ" : "not scheduled";
+        }
+
+        var date = placement.Date.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture);
+        var startTime = placement.StartTime.ToString("HH:mm", CultureInfo.InvariantCulture);
+        var endTime = placement.EndTime.ToString("HH:mm", CultureInfo.InvariantCulture);
+        return $"{date} {startTime}–{endTime}, {WebUtility.HtmlEncode(placement.RoomName)}";
     }
 
     // VD: http://localhost:5173/verify-email?token=abc

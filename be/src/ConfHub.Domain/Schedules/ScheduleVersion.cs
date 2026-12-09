@@ -1,4 +1,5 @@
 using ConfHub.Domain.Common;
+using ConfHub.Domain.Schedules.Events;
 
 namespace ConfHub.Domain.Schedules;
 
@@ -75,10 +76,7 @@ public sealed class ScheduleVersion : BaseEntity, IAggregateRoot
         }
 
         DurationMs = durationMs;
-        ConflictCount = score.ConflictCount;
-        LoadStdDev = score.LoadStdDev;
-        WastedSeats = score.WastedSeats;
-        Objective = score.Objective;
+        UpdateScore(score);
         Status = ScheduleVersionStatus.Draft;
     }
 
@@ -86,6 +84,78 @@ public sealed class ScheduleVersion : BaseEntity, IAggregateRoot
     {
         EnsureRunning();
         Status = ScheduleVersionStatus.Failed;
+    }
+
+    // ---------- CHỈNH TAY (BR69–BR72) ----------
+    public void EnsureEditable(DateTime nowUtc)
+    {
+        if (GetStatus(nowUtc) != ScheduleVersionStatus.Draft)
+        {
+            throw new DomainException(ScheduleErrorCodes.ScheduleNotEditable, "Only a draft version can be changed.");
+        }
+    }
+
+    public ScheduleItem? FindScheduleItem(Guid sessionId)
+    {
+        return _items.Find(item => item.SessionId == sessionId);
+    }
+
+    // Phiên thêm sau lần chạy chưa có dòng trong bản → thêm dòng mới. Đổi chỗ phiên đang ghim vẫn giữ ghim.
+    public void PlaceSession(Guid sessionId, Guid conferenceDayId, TimeOnly startTime, Guid roomId)
+    {
+        var item = FindScheduleItem(sessionId);
+        if (item is null)
+        {
+            _items.Add(new ScheduleItem(Id, new ScheduleItemInput(sessionId, conferenceDayId, startTime, roomId, null)));
+            return;
+        }
+
+        item.Place(conferenceDayId, startTime, roomId);
+    }
+
+    // BTC tự bỏ xếp → không ghi lý do (BR72).
+    public void UnplaceSession(Guid sessionId)
+    {
+        FindScheduleItem(sessionId)?.Unplace(null);
+    }
+
+    public void SetLocked(Guid sessionId, bool isLocked)
+    {
+        var item = FindScheduleItem(sessionId);
+        if (isLocked && (item is null || !item.IsPlaced))
+        {
+            throw new DomainException(ScheduleErrorCodes.SessionNotPlaced, "Only a placed session can be locked.");
+        }
+
+        item?.SetLocked(isLocked);
+    }
+
+    // Chỉ số lưu trong bản = lần lưu gần nhất (sau khi chạy hoặc chỉnh tay — BR68).
+    public void UpdateScore(ScheduleScore score)
+    {
+        ConflictCount = score.ConflictCount;
+        LoadStdDev = score.LoadStdDev;
+        WastedSeats = score.WastedSeats;
+        Objective = score.Objective;
+    }
+
+    // ---------- CÔNG BỐ (BR74) ----------
+    public void Publish(DateTime nowUtc, Guid? previousVersionId)
+    {
+        EnsureEditable(nowUtc);
+        Status = ScheduleVersionStatus.Published;
+        PublishedAt = nowUtc;
+        AddDomainEvent(new SchedulePublished(ConferenceId, Id, previousVersionId));
+    }
+
+    public void Supersede()
+    {
+        if (Status != ScheduleVersionStatus.Published)
+        {
+            throw new InvalidOperationException("Only the published version can be superseded.");
+        }
+
+        Status = ScheduleVersionStatus.Superseded;
     }
 
     // ---------- XÓA BẢN ----------

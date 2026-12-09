@@ -36,6 +36,19 @@ public sealed class ScheduleItem : BaseEntity
     public string? UnplacedReason { get; private set; }
     public bool IsPlaced => RoomId.HasValue;
 
+    internal void Place(Guid conferenceDayId, TimeOnly startTime, Guid roomId)
+    {
+        ConferenceDayId = conferenceDayId;
+        StartTime = startTime;
+        RoomId = roomId;
+        UnplacedReason = null;
+    }
+
+    internal void SetLocked(bool isLocked)
+    {
+        IsLocked = isLocked;
+    }
+
     internal void Unplace(string? reason)
     {
         ConferenceDayId = null;

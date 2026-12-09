@@ -130,6 +130,12 @@ public sealed class SchedulingModel
         return model;
     }
 
+    // Phút trong ngày của thư viện → giờ (480 → 08:00).
+    public static TimeOnly ToTime(int minute)
+    {
+        return TimeOnly.FromTimeSpan(TimeSpan.FromMinutes(minute));
+    }
+
     // ---------- ĐỔI MÃ ----------
     public bool TryGetSessionNumber(Guid sessionId, out int sessionNumber)
     {
@@ -146,6 +152,16 @@ public sealed class SchedulingModel
         return _roomNumbers.TryGetValue(roomId, out roomNumber);
     }
 
+    public Guid GetRoomId(int roomNumber)
+    {
+        return _roomIds[roomNumber];
+    }
+
+    public Guid GetDayId(int dayIndex)
+    {
+        return _dayIds[dayIndex];
+    }
+
     // (ngày, giờ bắt đầu) → mốc của bài toán; null khi không phải mốc (ngày đã xóa, ngoài giờ ngày, trong khung nghỉ).
     public int? FindSlotIndex(Guid conferenceDayId, TimeOnly startTime)
     {
@@ -160,6 +176,33 @@ public sealed class SchedulingModel
         }
 
         return null;
+    }
+
+    // ---------- DỰNG LỊCH CỦA THƯ VIỆN TỪ VỊ TRÍ ĐÃ LƯU ----------
+    // Vị trí không còn là mốc của bài toán (đổi giờ ngày, thêm khung nghỉ) không đưa vào lịch mà trả trong
+    // OutsideSessionIds để bên gọi báo vi phạm H5.
+    public (Schedule Schedule, List<Guid> OutsideSessionIds) ToSchedule(IEnumerable<ScheduleItem> items)
+    {
+        var schedule = new Schedule();
+        var outsideSessionIds = new List<Guid>();
+        foreach (var item in items)
+        {
+            if (!item.IsPlaced || !_sessionNumbers.TryGetValue(item.SessionId, out var sessionNumber))
+            {
+                continue;
+            }
+
+            var slotIndex = FindSlotIndex(item.ConferenceDayId!.Value, item.StartTime!.Value);
+            if (slotIndex is null || !_roomNumbers.TryGetValue(item.RoomId!.Value, out var roomNumber))
+            {
+                outsideSessionIds.Add(item.SessionId);
+                continue;
+            }
+
+            schedule.Place(sessionNumber, slotIndex.Value, roomNumber);
+        }
+
+        return (schedule, outsideSessionIds);
     }
 
     // ---------- ĐỔI KẾT QUẢ VỀ VỊ TRÍ ----------
@@ -180,7 +223,7 @@ public sealed class SchedulingModel
             if (result.Schedule.TryGetPlacement(sessionNumber, out var placement) && placement.RoomId.HasValue)
             {
                 var slot = problem.Timeline.Slots[placement.SlotIndex];
-                var startTime = TimeOnly.FromTimeSpan(TimeSpan.FromMinutes(slot.StartMinute));
+                var startTime = ToTime(slot.StartMinute);
                 items.Add(new ScheduleItemInput(sessionId, _dayIds[slot.DayIndex], startTime, _roomIds[placement.RoomId.Value], null));
                 continue;
             }
