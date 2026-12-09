@@ -11,4 +11,8 @@ public interface IRepository<T> : IRepositoryBase<T>
 {
     // Xóa + thêm rồi lưu một lần (một giao dịch). DeleteRangeAsync / AddRangeAsync của Ardalis mỗi hàm tự lưu riêng.
     Task ReplaceRangeAsync(IEnumerable<T> removed, IEnumerable<T> added, CancellationToken cancellationToken = default);
+
+    // Nhiều lần lưu trong một giao dịch: lỗi ở bất kỳ lần nào thì hủy cả. Dùng khi thứ tự ghi quan trọng
+    // (vd công bố lịch: bản cũ phải rời Published trước khi bản mới vào — unique index có lọc).
+    Task RunInTransactionAsync(Func<Task> work, CancellationToken cancellationToken = default);
 }

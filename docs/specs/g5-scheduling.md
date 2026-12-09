@@ -560,6 +560,11 @@ thuộc **Shell B**.
 - **Lưới** dựng bằng CSS grid (không dùng `Table`): một hàng 15 phút, nhãn giờ mỗi 30 phút, cột giờ dính khi cuộn
   ngang. Kéo thả dùng thư viện **`@dnd-kit/core`** (kéo bằng chuột, chạm và bàn phím — antd không có lưới kéo thả);
   khi kéo, ô tô `colorSuccessBg` / `colorErrorBg`, `Tooltip` nêu lý do.
+- **Đặt sang ngày khác** (API vị trí gợi ý trả ô của mọi ngày trong một lần gọi, mỗi ô có `dayId`):
+  - Ngăn kéo phiên: ô chọn Ngày / Giờ / Phòng — lựa chọn vi phạm có dấu đỏ + lý do (lấy từ cùng danh sách ô); dùng được
+    bằng bàn phím.
+  - Kéo lên tab ngày: đang kéo mà rê lên tab ngày khác ~0,5 giây thì lưới chuyển sang ngày đó (tab là vùng thả của
+    `@dnd-kit/core`), phiên vẫn đang kéo; tab còn ô hợp lệ có chấm xanh nhỏ khi kéo.
 - Khối phiên: viền trái màu track (`--track-1..5`, phiên không track màu xám), nền nhạt cùng màu; vi phạm viền
   `colorError` 2 px + dấu "!"; ghim là icon `PushpinFilled`; "Đã dời" là `Tag` nhỏ.
 - `Modal` chạy xếp lịch (`Segmented` phương pháp; 3 `InputNumber` trọng số bước 0,05 kèm tổng), `Modal` xếp lại

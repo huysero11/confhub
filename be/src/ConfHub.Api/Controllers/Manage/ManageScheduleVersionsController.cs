@@ -2,9 +2,14 @@ using ConfHub.Api.Authorization;
 using ConfHub.Api.Controllers.Manage.Requests;
 using ConfHub.Application.Schedules;
 using ConfHub.Application.Schedules.DeleteScheduleVersion;
+using ConfHub.Application.Schedules.GetPlacementOptions;
 using ConfHub.Application.Schedules.GetScheduleVersion;
 using ConfHub.Application.Schedules.GetScheduleVersions;
+using ConfHub.Application.Schedules.PlaceSession;
+using ConfHub.Application.Schedules.PublishScheduleVersion;
 using ConfHub.Application.Schedules.RunSchedule;
+using ConfHub.Application.Schedules.SetSessionLock;
+using ConfHub.Application.Schedules.UnplaceSession;
 using ConfHub.Domain.Accounts;
 using ConfHub.Domain.Schedules;
 using MediatR;
@@ -69,5 +74,75 @@ public sealed class ManageScheduleVersionsController(ISender sender) : Controlle
         var command = new DeleteScheduleVersionCommand(conferenceId, versionId);
         await sender.Send(command, cancellationToken);
         return NoContent();
+    }
+
+    // ---------- CHỈNH TAY (UC16) ----------
+    // Giao diện gọi lúc bắt đầu kéo một phiên: ô hợp lệ tô xanh, ô vi phạm tô đỏ (BR71).
+    [HttpGet("{versionId:guid}/items/{sessionId:guid}/options")]
+    [ProducesResponseType<PlacementOptionsResponse>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetPlacementOptions(
+        Guid conferenceId,
+        Guid versionId,
+        Guid sessionId,
+        CancellationToken cancellationToken)
+    {
+        var query = new GetPlacementOptionsQuery(conferenceId, versionId, sessionId);
+        var response = await sender.Send(query, cancellationToken);
+        return Ok(response);
+    }
+
+    // Trả lại chi tiết bản (cùng dạng GET) để giao diện thay dữ liệu trong cache, không phải gọi GET lại.
+    [HttpPut("{versionId:guid}/items/{sessionId:guid}/placement")]
+    [ProducesResponseType<ScheduleVersionDetailResponse>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> PlaceSession(
+        Guid conferenceId,
+        Guid versionId,
+        Guid sessionId,
+        PlaceSessionRequest request,
+        CancellationToken cancellationToken)
+    {
+        var command = new PlaceSessionCommand(conferenceId, versionId, sessionId, request.DayId, request.StartTime, request.RoomId);
+        var response = await sender.Send(command, cancellationToken);
+        return Ok(response);
+    }
+
+    [HttpDelete("{versionId:guid}/items/{sessionId:guid}/placement")]
+    [ProducesResponseType<ScheduleVersionDetailResponse>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> UnplaceSession(
+        Guid conferenceId,
+        Guid versionId,
+        Guid sessionId,
+        CancellationToken cancellationToken)
+    {
+        var command = new UnplaceSessionCommand(conferenceId, versionId, sessionId);
+        var response = await sender.Send(command, cancellationToken);
+        return Ok(response);
+    }
+
+    [HttpPut("{versionId:guid}/items/{sessionId:guid}/lock")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public async Task<IActionResult> SetSessionLock(
+        Guid conferenceId,
+        Guid versionId,
+        Guid sessionId,
+        SetSessionLockRequest request,
+        CancellationToken cancellationToken)
+    {
+        var command = new SetSessionLockCommand(conferenceId, versionId, sessionId, request.IsLocked);
+        await sender.Send(command, cancellationToken);
+        return NoContent();
+    }
+
+    // ---------- CÔNG BỐ (UC17) ----------
+    [HttpPost("{versionId:guid}/publish")]
+    [ProducesResponseType<PublishScheduleVersionResponse>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> Publish(
+        Guid conferenceId,
+        Guid versionId,
+        CancellationToken cancellationToken)
+    {
+        var command = new PublishScheduleVersionCommand(conferenceId, versionId);
+        var response = await sender.Send(command, cancellationToken);
+        return Ok(response);
     }
 }

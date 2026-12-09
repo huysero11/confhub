@@ -162,6 +162,32 @@ public class SchedulingModelTests
         Assert.Equal(0, evaluation.Metrics.PlacedCount);
     }
 
+    // A, B, D cùng 09:00–10:00 ở một phòng (có 2 phòng): H1 (A, D cùng Long), H3 từng cặp, H2 mỗi mốc 15 phút
+    // → thư viện báo H2 4 lần giống hệt nhau; kiểm lại chỉ giữ một.
+    [Fact]
+    public void RepeatedViolationIsReportedOnce()
+    {
+        var setup = CreateSetup();
+        var model = SchedulingModel.Build(setup.Input);
+        var roomId = setup.Input.Rooms[0].Id;
+        var version = ScheduleVersion.StartRun(Guid.NewGuid(), 1, ScheduleMethod.LocalSearch, ScheduleWeights.Default);
+        version.Complete(
+            [
+                new ScheduleItemInput(setup.SessionA.Id, setup.FirstDayId, new TimeOnly(9, 0), roomId, null),
+                new ScheduleItemInput(setup.SessionB.Id, setup.FirstDayId, new TimeOnly(9, 0), roomId, null),
+                new ScheduleItemInput(setup.SessionD.Id, setup.FirstDayId, new TimeOnly(9, 0), roomId, null),
+            ],
+            new ScheduleScore(0, 0, 0, 0),
+            1);
+
+        var evaluation = ScheduleEvaluator.Evaluate(model, version.Items, ScheduleWeights.Default);
+
+        Assert.Single(evaluation.Violations, violation => violation.Code == "H1");
+        Assert.Equal(3, evaluation.Violations.Count(violation => violation.Code == "H3"));
+        Assert.Single(evaluation.Violations, violation => violation.Code == "H2");
+        Assert.Equal(5, evaluation.Metrics.ViolationCount);
+    }
+
     // ---------- DỮ LIỆU MẪU (gần ví dụ 6.5) ----------
     private static Setup CreateSetup()
     {

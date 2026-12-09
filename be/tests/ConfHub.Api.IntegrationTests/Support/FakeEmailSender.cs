@@ -13,6 +13,7 @@ public sealed class FakeEmailSender : IEmailSender
     public const string SpeakerRemovedKind = "SpeakerRemoved";
     public const string RegistrationApprovedKind = "RegistrationApproved";
     public const string RegistrationRejectedKind = "RegistrationRejected";
+    public const string ScheduleKind = "Schedule";
 
     private readonly ConcurrentQueue<SentEmail> _sent = new();
     private int _failuresLeft;
@@ -84,6 +85,19 @@ public sealed class FakeEmailSender : IEmailSender
     public Task SendRegistrationRejectedEmailAsync(RegistrationRejectedEmail rejection, CancellationToken cancellationToken)
     {
         return RecordAsync(RegistrationRejectedKind, rejection.Email, rejection.ConferenceNameEn);
+    }
+
+    // Email lịch: "First:" hoặc "Changed:" + tiêu đề (tiếng Anh) các phiên trong email, vd "Changed:A,C".
+    public Task SendScheduleEmailAsync(ScheduleEmail schedule, CancellationToken cancellationToken)
+    {
+        var titles = new List<string>();
+        foreach (var session in schedule.Sessions)
+        {
+            titles.Add(session.TitleEn);
+        }
+
+        var prefix = schedule.IsFirstPublish ? "First:" : "Changed:";
+        return RecordAsync(ScheduleKind, schedule.Email, prefix + string.Join(",", titles));
     }
 
     private Task RecordAsync(string kind, string email, string token)

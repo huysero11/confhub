@@ -186,6 +186,13 @@ public sealed class Conference : BaseEntity, IAggregateRoot
         }
     }
 
+    // BR74: công bố lần đầu (RegistrationClosed) hoặc công bố lại (Scheduled).
+    public void MarkScheduled(DateTime nowUtc)
+    {
+        EnsureCanSchedule(nowUtc);
+        Status = ConferenceStatus.Scheduled;
+    }
+
     // BR81: job định kỳ ghi lại trạng thái theo thời gian. Cần đã tải các ngày.
     // Hạn đăng ký luôn trước ngày đầu (BR22) nên hội nghị đã qua ngày cuối chắc chắn đã qua hạn.
     public void RefreshStatus(DateTime nowUtc, DateOnly today)

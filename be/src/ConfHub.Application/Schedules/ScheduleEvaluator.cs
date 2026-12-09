@@ -2,7 +2,6 @@ using ConfHub.Domain.Schedules;
 using ConfHub.Scheduling.Constraints;
 using ConfHub.Scheduling.Evaluation;
 using ConfHub.Scheduling.Objective;
-using ConfHub.Scheduling.Solution;
 
 namespace ConfHub.Application.Schedules;
 
@@ -20,27 +19,25 @@ public static class ScheduleEvaluator
             return new ScheduleEvaluation(violations, new ScheduleMetricsResponse(0, 0, 0, 0, 0, 0, 0, 0, 0));
         }
 
-        var schedule = new Schedule();
-        foreach (var item in items)
+        var (schedule, outsideSessionIds) = model.ToSchedule(items);
+        foreach (var outsideSessionId in outsideSessionIds)
         {
-            if (!item.IsPlaced || !model.TryGetSessionNumber(item.SessionId, out var sessionNumber))
-            {
-                continue;
-            }
-
-            var slotIndex = model.FindSlotIndex(item.ConferenceDayId!.Value, item.StartTime!.Value);
-            if (slotIndex is null || !model.TryGetRoomNumber(item.RoomId!.Value, out var roomNumber))
-            {
-                // Giờ đã lưu không còn là mốc của bài toán (đổi giờ ngày, thêm khung nghỉ) → vi phạm H5, không đưa vào lịch.
-                violations.Add(new ScheduleViolationResponse(nameof(ConstraintCode.H5), [item.SessionId]));
-                continue;
-            }
-
-            schedule.Place(sessionNumber, slotIndex.Value, roomNumber);
+            violations.Add(new ScheduleViolationResponse(nameof(ConstraintCode.H5), [outsideSessionId]));
         }
 
+        // Thư viện báo H2 theo từng mốc 15 phút: hai phiên chồng nhau 45 phút ra 3 dòng giống hệt nhau.
+        // Gộp lại để mỗi (mã, nhóm phiên) chỉ là một vi phạm — số vi phạm trên giao diện đúng với số chỗ cần sửa.
+        var reportedKeys = new HashSet<string>();
         foreach (var violation in new ConstraintChecker(problem).Validate(schedule))
         {
+            var sessionNumbers = new List<int>(violation.SessionIds);
+            sessionNumbers.Sort();
+            var key = violation.Code + ":" + string.Join(",", sessionNumbers);
+            if (!reportedKeys.Add(key))
+            {
+                continue;
+            }
+
             var sessionIds = new List<Guid>();
             foreach (var sessionNumber in violation.SessionIds)
             {

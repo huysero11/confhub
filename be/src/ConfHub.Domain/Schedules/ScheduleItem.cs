@@ -2,6 +2,7 @@ using ConfHub.Domain.Common;
 
 namespace ConfHub.Domain.Schedules;
 
+// vị trí của một session trong lịch
 public sealed class ScheduleItem : BaseEntity
 {
     internal ScheduleItem(Guid versionId, ScheduleItemInput input)
@@ -35,6 +36,19 @@ public sealed class ScheduleItem : BaseEntity
     public bool IsLocked { get; private set; }
     public string? UnplacedReason { get; private set; }
     public bool IsPlaced => RoomId.HasValue;
+
+    internal void Place(Guid conferenceDayId, TimeOnly startTime, Guid roomId)
+    {
+        ConferenceDayId = conferenceDayId;
+        StartTime = startTime;
+        RoomId = roomId;
+        UnplacedReason = null;
+    }
+
+    internal void SetLocked(bool isLocked)
+    {
+        IsLocked = isLocked;
+    }
 
     internal void Unplace(string? reason)
     {

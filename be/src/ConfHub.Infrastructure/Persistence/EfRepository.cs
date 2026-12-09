@@ -55,6 +55,14 @@ public sealed class EfRepository<T> : RepositoryBase<T>, IRepository<T>, IReadRe
         await SaveChangesAsync(cancellationToken);
     }
 
+    // Không commit (work ném lỗi) thì transaction bị dispose → SQL Server hủy mọi thay đổi đã lưu bên trong.
+    public async Task RunInTransactionAsync(Func<Task> work, CancellationToken cancellationToken = default)
+    {
+        await using var transaction = await _dbContext.Database.BeginTransactionAsync(cancellationToken);
+        await work();
+        await transaction.CommitAsync(cancellationToken);
+    }
+
     private static bool IsUniqueViolation(DbUpdateException exception)
     {
         return exception.InnerException is SqlException sqlException
