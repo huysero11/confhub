@@ -1,9 +1,11 @@
 using ConfHub.Application.Accounts.Messages;
 using ConfHub.Application.Registrations.Messages;
+using ConfHub.Application.Schedules.Messages;
 using ConfHub.Application.Sessions.Messages;
 using ConfHub.Domain.Accounts.Events;
 using ConfHub.Domain.Common;
 using ConfHub.Domain.Registrations.Events;
+using ConfHub.Domain.Schedules.Events;
 using ConfHub.Domain.Sessions.Events;
 using MassTransit;
 using Microsoft.EntityFrameworkCore;
@@ -66,6 +68,11 @@ public sealed class DomainEventPublisher(IPublishEndpoint publishEndpoint)
                 return new RegistrationApprovedMessage(registrationApproved.RegistrationId);
             case RegistrationRejected registrationRejected:
                 return new SendRegistrationRejectedEmailMessage(registrationRejected.RegistrationId);
+            case SchedulePublished schedulePublished:
+                return new ScheduleChangedMessage(
+                    schedulePublished.ConferenceId,
+                    schedulePublished.VersionId,
+                    schedulePublished.PreviousVersionId);
             default:
                 throw new InvalidOperationException(
                     $"No mapping defined for domain event type {domainEvent.GetType().Name}");

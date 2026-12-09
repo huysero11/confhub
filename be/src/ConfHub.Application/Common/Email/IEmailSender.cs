@@ -9,4 +9,5 @@ public interface IEmailSender
     Task SendSpeakerRemovedEmailAsync(SpeakerRemovedEmail removal, CancellationToken cancellationToken);
     Task SendRegistrationApprovedEmailAsync(RegistrationApprovedEmail approval, CancellationToken cancellationToken);
     Task SendRegistrationRejectedEmailAsync(RegistrationRejectedEmail rejection, CancellationToken cancellationToken);
+    Task SendScheduleEmailAsync(ScheduleEmail schedule, CancellationToken cancellationToken);
 }

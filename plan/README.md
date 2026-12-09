@@ -5,10 +5,10 @@
 
 ## 0. Đang ở đâu
 
-- **Vừa xong:** T3.1 (BE hội nghị, ngày, khung nghỉ, phòng, track), T3.2 (BE phiên, lời mời diễn giả, giờ rảnh), T3.3 (FE Shell A: hội nghị, ngày, khung nghỉ, phòng), T3.6 (FE BTC: phiên, track, diễn giả), T3.4 (FE diễn giả: lời mời trình bày, tự khai giờ rảnh), T4.1 (BE loại vé, mở đăng ký, xem công khai), T4.4 (BE đăng ký, quan tâm, duyệt, danh sách chờ, email), T4.3 (FE BTC: vé, mở đăng ký, duyệt), T4.2 (FE người tham dự: tìm, chi tiết, đăng ký, đăng ký của tôi), T5.1 (BE chạy xếp lịch nền, xem bản lịch, job trạng thái hội nghị)
-- **Đang làm:** không có (T5.1 chờ Huy commit + merge)
-- **Tiếp theo:** T5.5 → T5.4 → T5.2 → T5.3 (T5.5 bắt đầu sau khi T5.1 vào `main`)
-- **Nhánh đang mở:** `task/T5.1-run-schedule`
+- **Vừa xong:** T3.1 (BE hội nghị, ngày, khung nghỉ, phòng, track), T3.2 (BE phiên, lời mời diễn giả, giờ rảnh), T3.3 (FE Shell A: hội nghị, ngày, khung nghỉ, phòng), T3.6 (FE BTC: phiên, track, diễn giả), T3.4 (FE diễn giả: lời mời trình bày, tự khai giờ rảnh), T4.1 (BE loại vé, mở đăng ký, xem công khai), T4.4 (BE đăng ký, quan tâm, duyệt, danh sách chờ, email), T4.3 (FE BTC: vé, mở đăng ký, duyệt), T4.2 (FE người tham dự: tìm, chi tiết, đăng ký, đăng ký của tôi), T5.1 (BE chạy xếp lịch nền, xem bản lịch, job trạng thái hội nghị), T5.5 (BE chỉnh tay, công bố, email lịch)
+- **Đang làm:** —
+- **Tiếp theo:** T5.4 → T5.2 → T5.3
+- **Nhánh đang mở:** —
 
 ## 1. Quy trình một task
 
@@ -213,7 +213,7 @@ Task thiết kế nhóm (D7–D14) chạy trước code; code của nhóm bắt 
 | T5.2 | FE Shell A: trang Lịch, thẻ Lịch             | T5.4            | todo       |
 | T5.3 | BE + FE Shell B: lịch của tôi, giờ công khai | T5.2            | todo       |
 | T5.4 | BE: xếp lại, `Finished` chỉ xem              | T5.5            | todo       |
-| T5.5 | BE: chỉnh tay, công bố, email lịch           | T5.1            | todo       |
+| T5.5 | BE: chỉnh tay, công bố, email lịch           | T5.1            | done       |
 
 **Chi tiết:**
 - Đặc tả nhóm: `docs/specs/g5-scheduling.md` (mục 16: lý do chia task). Thứ tự làm: T5.1 → T5.5 → T5.4 → T5.2 → T5.3.
@@ -623,3 +623,24 @@ Chỉ chia task khi P1–P4 xong.
   phòng / ngày, job định kỳ `conference-status`, vì sao chạy nền và Hangfire thay vì RabbitMQ), không sửa code. Claude so
   thư mục làm việc với `ref/T5.1`: chỉ khác phần đổi tên ngày 2026-12-07 → gắn lại `ref/T5.1` theo code mới. Huy commit +
   merge `--no-ff` vào `main`.
+- 2026-12-08 T5.5 → `spec` → `review`: viết `plan/tasks/T5.5.md` (không có quyết định nghiệp vụ mới — đã chốt ở D10) rồi
+  Claude code trên nhánh `task/T5.5-edit-publish`. Domain: `ScheduleVersion` thêm chỉnh tay (`EnsureEditable`,
+  `PlaceSession`, `UnplaceSession`, `SetLocked`, `UpdateScore`) + `Publish` / `Supersede` + sự kiện `SchedulePublished`;
+  `Conference.MarkScheduled`. Application: gợi ý ô (`ConstraintChecker.CheckPlacement` — một nguồn quy tắc với thuật
+  toán), đặt / bỏ xếp / ghim, công bố (kiểm lại BR73; lưu hai lần trong một giao dịch vì unique index "một bản
+  Published" — thêm `IRepository.RunInTransactionAsync`), `publishCheck`, `PublishAudienceCalculator` (phiên đổi vị
+  trí + người nhận BR75), tách `ScheduleVersionDetailBuilder` khỏi handler GET của T5.1, `SchedulingModel.ToSchedule`.
+  Email: `SchedulePublished` → `ScheduleChangedMessage` → `ScheduleChangedEmailConsumer` → mỗi người một
+  `SendScheduleEmailMessage` → email song ngữ. Không có migration. `t55-check` lần 1: CA1305 (`StringBuilder.Append($"…")`),
+  lần 2: SA1204 ở test → sửa; lần 3: build 0 cảnh báo, Application 331/331, Infrastructure 37/37, Api 125/125.
+- 2026-12-09 T5.5 → `ui-test`: thử thật trên trình duyệt tích hợp (Docker bật) với "Hội nghị thử T4.3": 66 ô gợi ý
+  (60 hợp lệ); đặt "AI" đè "Tài chính xanh" → lưu, H3 + H2, công bố → 422; ngoài giờ / phòng lạ → 400; đặt lại, ghim,
+  công bố → `Published`, hội nghị `Scheduled`, sửa → 422; smtp4dev nhận 3 email "Chương trình đã công bố". Phát hiện H2
+  bị báo 3 lần (thư viện báo theo từng mốc 15 phút) → `ScheduleEvaluator` gộp vi phạm trùng (sửa T5.1) + test.
+  `t55-check`: Application 332/332, Infrastructure 37/37, Api 125/125. Để lại Bản 1 đã công bố cho T5.3. Viết mục 9
+  (6 nhóm theo use case, 49 mục). Gắn tag `ref/T5.5` rồi `reset --mixed`.
+- 2026-12-09 T5.5 → `done`: Huy hỏi các bước `PlaceSessionCommandHandler`, `GetPlacementOptionsQueryHandler`,
+  `PublishScheduleVersionCommandHandler`, `PublishAudienceCalculator`, luồng email lịch (2 consumer, gửi cả diễn giả),
+  `ScheduleEmailContextLoader`; chưa gõ lại (sẽ đọc lại toàn bộ sau khi xong giao diện chính). Claude so với `ref/T5.5`:
+  chỉ thêm 1 dòng comment của Huy ở `ScheduleItem.cs` + mục 13 đặc tả G5 (đặt sang ngày khác: ô chọn trong ngăn kéo,
+  kéo lên tab ngày) → không cần chạy lại check. Huy commit + merge `--no-ff` vào `main`.

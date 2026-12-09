@@ -1,6 +1,6 @@
 namespace ConfHub.Application.Schedules;
 
-// Bản Running / Failed chưa có lịch: các danh sách rỗng, Metrics null.
+// Bản Running / Failed chưa có lịch: các danh sách rỗng, Metrics null. PublishCheck chỉ có ở bản Draft.
 public sealed record ScheduleVersionDetailResponse(
     Guid Id,
     int Number,
@@ -17,4 +17,5 @@ public sealed record ScheduleVersionDetailResponse(
     List<ScheduleTrackResponse> Tracks,
     List<ScheduleItemResponse> Items,
     List<ScheduleViolationResponse> Violations,
-    ScheduleMetricsResponse? Metrics);
+    ScheduleMetricsResponse? Metrics,
+    SchedulePublishCheckResponse? PublishCheck);
