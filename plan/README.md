@@ -5,10 +5,10 @@
 
 ## 0. Đang ở đâu
 
-- **Vừa xong:** T3.1 (BE hội nghị, ngày, khung nghỉ, phòng, track), T3.2 (BE phiên, lời mời diễn giả, giờ rảnh), T3.3 (FE Shell A: hội nghị, ngày, khung nghỉ, phòng), T3.6 (FE BTC: phiên, track, diễn giả), T3.4 (FE diễn giả: lời mời trình bày, tự khai giờ rảnh), T4.1 (BE loại vé, mở đăng ký, xem công khai), T4.4 (BE đăng ký, quan tâm, duyệt, danh sách chờ, email), T4.3 (FE BTC: vé, mở đăng ký, duyệt), T4.2 (FE người tham dự: tìm, chi tiết, đăng ký, đăng ký của tôi), T5.1 (BE chạy xếp lịch nền, xem bản lịch, job trạng thái hội nghị), T5.5 (BE chỉnh tay, công bố, email lịch), T5.4 (BE xếp lại, `Finished` chỉ xem)
-- **Đang làm:** —
-- **Tiếp theo:** T5.2 → T5.3
-- **Nhánh đang mở:** —
+- **Vừa xong:** T3.1 (BE hội nghị, ngày, khung nghỉ, phòng, track), T3.2 (BE phiên, lời mời diễn giả, giờ rảnh), T3.3 (FE Shell A: hội nghị, ngày, khung nghỉ, phòng), T3.6 (FE BTC: phiên, track, diễn giả), T3.4 (FE diễn giả: lời mời trình bày, tự khai giờ rảnh), T4.1 (BE loại vé, mở đăng ký, xem công khai), T4.4 (BE đăng ký, quan tâm, duyệt, danh sách chờ, email), T4.3 (FE BTC: vé, mở đăng ký, duyệt), T4.2 (FE người tham dự: tìm, chi tiết, đăng ký, đăng ký của tôi), T5.1 (BE chạy xếp lịch nền, xem bản lịch, job trạng thái hội nghị), T5.5 (BE chỉnh tay, công bố, email lịch), T5.4 (BE xếp lại, `Finished` chỉ xem), T5.2 (FE trang Lịch, thẻ Lịch)
+- **Đang làm:** — (T5.2 vừa merge; tiếp theo T5.3)
+- **Tiếp theo:** T5.3
+- **Nhánh đang mở:** — (T5.3 tạo nhánh từ `main` khi bắt đầu)
 
 ## 1. Quy trình một task
 
@@ -79,7 +79,7 @@ Mỗi nhóm chức năng đi đủ 4 lớp **cùng lúc**, chỉ trong phạm vi
 - **Tài liệu** — đặc tả UC + biểu đồ hoạt động/tuần tự của đúng các UC trong nhóm (cũng là phần báo cáo).
 - **Giao diện** — thiết kế đúng các màn hình của nhóm (`docs/ui/<nhóm>.html`) trước khi code FE.
 - **CSDL** — migration chỉ tạo bảng/cột nhóm cần. Nhóm sau thêm cột → migration mới `<ID>_<MoTa>`.
-- **Hạ tầng** — service (DI) và container compose thêm ở task đầu tiên dùng đến: Seq ở T0.5, RabbitMQ ở T0.4, Hangfire T5.1, Redis T5.2, MinIO T8.1.
+- **Hạ tầng** — service (DI) và container compose thêm ở task đầu tiên dùng đến: Seq ở T0.5, RabbitMQ ở T0.4, Hangfire T5.1, Redis T5.3 (T5.2 chỉ FE), MinIO T8.1.
 
 `erd.md` và `use-cases.md` là **bản đồ tổng**; chi tiết từng nhóm chốt trong task thiết kế của nhóm.
 
@@ -210,7 +210,7 @@ Task thiết kế nhóm (D7–D14) chạy trước code; code của nhóm bắt 
 | ID   | Việc                                         | Phụ thuộc       | Trạng thái |
 |------|----------------------------------------------|-----------------|------------|
 | T5.1 | BE: chạy xếp lịch nền, xem bản lịch          | D10, T2.6, T4.4 | done       |
-| T5.2 | FE Shell A: trang Lịch, thẻ Lịch             | T5.4            | todo       |
+| T5.2 | FE Shell A: trang Lịch, thẻ Lịch             | T5.4            | done       |
 | T5.3 | BE + FE Shell B: lịch của tôi, giờ công khai | T5.2            | todo       |
 | T5.4 | BE: xếp lại, `Finished` chỉ xem              | T5.5            | done       |
 | T5.5 | BE: chỉnh tay, công bố, email lịch           | T5.1            | done       |
@@ -658,3 +658,16 @@ Chỉ chia task khi P1–P4 xong.
   `ref/T5.4` rồi `reset --mixed`.
 - 2026-12-10 T5.4 → `done`: Huy hỏi `StartReschedule`, `EnsureUsableAsBase`; chưa gõ lại (đọc lại toàn bộ sau khi xong
   giao diện chính). Claude so thư mục với `ref/T5.4`: giống hệt. Huy commit + merge `--no-ff` vào `main`.
+- 2026-12-10 T5.2 → `spec` → `review`: viết `plan/tasks/T5.2.md` (không có quyết định nghiệp vụ mới) rồi Claude code
+  trên nhánh `task/T5.2-schedule-page`. Thêm gói `@dnd-kit/core`. Trang `/manage/conferences/:id/schedule` (quyền
+  `Schedule.Manage`): chọn bản, chạy (hỏi lại 2 giây khi đang chạy), lưới giờ × phòng (phiên chồng giờ chia làn),
+  cột chưa xếp + lý do, ngăn kéo phiên (đặt / ghim / bỏ xếp), kéo thả (cả sang ngày khác bằng rê lên tab — mọi ngày
+  đều vẽ, ẩn ngày khác, vì @dnd-kit hủy lần kéo khi khối nguồn biến mất), thả vào chỗ vi phạm vẫn lưu + Hoàn tác,
+  công bố, xếp lại, các bản. Thẻ Lịch ở Tổng quan, chấm đỏ ở mục Lịch khi bản công bố có vi phạm / phiên chưa có giờ,
+  cảnh báo số phiên đã công bố khi xóa phòng / ngày. Redis dời sang T5.3 (cache chương trình công khai).
+- 2026-12-10 T5.2 → `ui-test`: Claude chạy thử trên trình duyệt tích hợp (hội nghị "Hội nghị thử T4.3"): xếp lại từ
+  Bản 2 → Bản 3 rồi xóa, kéo thả trong ngày / sang ngày / vào chỗ vi phạm, ngăn kéo, công bố bị chặn, thẻ Tổng quan,
+  chấm đỏ (thêm khung nghỉ tạm rồi xóa), cảnh báo xóa ngày, giao diện điện thoại. `t52-check`: format, lint,
+  typecheck, test, build đạt lần đầu. Viết mục 9 (6 nhóm, 43 mục). Gắn tag `ref/T5.2` rồi `reset --mixed`.
+- 2026-12-10 T5.2 → `done`: Huy xem trang Lịch; chưa gõ lại (đọc lại toàn bộ từ phần thuật toán sau khi xong T5.3).
+  Claude so thư mục với `ref/T5.2`: giống hệt. Huy commit + merge `--no-ff` vào `main`.

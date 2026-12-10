@@ -202,7 +202,7 @@
     "NoAvailability": "Không thể chọn \"Không tham gia\" cho mọi ngày. Nếu không tham gia được, hãy từ chối lời mời.",
     "DaysMismatch": "Danh sách ngày đã thay đổi. Tải lại trang rồi khai lại.",
     "RangeOutsideDay": "Khoảng giờ rảnh phải nằm trong giờ của ngày.",
-    "ConferenceFinished": "Hội nghị đã kết thúc, không sửa được nữa.",
+    "ConferenceFinished": "Hội nghị đã kết thúc — chỉ còn xem.",
     "TicketTypeNameTaken": "Hội nghị đã có loại vé tên này.",
     "TooManyTicketTypes": "Mỗi hội nghị có tối đa 10 loại vé.",
     "QuotaBelowHeld": "Số vé không được nhỏ hơn số chỗ đang giữ.",
@@ -217,7 +217,19 @@
     "TicketTypeInUse": "Loại vé đã có người đăng ký: không đổi giá, không xóa được.",
     "ConcurrencyConflict": "Dữ liệu vừa được người khác thay đổi. Vui lòng thử lại.",
     "TicketTypeNotInConference": "Loại vé không thuộc hội nghị này.",
-    "SessionNotInConference": "Có phiên không thuộc hội nghị này."
+    "SessionNotInConference": "Có phiên không thuộc hội nghị này.",
+    "ScheduleRunInProgress": "Đang có một lần xếp lịch khác chạy. Đợi chạy xong rồi thử lại.",
+    "TooManyDrafts": "Đã có 10 bản nháp / lỗi. Xóa bớt bản cũ ở \"Các bản\" rồi chạy lại.",
+    "NoRooms": "Hội nghị chưa có phòng nào.",
+    "ScheduleNotEditable": "Chỉ sửa được bản nháp. Muốn đổi lịch đã công bố: Xếp lại ra bản nháp mới.",
+    "VersionNotDeletable": "Chỉ xóa được bản nháp hoặc bản lỗi.",
+    "InvalidBaseVersion": "Bản này chưa có lịch để xếp lại (đang chạy, bị lỗi hoặc chưa phiên nào có vị trí).",
+    "SessionNotPlaced": "Chỉ ghim được phiên đã có ngày, giờ, phòng.",
+    "UnplacedSessions": "Còn phiên chưa xếp — xếp hết mọi phiên rồi mới công bố.",
+    "ScheduleHasViolations": "Lịch còn vi phạm ràng buộc — sửa hết rồi mới công bố.",
+    "DayNotInConference": "Ngày không thuộc hội nghị này.",
+    "RoomNotInConference": "Phòng không thuộc hội nghị này.",
+    "PlacementOutsideDay": "Phiên không vừa ở giờ này (ngoài giờ của ngày, trong khung nghỉ hoặc không phải mốc 15 phút)."
   },
   "common": {
     "cancel": "Hủy",
@@ -237,7 +249,9 @@
     "sessions": "Phiên",
     "speakers": "Diễn giả",
     "tickets": "Vé",
-    "registrations": "Đăng ký"
+    "registrations": "Đăng ký",
+    "schedule": "Lịch",
+    "scheduleIssues": "Lịch đã công bố có vi phạm"
   },
   "forbidden": {
     "title": "Bạn không có quyền truy cập",
@@ -350,7 +364,9 @@
     },
     "placeholders": {
       "breakName": "Nghỉ trưa"
-    }
+    },
+    "deleteDayScheduled_one": "vị trí của {{count}} phiên trong lịch đã công bố (phiên sẽ thành chưa có giờ — cần xếp lại)",
+    "deleteDayScheduled_other": "vị trí của {{count}} phiên trong lịch đã công bố (phiên sẽ thành chưa có giờ — cần xếp lại)"
   },
   "rooms": {
     "title": "Phòng",
@@ -374,7 +390,9 @@
     },
     "placeholders": {
       "name": "P101"
-    }
+    },
+    "deleteScheduled_one": "{{count}} phiên của lịch đã công bố đang ở phòng này sẽ thành chưa có giờ — cần xếp lại.",
+    "deleteScheduled_other": "{{count}} phiên của lịch đã công bố đang ở phòng này sẽ thành chưa có giờ — cần xếp lại."
   },
   "tracks": {
     "label": "Track ({{current}}/{{max}}):",
@@ -773,5 +791,201 @@
     "rejectedNote": "Ban tổ chức chưa chấp nhận đăng ký này. Bạn không đăng ký lại được ở hội nghị này.",
     "lockedNote": "Đã đóng đăng ký — chế độ ăn và phiên quan tâm chỉ còn xem.",
     "saved": "Đã lưu"
+  },
+  "schedule": {
+    "title": "Lịch",
+    "versionNumber": "Bản {{number}}",
+    "seats": "chỗ",
+    "minutes_one": "{{count}} phút",
+    "minutes_other": "{{count}} phút",
+    "status": {
+      "Running": "Đang chạy",
+      "Draft": "Nháp",
+      "Published": "Đang công bố",
+      "Superseded": "Đã thay thế",
+      "Failed": "Lỗi"
+    },
+    "methods": {
+      "LocalSearch": "M3 — cải thiện cục bộ",
+      "Restart": "M3R — khởi động lại",
+      "Annealing": "M4 — luyện kim",
+      "Reschedule": "Xếp lại"
+    },
+    "codes": {
+      "H1": "Trùng giờ diễn giả",
+      "H2": "Hết phòng trống",
+      "H3": "Trùng phòng",
+      "H4": "Phòng thiếu chỗ",
+      "H5": "Diễn giả không rảnh / vắt qua khung nghỉ"
+    },
+    "violationWith": "{{code}} với {{sessions}}",
+    "unplacedReasons": {
+      "new": "Phiên mới — chưa có trong bản này",
+      "manual": "Ban tổ chức đã bỏ xếp",
+      "RoomRemoved": "Phòng đã bị xóa",
+      "DayRemoved": "Ngày đã bị xóa",
+      "H1": "trùng giờ phiên khác của cùng diễn giả",
+      "H2": "hết phòng trống",
+      "H3": "trùng phòng",
+      "H4": "không phòng nào đủ chỗ",
+      "H5": "diễn giả không rảnh / không có khoảng liền đủ dài",
+      "main": "Lý do chính: {{reason}} ({{details}})",
+      "slotCount_one": "{{code}} ở {{count}} mốc",
+      "slotCount_other": "{{code}} ở {{count}} mốc"
+    },
+    "metrics": {
+      "conflicts": "Lượt xung đột nguyện vọng",
+      "violations": "Vi phạm ràng buộc",
+      "placed": "Phiên đã xếp",
+      "noLoss": "Người không mất phiên quan tâm nào",
+      "fillRate": "Tỷ lệ lấp đầy phòng",
+      "duration": "Thời gian chạy",
+      "disrupted_one": "{{count}} phiên bị dời so với Bản {{number}}",
+      "disrupted_other": "{{count}} phiên bị dời so với Bản {{number}}"
+    },
+    "toolbar": {
+      "version": "Bản đang xem",
+      "versions": "Các bản",
+      "run": "Chạy xếp lịch",
+      "reschedule": "Xếp lại",
+      "publish": "Công bố",
+      "notClosed": "Chạy xếp lịch được sau khi đóng đăng ký.",
+      "finished": "Hội nghị đã kết thúc — chỉ còn xem.",
+      "running": "Đang có một lần xếp lịch chạy."
+    },
+    "running": {
+      "title": "Đang xếp lịch — Bản {{number}} ({{method}})…",
+      "description": "Thường mất vài giây. Có thể rời trang, kết quả vẫn được lưu."
+    },
+    "failed": "Chạy xếp lịch lỗi — thử chạy lại. Bản lỗi xóa được ở \"Các bản\".",
+    "notices": {
+      "published": "Bản đang công bố — chỉ xem. Muốn đổi lịch: «Xếp lại» ra bản nháp mới.",
+      "superseded": "Bản đã được thay bằng bản công bố sau — chỉ xem.",
+      "stale": "Lịch đã công bố có {{problems}} do dữ liệu thay đổi. Chương trình công khai chưa đổi.",
+      "rescheduled": "Bản {{number}} (xếp lại từ Bản {{base}}): {{moved}} phiên bị dời, {{violations}} vi phạm. Công bố sẽ chỉ email {{recipients}} người bị ảnh hưởng."
+    },
+    "unplacedTitle_one": "Chưa xếp ({{count}})",
+    "unplacedTitle_other": "Chưa xếp ({{count}})",
+    "noUnplaced": "Mọi phiên đã có giờ và phòng.",
+    "dropToUnplace": "Thả vào đây để bỏ xếp",
+    "moved": "Đã dời",
+    "movedFrom": "Trước: {{placement}}",
+    "legend": "Màu = track · 📌 ghim · viền đỏ = vi phạm. Bấm một phiên để xem chi tiết; bản nháp kéo thả được.",
+    "drag": {
+      "legend": "Ô xanh: đặt được · ô đỏ: vi phạm (vẫn lưu được). Rê lên tab ngày để sang ngày khác.",
+      "valid": "đặt được"
+    },
+    "savedWithViolation": "Đã lưu «{{session}}», nhưng vi phạm: {{violations}}.",
+    "undo": "Hoàn tác",
+    "phoneNote": "Chỉnh lịch trên máy tính (kéo thả cần màn hình rộng).",
+    "drawer": {
+      "track": "Track",
+      "duration": "Thời lượng",
+      "size": "Quy mô",
+      "sizeEstimated_one": "{{count}} (ước lượng từ người đã duyệt quan tâm)",
+      "sizeEstimated_other": "{{count}} (ước lượng từ người đã duyệt quan tâm)",
+      "interest": "Quan tâm (đã duyệt)",
+      "speakers": "Diễn giả",
+      "placement": "Vị trí",
+      "day": "Ngày",
+      "startTime": "Giờ bắt đầu",
+      "room": "Phòng",
+      "valid": "Không vi phạm ràng buộc nào.",
+      "savedAnyway": "Vẫn đặt được, nhưng lịch chưa công bố được tới khi hết vi phạm.",
+      "place": "Đặt vào vị trí này",
+      "unplace": "Bỏ xếp",
+      "lock": "Ghim (giữ nguyên khi xếp lại)",
+      "placed": "Đã đặt phiên.",
+      "unplaced": "Đã bỏ xếp phiên.",
+      "violations": "Vi phạm của phiên"
+    },
+    "run": {
+      "title": "Chạy xếp lịch",
+      "ok": "Chạy",
+      "body": "Tạo Bản {{number}} từ dữ liệu hiện tại. Các bản cũ được giữ để so sánh.",
+      "publishedWarning": "Lịch mới có thể khác hẳn lịch đã công bố — nên dùng «Xếp lại» để giữ tối đa vị trí cũ.",
+      "advanced": "Tùy chọn nâng cao",
+      "method": "Phương pháp",
+      "methodOptions": {
+        "LocalSearch": "M3",
+        "Restart": "M3R",
+        "Annealing": "M4 (mặc định)"
+      },
+      "weights": "Trọng số (tổng = 1)",
+      "weightNames": {
+        "conflict": "Xung đột nguyện vọng",
+        "load": "Cân bằng tải",
+        "waste": "Lãng phí sức chứa"
+      },
+      "sumOk": "Tổng: {{sum}} ✓",
+      "sumInvalid": "Tổng: {{sum}} — phải bằng 1",
+      "methodNote": "M4 cho kết quả ngang M3R mà nhanh hơn khoảng 3 lần trên dữ liệu thử."
+    },
+    "reschedule": {
+      "title": "Xếp lại từ Bản {{number}} ({{status}})",
+      "ok": "Xếp lại",
+      "body": "Giữ nguyên tối đa vị trí cũ, chỉ dời phiên bắt buộc. Phiên ghim không bị dời hay đổi phòng.",
+      "pinCount_one": "Phiên ghim · đã ghim {{count}} / {{total}}",
+      "pinCount_other": "Phiên ghim · đã ghim {{count}} / {{total}}"
+    },
+    "publish": {
+      "title": "Công bố Bản {{number}}?",
+      "blockedTitle": "Chưa công bố được Bản {{number}}",
+      "ok": "Công bố",
+      "close": "Đóng",
+      "allPlaced": "{{placed}}/{{total}} phiên đã có ngày, giờ, phòng",
+      "unplaced_one": "{{count}} phiên chưa xếp — kéo vào lưới, thêm phòng / sửa ngày rồi chạy lại, hoặc xóa phiên",
+      "unplaced_other": "{{count}} phiên chưa xếp — kéo vào lưới, thêm phòng / sửa ngày rồi chạy lại, hoặc xóa phiên",
+      "noViolation": "0 vi phạm ràng buộc",
+      "violations_one": "{{count}} vi phạm ràng buộc — xem viền đỏ trên lưới",
+      "violations_other": "{{count}} vi phạm ràng buộc — xem viền đỏ trên lưới",
+      "quality": "{{conflicts}} lượt xung đột nguyện vọng · {{rate}} người không mất phiên quan tâm nào",
+      "firstMail_one": "Lần công bố đầu: email tới {{count}} người (người tham dự đã duyệt và diễn giả). Chương trình công khai sẽ có giờ, phòng.",
+      "firstMail_other": "Lần công bố đầu: email tới {{count}} người (người tham dự đã duyệt và diễn giả). Chương trình công khai sẽ có giờ, phòng.",
+      "changedMail_one": "Công bố lại: {{sessions}} phiên đổi vị trí — email tới {{count}} người bị ảnh hưởng.",
+      "changedMail_other": "Công bố lại: {{sessions}} phiên đổi vị trí — email tới {{count}} người bị ảnh hưởng.",
+      "done_one": "Đã công bố Bản {{number}}. Email đang được gửi tới {{count}} người.",
+      "done_other": "Đã công bố Bản {{number}}. Email đang được gửi tới {{count}} người."
+    },
+    "versions": {
+      "title": "Các bản lịch",
+      "number": "Bản",
+      "status": "Trạng thái",
+      "method": "Phương pháp",
+      "placed": "Đã xếp",
+      "duration": "Chạy",
+      "time": "Lúc",
+      "open": "Mở",
+      "deleteTitle": "Xóa Bản {{number}}?",
+      "deleted": "Đã xóa Bản {{number}}.",
+      "note": "Số là lúc lưu gần nhất; mở một bản để xem số tính lại theo dữ liệu hiện tại."
+    },
+    "empty": {
+      "title": "Chưa có lịch nào",
+      "description": "Thuật toán xếp mỗi phiên vào một ngày, giờ và phòng, tránh để các phiên cùng được nhiều người quan tâm diễn ra cùng lúc.",
+      "closed": "Đã đóng đăng ký — phiên quan tâm đã khóa",
+      "notClosed": "Chưa đóng đăng ký — chạy xếp lịch được sau khi đóng",
+      "rooms_one": "{{count}} phòng",
+      "rooms_other": "{{count}} phòng",
+      "sessions_one": "{{count}} phiên",
+      "sessions_other": "{{count}} phiên"
+    },
+    "overview": {
+      "title": "Lịch",
+      "notClosed": "Chạy xếp lịch được sau khi đóng đăng ký ({{deadline}}). Người tham dự vẫn đang đánh dấu phiên quan tâm.",
+      "none": "Chưa chạy xếp lịch.",
+      "running": "Đang chạy xếp lịch…",
+      "stale": "Lịch đã công bố có {{problems}} do dữ liệu thay đổi — Xếp lại.",
+      "published": "Đã công bố Bản {{number}} lúc {{time}} · {{placed}}/{{total}} phiên · {{conflicts}} lượt xung đột.",
+      "draft": "Bản {{number}} (nháp, {{method}}): {{placed}}/{{total}} phiên · {{conflicts}} lượt xung đột.",
+      "open": "Mở trang Lịch →"
+    },
+    "problems": {
+      "violations_one": "{{count}} vi phạm",
+      "violations_other": "{{count}} vi phạm",
+      "unplaced_one": "{{count}} phiên chưa có giờ",
+      "unplaced_other": "{{count}} phiên chưa có giờ",
+      "separator": " và "
+    }
   }
 }

@@ -1,10 +1,13 @@
 // ConferenceOverviewPage.tsx — trang Tổng quan (/manage/conferences/:conferenceId):
-// tên + trạng thái, nút xóa (chỉ khi Nháp), thẻ Đăng ký tham dự (G4), 4 số liệu và form sửa thông tin.
+// tên + trạng thái, nút xóa (chỉ khi Nháp), thẻ Đăng ký tham dự (G4), thẻ Lịch (G5), 4 số liệu và form sửa thông tin.
 import { useState } from "react";
 import { Button, Flex } from "antd";
 import { DeleteOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 import { PageHeader } from "@/components/PageHeader";
+import { useAuthSession } from "@/features/auth/hooks/useAuthSession";
+import { hasPermission, Permissions } from "@/features/auth/permissions";
+import { ScheduleOverviewCard } from "@/features/schedule/components/ScheduleOverviewCard";
 import { getConferenceName } from "../conferenceName";
 import { ConferenceDetailsForm } from "../components/ConferenceDetailsForm";
 import { ConferenceQueryFallback } from "../components/ConferenceQueryFallback";
@@ -21,6 +24,7 @@ export function ConferenceOverviewPage() {
   const conferenceId = useConferenceIdParam();
   const conferenceQuery = useConference(conferenceId);
   const stats = useConferenceStats(conferenceId);
+  const session = useAuthSession();
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const conference = conferenceQuery.data;
 
@@ -51,6 +55,11 @@ export function ConferenceOverviewPage() {
       <Flex vertical gap="large">
         {/* Mở / gia hạn / đóng đăng ký */}
         <RegistrationCard conference={conference} sessionCount={stats?.sessionCount} />
+
+        {/* Xếp lịch (G5) */}
+        {hasPermission(session?.user, Permissions.ScheduleManage) && (
+          <ScheduleOverviewCard conference={conference} />
+        )}
 
         {/* Số liệu */}
         <ConferenceStatsRow stats={stats} />

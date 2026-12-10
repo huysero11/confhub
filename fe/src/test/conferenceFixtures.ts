@@ -61,6 +61,7 @@ export const conferenceDetail: ConferenceDetail = {
       startTime: "08:00",
       endTime: "17:00",
       availabilityCount: 0,
+      publishedSessionCount: 0,
       breaks: [{ id: "break-1", name: "Nghỉ trưa", startTime: "11:30", endTime: "13:00" }],
     },
     {
@@ -69,6 +70,7 @@ export const conferenceDetail: ConferenceDetail = {
       startTime: "08:00",
       endTime: "12:00",
       availabilityCount: 2,
+      publishedSessionCount: 0,
       breaks: [{ id: "break-2", name: "Tea break sáng", startTime: "10:00", endTime: "10:15" }],
     },
   ],

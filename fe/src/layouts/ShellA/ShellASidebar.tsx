@@ -9,6 +9,7 @@ import {
   CheckSquareOutlined,
   HomeOutlined,
   InfoCircleOutlined,
+  ScheduleOutlined,
   TagsOutlined,
   TeamOutlined,
   UnorderedListOutlined,
@@ -21,6 +22,7 @@ import { ConferenceStatusTag } from "@/features/conferences/components/Conferenc
 import { getConferenceName } from "@/features/conferences/conferenceName";
 import { useConference } from "@/features/conferences/hooks/useConference";
 import { useRegistrationCounts } from "@/features/registrations/hooks/useRegistrations";
+import { usePublishedScheduleIssues } from "@/features/schedule/hooks/usePublishedScheduleIssues";
 
 type ShellASidebarProps = {
   // Sider đang thu gọn: chỉ còn icon, ẩn tên hội nghị.
@@ -97,6 +99,9 @@ function ConferenceMenu({
   const canManageRegistrations = hasPermission(session?.user, Permissions.RegistrationManage);
   // Số đăng ký chờ duyệt cho Badge ở mục Đăng ký (dùng chung lần tải với màn Đăng ký).
   const registrationCounts = useRegistrationCounts(conferenceId, canManageRegistrations);
+  const canManageSchedule = hasPermission(session?.user, Permissions.ScheduleManage);
+  // Chấm đỏ ở mục Lịch khi bản đang công bố có vi phạm / phiên chưa có giờ do dữ liệu đổi (BR78).
+  const publishedScheduleIssues = usePublishedScheduleIssues(conferenceId, canManageSchedule);
   const conferencePath = `${conferencesPath}/${conferenceId}`;
 
   // Các mục của hội nghị (ẩn mục người dùng không có quyền)
@@ -147,6 +152,21 @@ function ConferenceMenu({
         <Flex justify="space-between" align="center" gap="small">
           {t("shellA.registrations")}
           <Badge count={registrationCounts?.pending ?? 0} />
+        </Flex>
+      ),
+    });
+  }
+
+  if (canManageSchedule) {
+    items.push({
+      key: `${conferencePath}/schedule`,
+      icon: <ScheduleOutlined />,
+      label: (
+        <Flex justify="space-between" align="center" gap="small">
+          {t("shellA.schedule")}
+          {publishedScheduleIssues?.hasIssues && (
+            <Badge status="error" aria-label={t("shellA.scheduleIssues")} />
+          )}
         </Flex>
       ),
     });
