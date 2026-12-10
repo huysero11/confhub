@@ -22,6 +22,7 @@ public sealed class DeleteScheduleVersionCommandHandler(
         var conference = await conferenceRepository.FirstOrDefaultAsync(
             new ConferenceByIdSpec(request.ConferenceId), cancellationToken);
         conference = ConferenceAccess.EnsureOwned(conference, request.ConferenceId, userId);
+        conference.EnsureNotFinished();
 
         var version = await versionRepository.GetByIdAsync(request.VersionId, cancellationToken);
         version = ScheduleVersionAccess.EnsureInConference(version, conference.Id, request.VersionId);

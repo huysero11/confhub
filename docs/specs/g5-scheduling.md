@@ -464,6 +464,8 @@ Lỗi trả ProblemDetails có `code` (như G1, G3, G4). Quy ước 422 / 409 / 
 - Đặt vị trí: `{ dayId, startTime: "09:00", roomId }` → `200` chi tiết bản (cùng dạng GET) để giao diện thay cache.
   Bỏ xếp → `200` chi tiết bản. Ghim: `{ isLocked }` → `204`.
 - Công bố → `200 { versionId, conferenceStatus: "Scheduled", changedSessionCount, recipientCount }`.
+- Phòng (`GET …/rooms`) và mỗi ngày trong chi tiết hội nghị thêm `publishedSessionCount`: số phiên của bản đang công
+  bố đặt ở đó — hộp xác nhận xóa phòng / ngày nêu ra (BR78).
 - Chương trình công khai thêm `isScheduled`, `days: [{ id, date, startTime, endTime, breaks }]`, mỗi phiên thêm
   `placement: { dayId, startTime, endTime, roomName } | null` (null cả khi chưa công bố); `canEditInterests` đúng
   cả khi `Scheduled` (BR76).

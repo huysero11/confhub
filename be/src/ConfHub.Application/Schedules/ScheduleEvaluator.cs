@@ -16,7 +16,7 @@ public static class ScheduleEvaluator
         if (problem is null)
         {
             // Chưa có phòng hoặc phiên: không có gì để kiểm (mọi vị trí đã về chưa xếp — BR78).
-            return new ScheduleEvaluation(violations, new ScheduleMetricsResponse(0, 0, 0, 0, 0, 0, 0, 0, 0));
+            return new ScheduleEvaluation(violations, new ScheduleMetricsResponse(0, 0, 0, 0, 0, 0, 0, 0, 0, null));
         }
 
         var (schedule, outsideSessionIds) = model.ToSchedule(items);
@@ -58,7 +58,8 @@ public static class ScheduleEvaluator
             metrics.Objective,
             metrics.NoLossAttendeeRate,
             metrics.RoomFillRate,
-            violations.Count);
+            violations.Count,
+            null);
 
         return new ScheduleEvaluation(violations, metricsResponse);
     }

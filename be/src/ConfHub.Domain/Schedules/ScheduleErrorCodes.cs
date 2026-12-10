@@ -6,6 +6,7 @@ public static class ScheduleErrorCodes
     public const string ScheduleRunInProgress = "ScheduleRunInProgress";
     public const string TooManyDrafts = "TooManyDrafts";
     public const string VersionNotDeletable = "VersionNotDeletable";
+    public const string InvalidBaseVersion = "InvalidBaseVersion";
     public const string ScheduleNotEditable = "ScheduleNotEditable";
     public const string SessionNotPlaced = "SessionNotPlaced";
     public const string UnplacedSessions = "UnplacedSessions";

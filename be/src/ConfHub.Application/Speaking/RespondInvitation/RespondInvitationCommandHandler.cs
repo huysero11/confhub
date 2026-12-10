@@ -30,14 +30,16 @@ public sealed class RespondInvitationCommandHandler(
             throw new NotFoundException(nameof(Session), request.SessionId);
         }
 
+        var conference = await conferenceRepository.FirstOrDefaultAsync(
+            new ConferenceWithDaysByIdSpec(session.ConferenceId), cancellationToken)
+            ?? throw new InvalidOperationException("The session must belong to a conference.");
+        conference.EnsureNotFinished();
+
         var response = Enum.Parse<InvitationStatus>(request.Response);
         session.RespondInvitation(speakerId, response);
         await sessionRepository.SaveChangesAsync(cancellationToken);
 
         // Giao diện nhắc khai giờ rảnh sau khi nhận lời nếu người đó chưa khai (UC06 bước 5).
-        var conference = await conferenceRepository.FirstOrDefaultAsync(
-            new ConferenceWithDaysByIdSpec(session.ConferenceId), cancellationToken)
-            ?? throw new InvalidOperationException("The session must belong to a conference.");
         var availabilityDeclared = await availabilityRepository.AnyAsync(
             new AvailabilitiesBySpeakerSpec(speakerId, SpeakerAvailabilityService.GetDayIds(conference)), cancellationToken);
 

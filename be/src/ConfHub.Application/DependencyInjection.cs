@@ -26,6 +26,7 @@ public static class DependencyInjection
         services.AddScoped<SpeakerAvailabilityService>();
         services.AddScoped<WaitlistPromoter>();
         services.AddScoped<SchedulingInputLoader>();
+        services.AddScoped<ScheduleRunStarter>();
         services.AddScoped<ScheduleVersionDetailBuilder>();
         services.AddScoped<ScheduleEmailContextLoader>();
 

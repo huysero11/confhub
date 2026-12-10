@@ -5,7 +5,8 @@ using ConfHub.Domain.Registrations;
 
 namespace ConfHub.Application.Tests.Schedules;
 
-// BR81: job ghi RegistrationClosed khi qua hạn, Finished khi qua ngày cuối; BR62: điều kiện chạy xếp lịch.
+// BR81: job ghi RegistrationClosed khi qua hạn, Finished khi qua ngày cuối; BR62: điều kiện chạy xếp lịch;
+// BR82: Finished chỉ xem.
 public class ConferenceStatusRefreshTests
 {
     private static readonly DateTime _deadline = new(2026, 12, 1, 16, 59, 0, DateTimeKind.Utc);
@@ -65,6 +66,19 @@ public class ConferenceStatusRefreshTests
 
         // Quá hạn đăng ký tính khi đọc (BR42) → chạy được dù job chưa ghi trạng thái.
         conference.EnsureCanSchedule(_deadline);
+    }
+
+    // BR82: đã kết thúc thì chỉ xem; các trạng thái khác vẫn sửa được.
+    [Fact]
+    public void FinishedConferenceIsReadOnly()
+    {
+        var conference = CreateOpenConference();
+        conference.EnsureNotFinished();
+
+        conference.RefreshStatus(_deadline.AddDays(10), new DateOnly(2026, 12, 11));
+
+        var error = Assert.Throws<DomainException>(conference.EnsureNotFinished);
+        Assert.Equal(ConferenceErrorCodes.ConferenceFinished, error.Code);
     }
 
     private static Conference CreateOpenConference()

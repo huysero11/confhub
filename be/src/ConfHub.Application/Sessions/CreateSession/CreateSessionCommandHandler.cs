@@ -21,6 +21,7 @@ public sealed class CreateSessionCommandHandler(
         var conference = await conferenceRepository.FirstOrDefaultAsync(
             new ConferenceByIdSpec(request.ConferenceId), cancellationToken);
         conference = ConferenceAccess.EnsureOwned(conference, request.ConferenceId, userId);
+        conference.EnsureNotFinished();
         await SessionAccess.EnsureTrackInConferenceAsync(trackRepository, conference.Id, request.TrackId, cancellationToken);
 
         var details = new SessionDetails(

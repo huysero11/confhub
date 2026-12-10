@@ -110,6 +110,15 @@ public sealed class Conference : BaseEntity, IAggregateRoot
         return longestMinutes;
     }
 
+    // BR82: hội nghị đã kết thúc chỉ còn xem. Finished chỉ do job ghi (BR81) nên đọc trạng thái đã lưu là đủ.
+    public void EnsureNotFinished()
+    {
+        if (Status == ConferenceStatus.Finished)
+        {
+            throw new DomainException(ConferenceErrorCodes.ConferenceFinished, "The conference has finished and is read-only.");
+        }
+    }
+
     public void EnsureCanDelete()
     {
         if (Status != ConferenceStatus.Draft)

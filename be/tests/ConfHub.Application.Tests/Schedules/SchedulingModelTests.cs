@@ -109,6 +109,21 @@ public class SchedulingModelTests
         Assert.Equal(4, evaluation.Metrics.PlacedCount);
     }
 
+    // Xếp lại (BR79): chỉ phiên được truyền vào giữ cờ ghim ở bản mới.
+    [Fact]
+    public void ToItemsKeepsLockOfGivenSessions()
+    {
+        var setup = CreateSetup();
+        var model = SchedulingModel.Build(setup.Input);
+        var result = ScheduleRunMethods.Run(model.Problem!, ScheduleMethod.LocalSearch, ObjectiveWeights.Default);
+        Assert.True(model.TryGetSessionNumber(setup.SessionA.Id, out var sessionNumberA));
+
+        var items = model.ToItems(result, new HashSet<int> { sessionNumberA });
+
+        Assert.True(Assert.Single(items, item => item.SessionId == setup.SessionA.Id).IsLocked);
+        Assert.Single(items, item => item.IsLocked);
+    }
+
     // Phiên không xếp được → dòng chưa xếp kèm lý do JSON theo mã ràng buộc (BR67).
     [Fact]
     public void UnplacedSessionCarriesReasonCodes()

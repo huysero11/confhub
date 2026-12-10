@@ -24,6 +24,7 @@ public sealed class UpdateMyInterestsCommandHandler(
         var conference = await conferenceRepository.FirstOrDefaultAsync(
             new ConferenceByIdSpec(request.ConferenceId), cancellationToken);
         conference = PublicConferenceAccess.EnsurePublic(conference, request.ConferenceId);
+        conference.EnsureNotFinished();
 
         // BR55: đóng đăng ký thì khóa — đây là đầu vào ma trận W của thuật toán xếp lịch.
         RegistrationAccess.EnsureAcceptingRegistrations(conference, venueClock.UtcNow);

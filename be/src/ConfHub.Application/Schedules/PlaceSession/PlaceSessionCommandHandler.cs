@@ -28,6 +28,7 @@ public sealed class PlaceSessionCommandHandler(
         var conference = await conferenceRepository.FirstOrDefaultAsync(
             new ConferenceWithDaysByIdSpec(request.ConferenceId), cancellationToken);
         conference = ConferenceAccess.EnsureOwned(conference, request.ConferenceId, userId);
+        conference.EnsureNotFinished();
 
         var version = await versionRepository.FirstOrDefaultAsync(
             new ScheduleVersionWithItemsByIdSpec(request.VersionId), cancellationToken);

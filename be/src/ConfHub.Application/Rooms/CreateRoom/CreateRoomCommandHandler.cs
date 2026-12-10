@@ -21,6 +21,7 @@ public sealed class CreateRoomCommandHandler(
         var conference = await conferenceRepository.FirstOrDefaultAsync(
             new ConferenceByIdSpec(request.ConferenceId), cancellationToken);
         conference = ConferenceAccess.EnsureOwned(conference, request.ConferenceId, userId);
+        conference.EnsureNotFinished();
 
         var existingRoom = await roomRepository.FirstOrDefaultAsync(
             new RoomByNameSpec(conference.Id, request.Name.Trim()), cancellationToken);

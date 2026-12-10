@@ -53,6 +53,15 @@ public sealed class GetScheduleVersionsQueryHandler(
                 baseNumber = number;
             }
 
+            // Bản đang chạy / lỗi chưa có lịch. Bản xếp lại đang chạy giữ tạm vị trí chép từ bản gốc → không đếm.
+            var placedCount = summary.PlacedCount;
+            var sessionCount = summary.ItemCount;
+            if (status == ScheduleVersionStatus.Running || status == ScheduleVersionStatus.Failed)
+            {
+                placedCount = 0;
+                sessionCount = 0;
+            }
+
             var weights = new ScheduleWeightsResponse(summary.ConflictWeight, summary.LoadWeight, summary.WasteWeight);
             items.Add(new ScheduleVersionListItemResponse(
                 summary.Id,
@@ -64,8 +73,8 @@ public sealed class GetScheduleVersionsQueryHandler(
                 summary.CreatedAt,
                 summary.PublishedAt,
                 summary.DurationMs,
-                summary.PlacedCount,
-                summary.ItemCount,
+                placedCount,
+                sessionCount,
                 summary.ConflictCount,
                 summary.LoadStdDev,
                 summary.WastedSeats,

@@ -7,6 +7,7 @@ using ConfHub.Application.Schedules.GetScheduleVersion;
 using ConfHub.Application.Schedules.GetScheduleVersions;
 using ConfHub.Application.Schedules.PlaceSession;
 using ConfHub.Application.Schedules.PublishScheduleVersion;
+using ConfHub.Application.Schedules.RescheduleScheduleVersion;
 using ConfHub.Application.Schedules.RunSchedule;
 using ConfHub.Application.Schedules.SetSessionLock;
 using ConfHub.Application.Schedules.UnplaceSession;
@@ -74,6 +75,21 @@ public sealed class ManageScheduleVersionsController(ISender sender) : Controlle
         var command = new DeleteScheduleVersionCommand(conferenceId, versionId);
         await sender.Send(command, cancellationToken);
         return NoContent();
+    }
+
+    // ---------- XẾP LẠI (UC19) ----------
+    // 202 như chạy mới: bộ xếp lại chạy nền, giao diện hỏi trạng thái bản mới qua GET chi tiết.
+    [HttpPost("{versionId:guid}/reschedule")]
+    [ProducesResponseType<RunScheduleResponse>(StatusCodes.Status202Accepted)]
+    public async Task<IActionResult> Reschedule(
+        Guid conferenceId,
+        Guid versionId,
+        RescheduleRequest request,
+        CancellationToken cancellationToken)
+    {
+        var command = new RescheduleScheduleVersionCommand(conferenceId, versionId, request.LockedSessionIds);
+        var response = await sender.Send(command, cancellationToken);
+        return AcceptedAtAction(nameof(GetVersion), new { conferenceId, versionId = response.Id }, response);
     }
 
     // ---------- CHỈNH TAY (UC16) ----------

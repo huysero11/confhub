@@ -29,9 +29,11 @@ public sealed class ScheduleVersionDetailBuilder(
         CancellationToken cancellationToken)
     {
         int? baseNumber = null;
+        ScheduleVersion? baseVersion = null;
         if (version.BaseVersionId.HasValue)
         {
-            var baseVersion = await versionRepository.GetByIdAsync(version.BaseVersionId.Value, cancellationToken);
+            baseVersion = await versionRepository.FirstOrDefaultAsync(
+                new ScheduleVersionWithItemsByIdSpec(version.BaseVersionId.Value), cancellationToken);
             baseNumber = baseVersion?.Number;
         }
 
@@ -73,8 +75,17 @@ public sealed class ScheduleVersionDetailBuilder(
             trackResponses.Add(new ScheduleTrackResponse(track.Id, track.NameVi, track.NameEn, colorIndex));
         }
 
+        // BR79: phiên bị dời so với bản gốc — cùng cách đếm "phiên đổi vị trí" khi công bố (D của T2.5).
+        var movedSessionIds = new HashSet<Guid>();
+        var metrics = evaluation.Metrics;
+        if (baseVersion is not null)
+        {
+            movedSessionIds = PublishAudienceCalculator.FindChangedSessionIds(version.Items, baseVersion.Items);
+            metrics = metrics with { DisruptedCount = movedSessionIds.Count };
+        }
+
         var profiles = await SpeakerProfileLoader.LoadForSessionsAsync(userRepository, input.Sessions, cancellationToken);
-        var itemResponses = CreateItemResponses(input, version, profiles);
+        var itemResponses = CreateItemResponses(input, version, baseVersion, movedSessionIds, profiles);
 
         // Hộp xác nhận công bố chỉ có ở bản nháp (UC17 bước 2).
         SchedulePublishCheckResponse? publishCheck = null;
@@ -92,7 +103,7 @@ public sealed class ScheduleVersionDetailBuilder(
             trackResponses,
             itemResponses,
             evaluation.Violations,
-            evaluation.Metrics,
+            metrics,
             publishCheck);
     }
 
@@ -133,6 +144,8 @@ public sealed class ScheduleVersionDetailBuilder(
     private static List<ScheduleItemResponse> CreateItemResponses(
         SchedulingInput input,
         ScheduleVersion version,
+        ScheduleVersion? baseVersion,
+        HashSet<Guid> movedSessionIds,
         Dictionary<Guid, SpeakerProfile> profiles)
     {
         var itemsBySession = new Dictionary<Guid, ScheduleItem>();
@@ -165,12 +178,12 @@ public sealed class ScheduleVersionDetailBuilder(
             var size = session.ExpectedSize ?? interestCount;
 
             itemsBySession.TryGetValue(session.Id, out var item);
-            SchedulePlacementResponse? placement = null;
-            if (item is not null && item.IsPlaced)
+            var placement = ToPlacementResponse(item, session.DurationMinutes);
+
+            SchedulePlacementResponse? basePlacement = null;
+            if (baseVersion is not null && movedSessionIds.Contains(session.Id))
             {
-                var startTime = item.StartTime!.Value;
-                var endTime = startTime.AddMinutes(session.DurationMinutes);
-                placement = new SchedulePlacementResponse(item.ConferenceDayId!.Value, startTime, endTime, item.RoomId!.Value);
+                basePlacement = ToPlacementResponse(baseVersion.FindScheduleItem(session.Id), session.DurationMinutes);
             }
 
             itemResponses.Add(new ScheduleItemResponse(
@@ -186,10 +199,24 @@ public sealed class ScheduleVersionDetailBuilder(
                 placement,
                 item?.IsLocked ?? false,
                 UnplacedReasons.Parse(item?.UnplacedReason),
-                item is null));
+                item is null,
+                basePlacement));
         }
 
         return itemResponses;
+    }
+
+    // Helper của CreateItemResponses (cùng lớp): vị trí đã lưu → ngày, giờ bắt đầu – kết thúc, phòng; chưa xếp → null.
+    private static SchedulePlacementResponse? ToPlacementResponse(ScheduleItem? item, int durationMinutes)
+    {
+        if (item is null || !item.IsPlaced)
+        {
+            return null;
+        }
+
+        var startTime = item.StartTime!.Value;
+        var endTime = startTime.AddMinutes(durationMinutes);
+        return new SchedulePlacementResponse(item.ConferenceDayId!.Value, startTime, endTime, item.RoomId!.Value);
     }
 
     // ---------- HỘP CÔNG BỐ ----------
