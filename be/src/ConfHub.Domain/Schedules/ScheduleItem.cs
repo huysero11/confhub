@@ -17,6 +17,7 @@ public sealed class ScheduleItem : BaseEntity
             ConferenceDayId = input.ConferenceDayId;
             StartTime = input.StartTime;
             RoomId = input.RoomId;
+            IsLocked = input.IsLocked;
         }
         else
         {

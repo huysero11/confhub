@@ -20,6 +20,7 @@ public sealed class AddConferenceDayCommandHandler(
         var conference = await conferenceRepository.FirstOrDefaultAsync(
             new ConferenceWithDaysByIdSpec(request.ConferenceId), cancellationToken);
         conference = ConferenceAccess.EnsureOwned(conference, request.ConferenceId, userId);
+        conference.EnsureNotFinished();
 
         var hours = TimeRange.Create(request.StartTime, request.EndTime);
         var day = conference.AddDay(request.Date, hours, venueClock.Today, venueClock.TimeZone);

@@ -21,6 +21,7 @@ public sealed class SetSpeakerAvailabilityCommandHandler(
         var conference = await conferenceRepository.FirstOrDefaultAsync(
             new ConferenceWithDaysByIdSpec(request.ConferenceId), cancellationToken);
         conference = ConferenceAccess.EnsureOwned(conference, request.ConferenceId, userId);
+        conference.EnsureNotFinished();
 
         var sessions = await sessionRepository.ListAsync(new SessionsByConferenceSpec(conference.Id), cancellationToken);
         SpeakerAccess.EnsureInvited(sessions, request.SpeakerId);

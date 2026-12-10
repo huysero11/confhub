@@ -47,6 +47,31 @@ public sealed class ScheduleVersion : BaseEntity, IAggregateRoot
         };
     }
 
+    // BR79: bản xếp lại chép mọi vị trí của bản gốc kèm cờ ghim BTC vừa chọn, trọng số giữ như bản gốc.
+    // Job đọc lịch gốc từ chính bản này nên bản gốc (nháp) bị xóa lúc đang chờ hàng đợi vẫn chạy được.
+    public static ScheduleVersion StartReschedule(
+        Guid conferenceId,
+        int number,
+        ScheduleVersion baseVersion,
+        IReadOnlySet<Guid> lockedSessionIds)
+    {
+        var version = StartRun(conferenceId, number, ScheduleMethod.Reschedule, baseVersion.Weights);
+        version.BaseVersionId = baseVersion.Id;
+        foreach (var baseItem in baseVersion._items)
+        {
+            var copiedItem = new ScheduleItemInput(
+                baseItem.SessionId,
+                baseItem.ConferenceDayId,
+                baseItem.StartTime,
+                baseItem.RoomId,
+                baseItem.UnplacedReason,
+                lockedSessionIds.Contains(baseItem.SessionId));
+            version._items.Add(new ScheduleItem(version.Id, copiedItem));
+        }
+
+        return version;
+    }
+
     // BR65: bản Running quá RunTimeout được coi là Failed ở mọi chỗ đọc (như BR42 của hội nghị).
     // Danh sách bản đọc bằng phép chiếu SQL (không tải entity) nên cần cả bản static.
     public static ScheduleVersionStatus EffectiveStatus(ScheduleVersionStatus status, DateTime createdAtUtc, DateTime nowUtc)
@@ -156,6 +181,27 @@ public sealed class ScheduleVersion : BaseEntity, IAggregateRoot
         }
 
         Status = ScheduleVersionStatus.Superseded;
+    }
+
+    // ---------- XẾP LẠI (BR79) ----------
+    // Xếp lại cần một lịch có vị trí để giữ: bản đang chạy / lỗi chưa có lịch, bản mọi phiên chưa xếp không có gì để giữ.
+    public void EnsureUsableAsBase(DateTime nowUtc)
+    {
+        var status = GetStatus(nowUtc);
+        var hasPlacedItem = false;
+        foreach (var item in _items)
+        {
+            if (item.IsPlaced)
+            {
+                hasPlacedItem = true;
+                break;
+            }
+        }
+
+        if (status == ScheduleVersionStatus.Running || status == ScheduleVersionStatus.Failed || !hasPlacedItem)
+        {
+            throw new DomainException(ScheduleErrorCodes.InvalidBaseVersion, "Reschedule needs a version that has placements.");
+        }
     }
 
     // ---------- XÓA BẢN ----------

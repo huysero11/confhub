@@ -20,6 +20,7 @@ public sealed class UpdateTrackCommandHandler(
         var conference = await conferenceRepository.FirstOrDefaultAsync(
             new ConferenceByIdSpec(request.ConferenceId), cancellationToken);
         conference = ConferenceAccess.EnsureOwned(conference, request.ConferenceId, userId);
+        conference.EnsureNotFinished();
 
         var track = await trackRepository.GetByIdAsync(request.TrackId, cancellationToken);
         if (track is null || track.ConferenceId != conference.Id)

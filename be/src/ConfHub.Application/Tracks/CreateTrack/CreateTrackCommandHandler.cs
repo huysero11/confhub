@@ -22,6 +22,7 @@ public sealed class CreateTrackCommandHandler(
         var conference = await conferenceRepository.FirstOrDefaultAsync(
             new ConferenceByIdSpec(request.ConferenceId), cancellationToken);
         conference = ConferenceAccess.EnsureOwned(conference, request.ConferenceId, userId);
+        conference.EnsureNotFinished();
 
         var existingTrack = await trackRepository.FirstOrDefaultAsync(
             new TrackByNameSpec(conference.Id, request.NameVi.Trim()), cancellationToken);

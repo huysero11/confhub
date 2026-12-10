@@ -18,7 +18,7 @@ namespace ConfHub.Api.Controllers.Manage;
 public sealed class ManageRoomsController(ISender sender) : ControllerBase
 {
     [HttpGet]
-    [ProducesResponseType<List<RoomResponse>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<List<RoomListItemResponse>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> GetRooms(
         Guid conferenceId,
         CancellationToken cancellationToken)

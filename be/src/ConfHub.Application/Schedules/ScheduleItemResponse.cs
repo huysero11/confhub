@@ -2,6 +2,7 @@ namespace ConfHub.Application.Schedules;
 
 // Một phiên của hội nghị trên lưới lịch. IsNew: phiên thêm sau lần chạy, chưa có dòng trong bản (BR67).
 // InterestCount: số người ĐÃ DUYỆT quan tâm — đúng dữ liệu thuật toán dùng (BR56), khác cột "Quan tâm" của G4.
+// BasePlacement: vị trí ở bản gốc khi phiên bị dời (nhãn "Đã dời" — BR79), còn lại null.
 public sealed record ScheduleItemResponse(
     Guid SessionId,
     string TitleVi,
@@ -15,4 +16,5 @@ public sealed record ScheduleItemResponse(
     SchedulePlacementResponse? Placement,
     bool IsLocked,
     Dictionary<string, int>? UnplacedReason,
-    bool IsNew);
+    bool IsNew,
+    SchedulePlacementResponse? BasePlacement);

@@ -22,6 +22,7 @@ public sealed class UpdateMyPreferencesCommandHandler(
         var conference = await conferenceRepository.FirstOrDefaultAsync(
             new ConferenceByIdSpec(request.ConferenceId), cancellationToken);
         conference = PublicConferenceAccess.EnsurePublic(conference, request.ConferenceId);
+        conference.EnsureNotFinished();
         RegistrationAccess.EnsureAcceptingRegistrations(conference, venueClock.UtcNow);
 
         registration.UpdatePreferences(

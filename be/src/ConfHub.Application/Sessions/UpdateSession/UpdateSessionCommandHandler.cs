@@ -21,6 +21,7 @@ public sealed class UpdateSessionCommandHandler(
         var conference = await conferenceRepository.FirstOrDefaultAsync(
             new ConferenceByIdSpec(request.ConferenceId), cancellationToken);
         conference = ConferenceAccess.EnsureOwned(conference, request.ConferenceId, userId);
+        conference.EnsureNotFinished();
 
         var session = await sessionRepository.FirstOrDefaultAsync(new SessionByIdSpec(request.SessionId), cancellationToken);
         session = SessionAccess.EnsureInConference(session, conference.Id, request.SessionId);
