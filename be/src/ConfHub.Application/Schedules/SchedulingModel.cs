@@ -207,7 +207,8 @@ public sealed class SchedulingModel
 
     // ---------- ĐỔI KẾT QUẢ VỀ VỊ TRÍ ----------
     // Mọi phiên của bài toán đều có một dòng: đã xếp (ngày, giờ, phòng) hoặc chưa xếp kèm lý do (BR67).
-    public List<ScheduleItemInput> ToItems(SchedulingResult result)
+    // lockedSessionNumbers: phiên giữ cờ ghim ở bản mới (xếp lại — BR79); chạy mới không có ghim.
+    public List<ScheduleItemInput> ToItems(SchedulingResult result, IReadOnlySet<int>? lockedSessionNumbers = null)
     {
         var problem = Problem ?? throw new InvalidOperationException("The model has no scheduling problem.");
         var unplacedBySession = new Dictionary<int, UnplacedSession>();
@@ -224,7 +225,8 @@ public sealed class SchedulingModel
             {
                 var slot = problem.Timeline.Slots[placement.SlotIndex];
                 var startTime = ToTime(slot.StartMinute);
-                items.Add(new ScheduleItemInput(sessionId, _dayIds[slot.DayIndex], startTime, _roomIds[placement.RoomId.Value], null));
+                var isLocked = lockedSessionNumbers is not null && lockedSessionNumbers.Contains(sessionNumber);
+                items.Add(new ScheduleItemInput(sessionId, _dayIds[slot.DayIndex], startTime, _roomIds[placement.RoomId.Value], null, isLocked));
                 continue;
             }
 

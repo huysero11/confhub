@@ -6,9 +6,10 @@
 ## 0. Đang ở đâu
 
 - **Vừa xong:** T3.1 (BE hội nghị, ngày, khung nghỉ, phòng, track), T3.2 (BE phiên, lời mời diễn giả, giờ rảnh), T3.3 (FE Shell A: hội nghị, ngày, khung nghỉ, phòng), T3.6 (FE BTC: phiên, track, diễn giả), T3.4 (FE diễn giả: lời mời trình bày, tự khai giờ rảnh), T4.1 (BE loại vé, mở đăng ký, xem công khai), T4.4 (BE đăng ký, quan tâm, duyệt, danh sách chờ, email), T4.3 (FE BTC: vé, mở đăng ký, duyệt), T4.2 (FE người tham dự: tìm, chi tiết, đăng ký, đăng ký của tôi), T5.1 (BE chạy xếp lịch nền, xem bản lịch, job trạng thái hội nghị), T5.5 (BE chỉnh tay, công bố, email lịch)
-- **Đang làm:** —
-- **Tiếp theo:** T5.4 → T5.2 → T5.3
-- **Nhánh đang mở:** —
+- **Đang làm:** T5.4 (`ui-test` — đã gắn `ref/T5.4`, chờ Huy xem mục 9 / gõ lại rồi commit + merge; nhánh
+  `task/T5.4-reschedule`)
+- **Tiếp theo:** T5.2 → T5.3
+- **Nhánh đang mở:** `task/T5.4-reschedule`
 
 ## 1. Quy trình một task
 
@@ -212,7 +213,7 @@ Task thiết kế nhóm (D7–D14) chạy trước code; code của nhóm bắt 
 | T5.1 | BE: chạy xếp lịch nền, xem bản lịch          | D10, T2.6, T4.4 | done       |
 | T5.2 | FE Shell A: trang Lịch, thẻ Lịch             | T5.4            | todo       |
 | T5.3 | BE + FE Shell B: lịch của tôi, giờ công khai | T5.2            | todo       |
-| T5.4 | BE: xếp lại, `Finished` chỉ xem              | T5.5            | todo       |
+| T5.4 | BE: xếp lại, `Finished` chỉ xem              | T5.5            | ui-test    |
 | T5.5 | BE: chỉnh tay, công bố, email lịch           | T5.1            | done       |
 
 **Chi tiết:**
@@ -644,3 +645,15 @@ Chỉ chia task khi P1–P4 xong.
   `ScheduleEmailContextLoader`; chưa gõ lại (sẽ đọc lại toàn bộ sau khi xong giao diện chính). Claude so với `ref/T5.5`:
   chỉ thêm 1 dòng comment của Huy ở `ScheduleItem.cs` + mục 13 đặc tả G5 (đặt sang ngày khác: ô chọn trong ngăn kéo,
   kéo lên tab ngày) → không cần chạy lại check. Huy commit + merge `--no-ff` vào `main`.
+- 2026-12-09 T5.4 → `spec` → `review`: viết `plan/tasks/T5.4.md` (không có quyết định nghiệp vụ mới) rồi Claude code
+  trên nhánh `task/T5.4-reschedule`. Xếp lại: `POST …/{v}/reschedule` → bản `Running` chép vị trí + ghim đã chọn từ
+  bản gốc (`ScheduleVersion.StartReschedule`) → job gọi `Rescheduler` (T2.5); chi tiết bản thêm `basePlacement`,
+  `disruptedCount` (dùng lại `FindChangedSessionIds`). Tách `ScheduleRunStarter` (BR62) dùng chung chạy mới / xếp lại.
+  BR82: `Conference.EnsureNotFinished` ở 39 handler sửa (BTC, diễn giả, người tham dự). BR78: `publishedSessionCount`
+  cho phòng và ngày. BR76: duyệt / từ chối được khi `Scheduled`. Không có migration.
+- 2026-12-10 T5.4 → `ui-test`: `t54-check` lần 1 lỗi SA1512 (dòng tiêu đề phần + dòng trống ở test) → sửa; lần 2:
+  build 0 cảnh báo, Application 336/336, Infrastructure 37/37, Api 129/129, model không đổi. Thử thật với "Hội nghị
+  thử T4.3": thêm khung nghỉ 09:00–10:00 ngày 20/01 → Bản 1 có H5; xếp lại ghim "AI trong nông nghiệp" → Bản 2
+  (`disruptedCount` 1, "Tài chính xanh" 09:00 → 08:00, phiên ghim giữ chỗ); công bố → Bản 1 `Superseded`, smtp4dev
+  nhận email "Chương trình có thay đổi". Để lại dữ liệu đó cho T5.2. Viết mục 9 (5 nhóm, 28 mục). Gắn tag
+  `ref/T5.4` rồi `reset --mixed`.

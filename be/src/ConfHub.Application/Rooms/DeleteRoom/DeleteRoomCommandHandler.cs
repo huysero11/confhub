@@ -23,6 +23,7 @@ public sealed class DeleteRoomCommandHandler(
         var conference = await conferenceRepository.FirstOrDefaultAsync(
             new ConferenceByIdSpec(request.ConferenceId), cancellationToken);
         conference = ConferenceAccess.EnsureOwned(conference, request.ConferenceId, userId);
+        conference.EnsureNotFinished();
 
         var room = await roomRepository.GetByIdAsync(request.RoomId, cancellationToken);
         if (room is null || room.ConferenceId != conference.Id)

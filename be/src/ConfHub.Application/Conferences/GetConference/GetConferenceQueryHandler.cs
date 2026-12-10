@@ -2,9 +2,11 @@ using ConfHub.Application.Common.Persistence;
 using ConfHub.Application.Common.Security;
 using ConfHub.Application.Common.Time;
 using ConfHub.Application.Conferences.Specifications;
+using ConfHub.Application.Schedules.Specifications;
 using ConfHub.Application.Speakers;
 using ConfHub.Application.Speakers.Specifications;
 using ConfHub.Domain.Conferences;
+using ConfHub.Domain.Schedules;
 using ConfHub.Domain.Speakers;
 using MediatR;
 
@@ -14,6 +16,7 @@ public sealed class GetConferenceQueryHandler(
     IReadRepository<Conference> conferenceRepository,
     ICurrentUser currentUser,
     IReadRepository<SpeakerAvailability> availabilityRepository,
+    IReadRepository<ScheduleVersion> versionRepository,
     VenueClock venueClock) : IRequestHandler<GetConferenceQuery, ConferenceDetailResponse>
 {
     public async Task<ConferenceDetailResponse> Handle(GetConferenceQuery request, CancellationToken cancellationToken)
@@ -35,6 +38,21 @@ public sealed class GetConferenceQueryHandler(
             availabilityCounts[dayId] = count + 1;
         }
 
-        return ConferenceDetailResponse.FromConference(conference, availabilityCounts, venueClock.UtcNow);
+        var publishedSessionCounts = new Dictionary<Guid, int>();
+        var publishedVersion = await versionRepository.FirstOrDefaultAsync(
+            new PublishedScheduleVersionByConferenceSpec(conference.Id), cancellationToken);
+        if (publishedVersion is not null)
+        {
+            foreach (var item in publishedVersion.Items)
+            {
+                if (item.ConferenceDayId.HasValue)
+                {
+                    publishedSessionCounts.TryGetValue(item.ConferenceDayId.Value, out var count);
+                    publishedSessionCounts[item.ConferenceDayId.Value] = count + 1;
+                }
+            }
+        }
+
+        return ConferenceDetailResponse.FromConference(conference, availabilityCounts, publishedSessionCounts, venueClock.UtcNow);
     }
 }

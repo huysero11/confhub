@@ -10,6 +10,7 @@ public static class ConferenceErrorCodes
     public const string RegistrationCloseAfterStart = "RegistrationCloseAfterStart";
     public const string RegistrationCloseInPast = "RegistrationCloseInPast";
     public const string ConferenceNotDraft = "ConferenceNotDraft";
+    public const string ConferenceFinished = "ConferenceFinished";
     public const string BreakOutsideDay = "BreakOutsideDay";
     public const string BreakOverlap = "BreakOverlap";
     public const string TooManyTracks = "TooManyTracks";

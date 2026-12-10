@@ -34,11 +34,13 @@ public static class RegistrationAccess
         }
     }
 
-    // BR57: BTC duyệt / từ chối khi đang mở hoặc đã đóng đăng ký (G5 quyết định sau khi công bố lịch).
+    // BR57: BTC duyệt / từ chối khi đang mở, đã đóng đăng ký hoặc đã công bố lịch (BR76 — G5 chốt), tới khi kết thúc.
     public static void EnsureCanReview(Conference conference, DateTime nowUtc)
     {
         var status = conference.GetStatus(nowUtc);
-        if (status != ConferenceStatus.RegistrationOpen && status != ConferenceStatus.RegistrationClosed)
+        if (status != ConferenceStatus.RegistrationOpen
+            && status != ConferenceStatus.RegistrationClosed
+            && status != ConferenceStatus.Scheduled)
         {
             throw new DomainException(RegistrationErrorCodes.InvalidConferenceStatus, "Registrations cannot be reviewed in this conference status.");
         }

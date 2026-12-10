@@ -22,6 +22,7 @@ public sealed class ApproveRegistrationsCommandHandler(
         var conference = await conferenceRepository.FirstOrDefaultAsync(
             new ConferenceByIdSpec(request.ConferenceId), cancellationToken);
         conference = ConferenceAccess.EnsureOwned(conference, request.ConferenceId, userId);
+        conference.EnsureNotFinished();
         RegistrationAccess.EnsureCanReview(conference, venueClock.UtcNow);
 
         var requestedIds = request.RegistrationIds.Distinct().ToList();

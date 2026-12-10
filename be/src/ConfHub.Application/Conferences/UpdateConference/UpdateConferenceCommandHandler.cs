@@ -18,6 +18,7 @@ public sealed class UpdateConferenceCommandHandler(
         var conference = await conferenceRepository.FirstOrDefaultAsync(
             new ConferenceWithDaysByIdSpec(request.ConferenceId), cancellationToken);
         conference = ConferenceAccess.EnsureOwned(conference, request.ConferenceId, userId);
+        conference.EnsureNotFinished();
 
         var details = new ConferenceDetails(
             request.NameVi,

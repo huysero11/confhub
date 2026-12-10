@@ -26,6 +26,7 @@ public sealed class InviteSpeakerCommandHandler(
         var conference = await conferenceRepository.FirstOrDefaultAsync(
             new ConferenceByIdSpec(request.ConferenceId), cancellationToken);
         conference = ConferenceAccess.EnsureOwned(conference, request.ConferenceId, userId);
+        conference.EnsureNotFinished();
 
         var session = await sessionRepository.FirstOrDefaultAsync(
             new SessionWithSpeakersByIdSpec(request.SessionId), cancellationToken);

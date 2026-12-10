@@ -21,6 +21,7 @@ public sealed class DeleteConferenceDayCommandHandler(
         var conference = await conferenceRepository.FirstOrDefaultAsync(
             new ConferenceWithDaysByIdSpec(request.ConferenceId), cancellationToken);
         conference = ConferenceAccess.EnsureOwned(conference, request.ConferenceId, userId);
+        conference.EnsureNotFinished();
 
         var day = conference.FindDay(request.DayId)
             ?? throw new NotFoundException(nameof(ConferenceDay), request.DayId);

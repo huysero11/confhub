@@ -24,6 +24,7 @@ public sealed class DeleteTicketTypeCommandHandler(
         var conference = await conferenceRepository.FirstOrDefaultAsync(
             new ConferenceByIdSpec(request.ConferenceId), cancellationToken);
         conference = ConferenceAccess.EnsureOwned(conference, request.ConferenceId, userId);
+        conference.EnsureNotFinished();
 
         var ticketType = await ticketTypeRepository.GetByIdAsync(request.TicketTypeId, cancellationToken);
         ticketType = TicketTypeAccess.EnsureInConference(ticketType, conference.Id, request.TicketTypeId);

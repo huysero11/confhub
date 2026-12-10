@@ -22,6 +22,7 @@ public sealed class SetMyAvailabilityCommandHandler(
         var conference = await conferenceRepository.FirstOrDefaultAsync(
             new ConferenceWithDaysByIdSpec(request.ConferenceId), cancellationToken)
             ?? throw new NotFoundException(nameof(Conference), request.ConferenceId);
+        conference.EnsureNotFinished();
 
         var sessions = await sessionRepository.ListAsync(new SessionsByConferenceSpec(conference.Id), cancellationToken);
         SpeakerAccess.EnsureCanDeclare(sessions, speakerId, conference.Id);
