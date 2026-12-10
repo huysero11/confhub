@@ -9,6 +9,7 @@ export const Permissions = {
   SpeakerManage: "Speaker.Manage",
   TicketManage: "Ticket.Manage",
   RegistrationManage: "Registration.Manage",
+  ScheduleManage: "Schedule.Manage",
 } as const;
 
 export type Permission = (typeof Permissions)[keyof typeof Permissions];

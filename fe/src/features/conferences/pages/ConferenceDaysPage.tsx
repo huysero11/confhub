@@ -76,6 +76,10 @@ export function ConferenceDaysPage() {
       parts.push(t("days.deleteDayAvailabilities", { count: day.availabilityCount }));
     }
 
+    if (day.publishedSessionCount > 0) {
+      parts.push(t("days.deleteDayScheduled", { count: day.publishedSessionCount }));
+    }
+
     if (parts.length === 0) {
       return t("days.deleteDayNothing");
     }

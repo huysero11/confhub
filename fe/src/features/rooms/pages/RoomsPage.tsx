@@ -108,6 +108,11 @@ export function RoomsPage() {
                 </Button>
                 <Popconfirm
                   title={t("rooms.deleteTitle", { name: room.name })}
+                  description={
+                    room.publishedSessionCount > 0
+                      ? t("rooms.deleteScheduled", { count: room.publishedSessionCount })
+                      : undefined
+                  }
                   okText={t("common.delete")}
                   cancelText={t("common.cancel")}
                   okButtonProps={{ danger: true }}

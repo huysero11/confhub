@@ -202,7 +202,7 @@
     "NoAvailability": "You cannot choose \"Unavailable\" for every day. If you can't attend, decline the invitation.",
     "DaysMismatch": "The conference days have changed. Reload the page and try again.",
     "RangeOutsideDay": "Availability ranges must be within the day's hours.",
-    "ConferenceFinished": "The conference has ended and can no longer be changed.",
+    "ConferenceFinished": "The conference has finished and is read-only.",
     "TicketTypeNameTaken": "This conference already has a ticket type with this name.",
     "TooManyTicketTypes": "A conference can have at most 10 ticket types.",
     "QuotaBelowHeld": "Quota cannot be less than the seats already held.",
@@ -217,7 +217,19 @@
     "TicketTypeInUse": "This ticket type already has registrations: its price cannot change and it cannot be deleted.",
     "ConcurrencyConflict": "The data was just changed by someone else. Please try again.",
     "TicketTypeNotInConference": "The ticket type does not belong to this conference.",
-    "SessionNotInConference": "A session does not belong to this conference."
+    "SessionNotInConference": "A session does not belong to this conference.",
+    "ScheduleRunInProgress": "Another scheduling run is in progress. Wait for it to finish and try again.",
+    "TooManyDrafts": "There are already 10 draft / failed versions. Delete older ones under \"Versions\" and run again.",
+    "NoRooms": "The conference has no rooms yet.",
+    "ScheduleNotEditable": "Only a draft can be edited. To change the published schedule, reschedule into a new draft.",
+    "VersionNotDeletable": "Only draft or failed versions can be deleted.",
+    "InvalidBaseVersion": "This version has no schedule to reschedule from (running, failed or nothing placed).",
+    "SessionNotPlaced": "Only a session with a day, time and room can be pinned.",
+    "UnplacedSessions": "Some sessions are unplaced — place every session before publishing.",
+    "ScheduleHasViolations": "The schedule still has constraint violations — fix them before publishing.",
+    "DayNotInConference": "The day does not belong to this conference.",
+    "RoomNotInConference": "The room does not belong to this conference.",
+    "PlacementOutsideDay": "The session does not fit at this time (outside the day, in a break or not on a 15-minute step)."
   },
   "common": {
     "cancel": "Cancel",
@@ -237,7 +249,9 @@
     "sessions": "Sessions",
     "speakers": "Speakers",
     "tickets": "Tickets",
-    "registrations": "Registrations"
+    "registrations": "Registrations",
+    "schedule": "Schedule",
+    "scheduleIssues": "The published schedule has problems"
   },
   "forbidden": {
     "title": "You don't have access",
@@ -350,7 +364,9 @@
     },
     "placeholders": {
       "breakName": "Lunch break"
-    }
+    },
+    "deleteDayScheduled_one": "the placement of {{count}} session in the published schedule (it will have no time — reschedule needed)",
+    "deleteDayScheduled_other": "the placements of {{count}} sessions in the published schedule (they will have no time — reschedule needed)"
   },
   "rooms": {
     "title": "Rooms",
@@ -374,7 +390,9 @@
     },
     "placeholders": {
       "name": "P101"
-    }
+    },
+    "deleteScheduled_one": "{{count}} session of the published schedule is in this room and will lose its time — reschedule needed.",
+    "deleteScheduled_other": "{{count}} sessions of the published schedule are in this room and will lose their times — reschedule needed."
   },
   "tracks": {
     "label": "Tracks ({{current}}/{{max}}):",
@@ -773,5 +791,201 @@
     "rejectedNote": "The organizers did not accept this registration. You cannot register again for this conference.",
     "lockedNote": "Registration is closed — meal and interested sessions are read-only.",
     "saved": "Saved"
+  },
+  "schedule": {
+    "title": "Schedule",
+    "versionNumber": "Version {{number}}",
+    "seats": "seats",
+    "minutes_one": "{{count}} min",
+    "minutes_other": "{{count}} min",
+    "status": {
+      "Running": "Running",
+      "Draft": "Draft",
+      "Published": "Published",
+      "Superseded": "Superseded",
+      "Failed": "Failed"
+    },
+    "methods": {
+      "LocalSearch": "M3 — local search",
+      "Restart": "M3R — restarts",
+      "Annealing": "M4 — annealing",
+      "Reschedule": "Reschedule"
+    },
+    "codes": {
+      "H1": "Speaker overlap",
+      "H2": "No free room",
+      "H3": "Room overlap",
+      "H4": "Room too small",
+      "H5": "Speaker unavailable / spans a break"
+    },
+    "violationWith": "{{code}} with {{sessions}}",
+    "unplacedReasons": {
+      "new": "New session — not in this version",
+      "manual": "Unplaced by the organizer",
+      "RoomRemoved": "The room was deleted",
+      "DayRemoved": "The day was deleted",
+      "H1": "clashes with the same speaker's other sessions",
+      "H2": "no free room",
+      "H3": "room overlap",
+      "H4": "no room is large enough",
+      "H5": "speaker unavailable / no long enough free slot",
+      "main": "Main reason: {{reason}} ({{details}})",
+      "slotCount_one": "{{code}} at {{count}} slot",
+      "slotCount_other": "{{code}} at {{count}} slots"
+    },
+    "metrics": {
+      "conflicts": "Interest conflicts",
+      "violations": "Constraint violations",
+      "placed": "Sessions placed",
+      "noLoss": "Attendees missing no session",
+      "fillRate": "Room fill rate",
+      "duration": "Run time",
+      "disrupted_one": "{{count}} session moved vs. version {{number}}",
+      "disrupted_other": "{{count}} sessions moved vs. version {{number}}"
+    },
+    "toolbar": {
+      "version": "Version shown",
+      "versions": "Versions",
+      "run": "Run scheduling",
+      "reschedule": "Reschedule",
+      "publish": "Publish",
+      "notClosed": "Scheduling is available after registration closes.",
+      "finished": "The conference has finished and is read-only.",
+      "running": "A scheduling run is in progress."
+    },
+    "running": {
+      "title": "Scheduling — version {{number}} ({{method}})…",
+      "description": "Usually takes a few seconds. You can leave; the result is saved."
+    },
+    "failed": "Scheduling failed — run it again. Failed versions can be deleted under \"Versions\".",
+    "notices": {
+      "published": "Published version — read-only. To change it, «Reschedule» into a new draft.",
+      "superseded": "Replaced by a later published version — read-only.",
+      "stale": "The published schedule has {{problems}} after data changed. The public programme is unchanged.",
+      "rescheduled": "Version {{number}} (rescheduled from version {{base}}): {{moved}} sessions moved, {{violations}} violations. Publishing emails only the {{recipients}} affected people."
+    },
+    "unplacedTitle_one": "Unplaced ({{count}})",
+    "unplacedTitle_other": "Unplaced ({{count}})",
+    "noUnplaced": "Every session has a time and room.",
+    "dropToUnplace": "Drop here to unplace",
+    "moved": "Moved",
+    "movedFrom": "Before: {{placement}}",
+    "legend": "Colour = track · 📌 pinned · red outline = violation. Click a session for details; drafts can be dragged.",
+    "drag": {
+      "legend": "Green: allowed · red: violation (still saved). Hover a day tab to switch days.",
+      "valid": "allowed"
+    },
+    "savedWithViolation": "Saved \"{{session}}\", but it violates: {{violations}}.",
+    "undo": "Undo",
+    "phoneNote": "Edit the schedule on a computer (drag and drop needs a wide screen).",
+    "drawer": {
+      "track": "Track",
+      "duration": "Duration",
+      "size": "Size",
+      "sizeEstimated_one": "{{count}} (estimated from approved interest)",
+      "sizeEstimated_other": "{{count}} (estimated from approved interest)",
+      "interest": "Interested (approved)",
+      "speakers": "Speakers",
+      "placement": "Placement",
+      "day": "Day",
+      "startTime": "Start time",
+      "room": "Room",
+      "valid": "No constraint violations.",
+      "savedAnyway": "It can still be saved, but the schedule cannot be published until violations are fixed.",
+      "place": "Place here",
+      "unplace": "Unplace",
+      "lock": "Pin (kept when rescheduling)",
+      "placed": "Session placed.",
+      "unplaced": "Session unplaced.",
+      "violations": "Violations of this session"
+    },
+    "run": {
+      "title": "Run scheduling",
+      "ok": "Run",
+      "body": "Creates version {{number}} from current data. Older versions are kept for comparison.",
+      "publishedWarning": "A new run may differ a lot from the published schedule — consider «Reschedule» to keep placements.",
+      "advanced": "Advanced options",
+      "method": "Method",
+      "methodOptions": {
+        "LocalSearch": "M3",
+        "Restart": "M3R",
+        "Annealing": "M4 (default)"
+      },
+      "weights": "Weights (sum = 1)",
+      "weightNames": {
+        "conflict": "Interest conflicts",
+        "load": "Load balance",
+        "waste": "Wasted seats"
+      },
+      "sumOk": "Sum: {{sum}} ✓",
+      "sumInvalid": "Sum: {{sum}} — must be 1",
+      "methodNote": "M4 matches M3R quality about 3× faster on test data."
+    },
+    "reschedule": {
+      "title": "Reschedule from version {{number}} ({{status}})",
+      "ok": "Reschedule",
+      "body": "Keeps as many placements as possible and only moves what must move. Pinned sessions keep their time and room.",
+      "pinCount_one": "Pinned sessions · {{count}} of {{total}} pinned",
+      "pinCount_other": "Pinned sessions · {{count}} of {{total}} pinned"
+    },
+    "publish": {
+      "title": "Publish version {{number}}?",
+      "blockedTitle": "Version {{number}} cannot be published yet",
+      "ok": "Publish",
+      "close": "Close",
+      "allPlaced": "{{placed}}/{{total}} sessions have a day, time and room",
+      "unplaced_one": "{{count}} unplaced session — drag it into the grid, add a room / extend a day and rerun, or delete it",
+      "unplaced_other": "{{count}} unplaced sessions — drag them into the grid, add a room / extend a day and rerun, or delete them",
+      "noViolation": "0 constraint violations",
+      "violations_one": "{{count}} constraint violation — see the red outlines",
+      "violations_other": "{{count}} constraint violations — see the red outlines",
+      "quality": "{{conflicts}} interest conflicts · {{rate}} of attendees miss no session",
+      "firstMail_one": "First publication: email to {{count}} person (approved attendees and speakers). The public programme gets times and rooms.",
+      "firstMail_other": "First publication: email to {{count}} people (approved attendees and speakers). The public programme gets times and rooms.",
+      "changedMail_one": "Republishing: {{sessions}} sessions moved — email to {{count}} affected person.",
+      "changedMail_other": "Republishing: {{sessions}} sessions moved — email to {{count}} affected people.",
+      "done_one": "Version {{number}} published. Emails are being sent to {{count}} person.",
+      "done_other": "Version {{number}} published. Emails are being sent to {{count}} people."
+    },
+    "versions": {
+      "title": "Schedule versions",
+      "number": "Ver.",
+      "status": "Status",
+      "method": "Method",
+      "placed": "Placed",
+      "duration": "Run",
+      "time": "At",
+      "open": "Open",
+      "deleteTitle": "Delete version {{number}}?",
+      "deleted": "Version {{number}} deleted.",
+      "note": "Numbers are as last saved; open a version to see them recalculated on current data."
+    },
+    "empty": {
+      "title": "No schedule yet",
+      "description": "The algorithm gives each session a day, time and room, keeping sessions that the same people like apart.",
+      "closed": "Registration closed — interests are locked",
+      "notClosed": "Registration still open — scheduling is available after it closes",
+      "rooms_one": "{{count}} room",
+      "rooms_other": "{{count}} rooms",
+      "sessions_one": "{{count}} session",
+      "sessions_other": "{{count}} sessions"
+    },
+    "overview": {
+      "title": "Schedule",
+      "notClosed": "Scheduling is available after registration closes ({{deadline}}). Attendees are still marking sessions.",
+      "none": "No schedule yet.",
+      "running": "Scheduling is running…",
+      "stale": "The published schedule has {{problems}} after data changed — reschedule.",
+      "published": "Version {{number}} published at {{time}} · {{placed}}/{{total}} sessions · {{conflicts}} interest conflicts.",
+      "draft": "Version {{number}} (draft, {{method}}): {{placed}}/{{total}} sessions · {{conflicts}} interest conflicts.",
+      "open": "Open Schedule →"
+    },
+    "problems": {
+      "violations_one": "{{count}} violation",
+      "violations_other": "{{count}} violations",
+      "unplaced_one": "{{count}} session without a time",
+      "unplaced_other": "{{count}} sessions without a time",
+      "separator": " and "
+    }
   }
 }

@@ -76,6 +76,8 @@ export type ConferenceDay = {
   breaks: BreakSlot[];
   // Số khoảng giờ rảnh diễn giả đã khai cho ngày này (báo trước khi xóa ngày — BR25).
   availabilityCount: number;
+  // Số phiên của lịch đang công bố trong ngày này (cũng báo trước khi xóa ngày — BR78).
+  publishedSessionCount: number;
 };
 
 export type BreakSlot = {
