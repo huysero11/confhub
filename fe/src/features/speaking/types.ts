@@ -16,6 +16,14 @@ export type CoSpeaker = {
   invitationStatus: InvitationStatus;
 };
 
+// Vị trí của phiên khi hội nghị đã công bố lịch (BR85). Giờ dạng "09:00".
+export type MySessionPlacement = {
+  date: string;
+  startTime: string;
+  endTime: string;
+  roomName: string;
+};
+
 export type MyInvitation = {
   sessionId: string;
   titleVi: string;
@@ -24,6 +32,8 @@ export type MyInvitation = {
   track: TrackBadge | null;
   myStatus: InvitationStatus;
   coSpeakers: CoSpeaker[];
+  // null: chưa công bố, lời mời đã từ chối, hoặc bản công bố chưa xếp phiên này.
+  placement: MySessionPlacement | null;
 };
 
 // Lời mời gom theo hội nghị. canDeclareAvailability: còn ít nhất 1 lời mời chưa từ chối (BR36).
@@ -36,6 +46,8 @@ export type MyConferenceInvitations = {
   lastDate: string;
   canDeclareAvailability: boolean;
   availabilityDeclared: boolean;
+  // Ban tổ chức đã công bố lịch → mỗi phiên có ngày, giờ, phòng.
+  isScheduled: boolean;
   sessions: MyInvitation[];
 };
 

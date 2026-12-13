@@ -41,12 +41,53 @@ export type MyRegistration = MyRegistrationListItem & {
   dietType: DietType;
   allergies: string[];
   interestSessionIds: string[];
-  // Hội nghị còn nhận đăng ký và đăng ký chưa bị từ chối / hủy (BR55).
+  // Chế độ ăn: hội nghị còn nhận đăng ký và đăng ký chưa bị từ chối / hủy (BR54).
   canEdit: boolean;
+  // Phiên quan tâm: như canEdit, và mở lại sau khi công bố lịch (BR76).
+  canEditInterests: boolean;
   registeredAt: string;
 };
 
 export type PreferencesRequest = {
   dietType: DietType;
   allergies: string[];
+};
+
+// ---------- LỊCH CỦA TÔI (UC18) ----------
+
+// colorIndex: màu track (null = phiên không có track). conflictsWith: Id các phiên quan tâm trùng giờ (BR84).
+export type AgendaItem = {
+  sessionId: string;
+  titleVi: string;
+  titleEn: string;
+  colorIndex: number | null;
+  startTime: string;
+  endTime: string;
+  roomName: string;
+  speakerNames: string[];
+  conflictsWith: string[];
+};
+
+export type AgendaDay = {
+  date: string;
+  items: AgendaItem[];
+};
+
+export type AgendaUnscheduledItem = {
+  sessionId: string;
+  titleVi: string;
+  titleEn: string;
+  colorIndex: number | null;
+  durationMinutes: number;
+  speakerNames: string[];
+};
+
+export type MyAgenda = {
+  isScheduled: boolean;
+  registrationStatus: RegistrationStatus;
+  conflictPairCount: number;
+  canEditInterests: boolean;
+  days: AgendaDay[];
+  // Chưa công bố: mọi phiên quan tâm; đã công bố: phiên bản công bố chưa xếp.
+  unscheduled: AgendaUnscheduledItem[];
 };

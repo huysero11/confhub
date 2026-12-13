@@ -15,4 +15,5 @@ public sealed record MyRegistrationResponse(
     List<string> Allergies,
     List<Guid> InterestSessionIds,
     bool CanEdit,
+    bool CanEditInterests,
     DateTime RegisteredAt);

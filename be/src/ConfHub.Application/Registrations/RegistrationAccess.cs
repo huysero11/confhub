@@ -34,6 +34,22 @@ public static class RegistrationAccess
         }
     }
 
+    // BR55 + BR76: phiên quan tâm sửa được khi đang nhận đăng ký, khóa từ lúc đóng tới lúc công bố (giữ đầu vào W ổn
+    // định cho thuật toán), công bố xong mở lại để người tham dự bỏ bớt phiên trùng giờ. Đã kết thúc thì không.
+    public static bool CanEditInterests(Conference conference, DateTime nowUtc)
+    {
+        var status = conference.GetStatus(nowUtc);
+        return status == ConferenceStatus.RegistrationOpen || status == ConferenceStatus.Scheduled;
+    }
+
+    public static void EnsureCanEditInterests(Conference conference, DateTime nowUtc)
+    {
+        if (!CanEditInterests(conference, nowUtc))
+        {
+            throw new DomainException(RegistrationErrorCodes.RegistrationNotOpen, "Session interests cannot be changed now.");
+        }
+    }
+
     // BR57: BTC duyệt / từ chối khi đang mở, đã đóng đăng ký hoặc đã công bố lịch (BR76 — G5 chốt), tới khi kết thúc.
     public static void EnsureCanReview(Conference conference, DateTime nowUtc)
     {

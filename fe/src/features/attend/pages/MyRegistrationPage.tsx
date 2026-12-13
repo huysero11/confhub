@@ -1,5 +1,7 @@
-// MyRegistrationPage.tsx — Chi tiết đăng ký của tôi (/me/registrations/:conferenceId, cần đăng nhập — UC12,
-// UC13): trạng thái, loại vé, thời gian; sửa chế độ ăn và phiên quan tâm khi còn nhận đăng ký (canEdit — BR55).
+// MyRegistrationPage.tsx — Chi tiết đăng ký của tôi (cần đăng nhập — UC12, UC13, UC18), hai tab theo route:
+// - /me/registrations/:conferenceId — trạng thái, loại vé, thời gian; sửa chế độ ăn khi còn nhận đăng ký (canEdit —
+//   BR54), sửa phiên quan tâm khi còn nhận đăng ký hoặc đã công bố lịch (canEditInterests — BR55, BR76).
+// - /me/registrations/:conferenceId/agenda — Lịch của tôi (MyAgendaTab).
 import { useState } from "react";
 import {
   Alert,
@@ -10,11 +12,12 @@ import {
   Descriptions,
   Flex,
   Form,
+  Tabs,
   Typography,
   theme,
 } from "antd";
 import { useTranslation } from "react-i18next";
-import { Link, useParams } from "react-router";
+import { Link, useNavigate, useParams } from "react-router";
 import { PageHeader } from "@/components/PageHeader";
 import { PublicQueryFallback } from "@/features/browse/components/PublicQueryFallback";
 import { useProgram } from "@/features/browse/hooks/usePublicConference";
@@ -27,13 +30,21 @@ import { formatPrice } from "@/features/ticketTypes/priceText";
 import { getErrorMessage } from "@/i18n/errorMessage";
 import { InterestPicker } from "../components/InterestPicker";
 import { MealFields } from "../components/MealFields";
+import { MyAgendaTab } from "../components/MyAgendaTab";
 import { useMyRegistration } from "../hooks/useMyRegistrations";
 import { useUpdateInterests, useUpdatePreferences } from "../hooks/useRegistrationMutations";
 import type { MyRegistration, PreferencesRequest } from "../types";
 
-export function MyRegistrationPage() {
+type MyRegistrationTab = "registration" | "agenda";
+
+type MyRegistrationPageProps = {
+  activeTab?: MyRegistrationTab;
+};
+
+export function MyRegistrationPage({ activeTab = "registration" }: MyRegistrationPageProps) {
   const { t, i18n } = useTranslation();
   const { token } = theme.useToken();
+  const navigate = useNavigate();
   const conferenceId = useParams().conferenceId ?? "";
   const registrationQuery = useMyRegistration(conferenceId);
   const programQuery = useProgram(conferenceId);
@@ -56,6 +67,64 @@ export function MyRegistrationPage() {
   const isRejected = registration.status === "Rejected" || registration.status === "Cancelled";
   const ticketName =
     i18n.language === "en" ? registration.ticketType.nameEn : registration.ticketType.nameVi;
+  const basePath = `/me/registrations/${conferenceId}`;
+
+  // Nội dung tab "Đăng ký"
+  const registrationContent = (
+    <Flex vertical gap="middle">
+      {/* Bị từ chối / đã khóa chế độ ăn (còn sửa được phiên quan tâm hay không) */}
+      {isRejected && <Alert type="error" showIcon message={t("attend.rejectedNote")} />}
+      {!isRejected && !registration.canEdit && registration.canEditInterests && (
+        <Alert type="info" showIcon message={t("attend.interestsOnlyNote")} />
+      )}
+      {!isRejected && !registration.canEdit && !registration.canEditInterests && (
+        <Alert type="warning" showIcon message={t("attend.lockedNote")} />
+      )}
+
+      {/* Loại vé, thời gian, đăng ký lúc */}
+      <Card>
+        <Descriptions
+          column={{ xs: 1, md: 3 }}
+          items={[
+            {
+              key: "ticket",
+              label: t("attend.fields.ticket"),
+              children: `${ticketName} · ${formatPrice(t, i18n.language, registration.ticketType.price)}`,
+            },
+            {
+              key: "dates",
+              label: t("attend.fields.dates"),
+              children: formatDateRange(
+                registration.firstDate,
+                registration.lastDate,
+                i18n.language,
+              ),
+            },
+            {
+              key: "registeredAt",
+              label: t("attend.fields.registeredAt"),
+              children: fromVenueIso(registration.registeredAt).format("HH:mm DD/MM/YYYY"),
+            },
+          ]}
+        />
+      </Card>
+
+      {/* Chế độ ăn, phiên quan tâm (vẽ lại theo dữ liệu mới sau mỗi lần lưu) */}
+      {!isRejected && (
+        <PreferencesCard
+          key={`${registration.dietType}-${registration.allergies.join(",")}`}
+          registration={registration}
+        />
+      )}
+      {!isRejected && program && (
+        <InterestsCard
+          key={registration.interestSessionIds.join(",")}
+          registration={registration}
+          program={program}
+        />
+      )}
+    </Flex>
+  );
 
   return (
     <>
@@ -77,56 +146,28 @@ export function MyRegistrationPage() {
         extra={<Link to={`/conferences/${conferenceId}`}>{t("attend.conferencePage")}</Link>}
       />
 
-      <Flex vertical gap="middle">
-        {/* Bị từ chối / đã đóng đăng ký */}
-        {isRejected && <Alert type="error" showIcon message={t("attend.rejectedNote")} />}
-        {!isRejected && !registration.canEdit && (
-          <Alert type="warning" showIcon message={t("attend.lockedNote")} />
-        )}
-
-        {/* Loại vé, thời gian, đăng ký lúc */}
-        <Card>
-          <Descriptions
-            column={{ xs: 1, md: 3 }}
-            items={[
-              {
-                key: "ticket",
-                label: t("attend.fields.ticket"),
-                children: `${ticketName} · ${formatPrice(t, i18n.language, registration.ticketType.price)}`,
-              },
-              {
-                key: "dates",
-                label: t("attend.fields.dates"),
-                children: formatDateRange(
-                  registration.firstDate,
-                  registration.lastDate,
-                  i18n.language,
-                ),
-              },
-              {
-                key: "registeredAt",
-                label: t("attend.fields.registeredAt"),
-                children: fromVenueIso(registration.registeredAt).format("HH:mm DD/MM/YYYY"),
-              },
-            ]}
-          />
-        </Card>
-
-        {/* Chế độ ăn, phiên quan tâm (vẽ lại theo dữ liệu mới sau mỗi lần lưu) */}
-        {!isRejected && (
-          <PreferencesCard
-            key={`${registration.dietType}-${registration.allergies.join(",")}`}
-            registration={registration}
-          />
-        )}
-        {!isRejected && program && (
-          <InterestsCard
-            key={registration.interestSessionIds.join(",")}
-            registration={registration}
-            program={program}
-          />
-        )}
-      </Flex>
+      {/* Đăng ký / Lịch của tôi (mỗi tab một route; bị từ chối thì không có lịch) */}
+      <Tabs
+        activeKey={activeTab}
+        onChange={(key) => void navigate(key === "agenda" ? `${basePath}/agenda` : basePath)}
+        items={[
+          {
+            key: "registration",
+            label: t("attend.tabRegistration"),
+            children: activeTab === "registration" ? registrationContent : null,
+          },
+          ...(isRejected
+            ? []
+            : [
+                {
+                  key: "agenda",
+                  label: t("attend.tabAgenda"),
+                  children:
+                    activeTab === "agenda" ? <MyAgendaTab registration={registration} /> : null,
+                },
+              ]),
+        ]}
+      />
     </>
   );
 }
@@ -216,13 +257,13 @@ function InterestsCard({ registration, program }: InterestsCardProps) {
         <InterestPicker
           program={program}
           value={sessionIds}
-          disabled={!registration.canEdit || updateInterests.isPending}
+          disabled={!registration.canEditInterests || updateInterests.isPending}
           onChange={(nextIds) => {
             setSessionIds(nextIds);
             setIsChanged(true);
           }}
         />
-        {registration.canEdit && (
+        {registration.canEditInterests && (
           <Button
             type="primary"
             disabled={!isChanged}

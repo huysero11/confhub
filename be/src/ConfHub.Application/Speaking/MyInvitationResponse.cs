@@ -7,4 +7,5 @@ public sealed record MyInvitationResponse(
     int DurationMinutes,
     TrackBadgeResponse? Track,
     string MyStatus,
-    List<CoSpeakerResponse> CoSpeakers);
+    List<CoSpeakerResponse> CoSpeakers,
+    MySessionPlacementResponse? Placement);

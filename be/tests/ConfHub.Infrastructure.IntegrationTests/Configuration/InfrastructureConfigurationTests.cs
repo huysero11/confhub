@@ -1,3 +1,4 @@
+using ConfHub.Infrastructure.Caching;
 using ConfHub.Infrastructure.Messaging;
 using ConfHub.Infrastructure.Security;
 using Microsoft.Extensions.Configuration;
@@ -14,6 +15,21 @@ public class InfrastructureConfigurationTests
         var configuration = BuildConfiguration(new Dictionary<string, string?>());
 
         Assert.Throws<InvalidOperationException>(() => new ServiceCollection().AddInfrastructure(configuration));
+    }
+
+    [Fact]
+    public void MissingRedisConnectionFailsValidation()
+    {
+        var configuration = BuildConfiguration(new Dictionary<string, string?>
+        {
+            ["ConnectionStrings:ConfHub"] = "Server=127.0.0.1,1433;Database=ConfHub_Test",
+        });
+        using var provider = new ServiceCollection().AddInfrastructure(configuration).BuildServiceProvider();
+
+        var exception = Assert.Throws<OptionsValidationException>(
+            () => provider.GetRequiredService<IOptions<CacheOptions>>().Value);
+
+        Assert.Contains(exception.Failures, failure => failure.Contains(nameof(CacheOptions.Redis), StringComparison.Ordinal));
     }
 
     [Fact]

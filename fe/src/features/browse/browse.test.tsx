@@ -1,6 +1,6 @@
 // browse.test.tsx — test trang công khai (Shell B — UC10, UC11, UC13): Trang chủ (thẻ, tìm, lọc, rỗng),
 // ô tìm ở header, chi tiết hội nghị theo người xem (khách / đã đăng ký / đã đóng), sao quan tâm,
-// lọc phiên, ngăn kéo chi tiết phiên, tab Giới thiệu, 404.
+// lọc phiên, ngăn kéo chi tiết phiên, tab Giới thiệu, 404; chương trình đã công bố theo ngày / theo track (T5.3).
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
@@ -12,6 +12,7 @@ import {
   publicConferencePage,
   publicSession,
   registeredProgram,
+  scheduledProgram,
 } from "@/test/browseFixtures";
 import { attendeeSession } from "@/test/conferenceFixtures";
 import { renderApp } from "@/test/renderApp";
@@ -243,5 +244,54 @@ describe("Chi tiết hội nghị", () => {
     await user.click(screen.getByRole("button", { name: viText.browse.backHome }));
 
     expect(await screen.findByRole("heading", { name: viText.browse.title })).toBeInTheDocument();
+  });
+});
+
+describe("Chương trình đã công bố (T5.3)", () => {
+  const scheduledConference: PublicConferenceDetail = {
+    ...publicConference,
+    status: "Scheduled",
+    myRegistration: { status: "Approved", waitlistPosition: null },
+  };
+
+  it("theo ngày: giờ, phòng, khung nghỉ, nhãn trùng giờ, nhóm chưa có giờ; theo track kèm ngày", async () => {
+    apiMock.onPost("/auth/refresh").reply(200, attendeeSession);
+    mockConference(scheduledConference, scheduledProgram);
+    const user = userEvent.setup();
+    await renderApp("/conferences/conf-1");
+
+    expect(await screen.findByText("Thứ Năm 03/12")).toBeInTheDocument();
+    expect(screen.getByText(viText.browse.programHintScheduled)).toBeInTheDocument();
+    expect(screen.getByText("09:00–10:00 · P101 · Trần Long (Viện Công nghệ)")).toBeInTheDocument();
+    expect(screen.getByText("12:00–13:00")).toBeInTheDocument();
+    expect(screen.getByText("Nghỉ trưa")).toBeInTheDocument();
+    expect(screen.getByText(viText.browse.unscheduledGroup)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: viText.browse.myAgenda })).toHaveAttribute(
+      "href",
+      "/me/registrations/conf-1/agenda",
+    );
+
+    // Chỉ phiên 2 (chưa chọn, trùng giờ phiên 1 đã chọn) có nhãn vàng
+    expect(screen.getAllByText(viText.browse.conflictLabel)).toHaveLength(1);
+
+    await user.click(screen.getByText(viText.browse.byTrack));
+
+    expect(
+      await screen.findByText("Thứ Năm 03/12 · 09:00–10:00 · P101 · Trần Long (Viện Công nghệ)"),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("12:00–13:00")).toBeNull();
+  });
+
+  it("khách: không có sao, không có nhãn trùng giờ, câu mời đăng ký để có lịch cá nhân", async () => {
+    mockConference(
+      { ...publicConference, status: "Scheduled" },
+      { ...scheduledProgram, myInterestSessionIds: null, canEditInterests: false },
+    );
+    await renderApp("/conferences/conf-1");
+
+    expect(await screen.findByText(viText.browse.programHintGuestScheduled)).toBeInTheDocument();
+    expect(screen.queryByText(viText.browse.conflictLabel)).toBeNull();
+    expect(screen.queryByRole("button", { name: /Quan tâm:/ })).toBeNull();
+    expect(screen.queryByRole("link", { name: viText.browse.myAgenda })).toBeNull();
   });
 });

@@ -5,10 +5,10 @@
 
 ## 0. Đang ở đâu
 
-- **Vừa xong:** T3.1 (BE hội nghị, ngày, khung nghỉ, phòng, track), T3.2 (BE phiên, lời mời diễn giả, giờ rảnh), T3.3 (FE Shell A: hội nghị, ngày, khung nghỉ, phòng), T3.6 (FE BTC: phiên, track, diễn giả), T3.4 (FE diễn giả: lời mời trình bày, tự khai giờ rảnh), T4.1 (BE loại vé, mở đăng ký, xem công khai), T4.4 (BE đăng ký, quan tâm, duyệt, danh sách chờ, email), T4.3 (FE BTC: vé, mở đăng ký, duyệt), T4.2 (FE người tham dự: tìm, chi tiết, đăng ký, đăng ký của tôi), T5.1 (BE chạy xếp lịch nền, xem bản lịch, job trạng thái hội nghị), T5.5 (BE chỉnh tay, công bố, email lịch), T5.4 (BE xếp lại, `Finished` chỉ xem), T5.2 (FE trang Lịch, thẻ Lịch)
-- **Đang làm:** — (T5.2 vừa merge; tiếp theo T5.3)
-- **Tiếp theo:** T5.3
-- **Nhánh đang mở:** — (T5.3 tạo nhánh từ `main` khi bắt đầu)
+- **Vừa xong:** T3.1 (BE hội nghị, ngày, khung nghỉ, phòng, track), T3.2 (BE phiên, lời mời diễn giả, giờ rảnh), T3.3 (FE Shell A: hội nghị, ngày, khung nghỉ, phòng), T3.6 (FE BTC: phiên, track, diễn giả), T3.4 (FE diễn giả: lời mời trình bày, tự khai giờ rảnh), T4.1 (BE loại vé, mở đăng ký, xem công khai), T4.4 (BE đăng ký, quan tâm, duyệt, danh sách chờ, email), T4.3 (FE BTC: vé, mở đăng ký, duyệt), T4.2 (FE người tham dự: tìm, chi tiết, đăng ký, đăng ký của tôi), T5.1 (BE chạy xếp lịch nền, xem bản lịch, job trạng thái hội nghị), T5.5 (BE chỉnh tay, công bố, email lịch), T5.4 (BE xếp lại, `Finished` chỉ xem), T5.2 (FE trang Lịch, thẻ Lịch), T5.3 (chương trình có giờ, lịch của tôi, cache Redis)
+- **Đang làm:** — (G5 xong; viết báo cáo G5)
+- **Tiếp theo:** G5 xong → thiết kế G6 (D11)
+- **Nhánh đang mở:** —
 
 ## 1. Quy trình một task
 
@@ -211,7 +211,7 @@ Task thiết kế nhóm (D7–D14) chạy trước code; code của nhóm bắt 
 |------|----------------------------------------------|-----------------|------------|
 | T5.1 | BE: chạy xếp lịch nền, xem bản lịch          | D10, T2.6, T4.4 | done       |
 | T5.2 | FE Shell A: trang Lịch, thẻ Lịch             | T5.4            | done       |
-| T5.3 | BE + FE Shell B: lịch của tôi, giờ công khai | T5.2            | todo       |
+| T5.3 | BE + FE Shell B: lịch của tôi, giờ công khai | T5.2            | done       |
 | T5.4 | BE: xếp lại, `Finished` chỉ xem              | T5.5            | done       |
 | T5.5 | BE: chỉnh tay, công bố, email lịch           | T5.1            | done       |
 
@@ -671,3 +671,17 @@ Chỉ chia task khi P1–P4 xong.
   typecheck, test, build đạt lần đầu. Viết mục 9 (6 nhóm, 43 mục). Gắn tag `ref/T5.2` rồi `reset --mixed`.
 - 2026-12-10 T5.2 → `done`: Huy xem trang Lịch; chưa gõ lại (đọc lại toàn bộ từ phần thuật toán sau khi xong T5.3).
   Claude so thư mục với `ref/T5.2`: giống hệt. Huy commit + merge `--no-ff` vào `main`.
+- 2026-12-10 T5.3 → `spec` → `review`: viết `plan/tasks/T5.3.md`. Huy chốt cache: Redis, hết hạn 60 giây, công bố xóa
+  ngay (không xóa ở từng handler G3) — ghi PROJECT mục 8. Redis vào `docker-compose.yml` (cổng 6379). Claude code:
+  `PublicProgramLoader` (cache-aside) dùng chung cho chương trình, lịch của tôi, lời mời; API
+  `GET /api/me/registrations/{id}/agenda`; phiên quan tâm sửa được khi `Scheduled` (BR76); FE chương trình theo ngày /
+  track, tab Lịch của tôi, giờ phòng ở lời mời. `t53-be-check` lần 1: restore lỗi NU1903 — lỗ hổng mới công bố hôm nay
+  ở `Microsoft.Bcl.Cryptography` 10.0.2 (kéo theo từ JwtBearer, không do T5.3) → ghim 10.0.16 trong Infrastructure.
+- 2026-12-10 T5.3 → `ui-test`: lần 2 build 0 lỗi; App 336, Api 135 (6 test mới) đạt; Infrastructure lỗi 4 test cũ
+  `VenueOptionsTests` thiếu `Cache:Redis` → thêm; FE 1 test cũ quá giờ khi chạy song song BE (tăng chờ lên 20 giây
+  cho test "đăng nhập → quay lại") → kiểm lại đạt hết. Claude tạo "Hội nghị thử T5.3" (2 phòng, 2 track, 4 phiên,
+  nghỉ trưa; tài khoản mẫu người tham dự quan tâm 3 phiên, trình bày 1 phiên) rồi công bố; chạy thử trên trình duyệt:
+  lịch của tôi trước / sau công bố, 1 cặp trùng, bỏ sao sau công bố, theo ngày / theo track, lời mời có giờ, điện
+  thoại; lần đọc thứ hai lấy từ Redis (6 ms, 1 truy vấn). Viết mục 9 (5 nhóm, 35 mục). Gắn tag `ref/T5.3`.
+- 2026-12-13 T5.3 → `done`: Huy cho commit (đọc lại toàn bộ sau). Claude so thư mục với `ref/T5.3`: giống hệt. Huy
+  commit + merge `--no-ff` vào `main`. **G5 xong.**

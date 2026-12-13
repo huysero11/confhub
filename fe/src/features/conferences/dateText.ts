@@ -35,6 +35,15 @@ export function formatWeekday(date: string, language: string): string {
   return weekdayFormat.format(toUtcDate(date));
 }
 
+// "2026-12-03" → "Thứ Năm 03/12" (vi) hoặc "Thursday 12/03" (en): nhãn ngày của lịch, chương trình.
+export function formatWeekdayShort(date: string, language: string): string {
+  const value = parseApiDate(date);
+  const shortDate =
+    toAppLanguage(language) === "en" ? value.format("MM/DD") : value.format("DD/MM");
+
+  return `${formatWeekday(date, language)} ${shortDate}`;
+}
+
 // ---------- KHOẢNG NGÀY ----------
 
 // Gộp phần trùng của 2 đầu: "03–04/12/2026", "30/11 – 02/12/2026", "30/12/2026 – 02/01/2027".

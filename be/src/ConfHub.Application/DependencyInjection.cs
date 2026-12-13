@@ -1,5 +1,6 @@
 using ConfHub.Application.Accounts;
 using ConfHub.Application.Common.Behaviors;
+using ConfHub.Application.PublicConferences;
 using ConfHub.Application.Registrations;
 using ConfHub.Application.Schedules;
 using ConfHub.Application.Speakers;
@@ -29,6 +30,7 @@ public static class DependencyInjection
         services.AddScoped<ScheduleRunStarter>();
         services.AddScoped<ScheduleVersionDetailBuilder>();
         services.AddScoped<ScheduleEmailContextLoader>();
+        services.AddScoped<PublicProgramLoader>();
 
         return services;
     }

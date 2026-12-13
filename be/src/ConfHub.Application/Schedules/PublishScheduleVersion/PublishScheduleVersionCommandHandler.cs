@@ -1,3 +1,4 @@
+using ConfHub.Application.Common.Caching;
 using ConfHub.Application.Common.Persistence;
 using ConfHub.Application.Common.Security;
 using ConfHub.Application.Common.Time;
@@ -18,6 +19,7 @@ public sealed class PublishScheduleVersionCommandHandler(
     IRepository<ScheduleVersion> versionRepository,
     IReadRepository<Registration> registrationRepository,
     SchedulingInputLoader inputLoader,
+    IProgramCache programCache,
     VenueClock venueClock) : IRequestHandler<PublishScheduleVersionCommand, PublishScheduleVersionResponse>
 {
     public async Task<PublishScheduleVersionResponse> Handle(PublishScheduleVersionCommand request, CancellationToken cancellationToken)
@@ -81,6 +83,9 @@ public sealed class PublishScheduleVersionCommandHandler(
                 await versionRepository.SaveChangesAsync(cancellationToken);
             },
             cancellationToken);
+
+        // Chương trình công khai đổi theo bản mới ngay, không chờ cache hết hạn.
+        await programCache.RemoveAsync(conference.Id, cancellationToken);
 
         return new PublishScheduleVersionResponse(
             version.Id,

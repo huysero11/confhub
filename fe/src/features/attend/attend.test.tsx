@@ -1,6 +1,7 @@
 // attend.test.tsx — test phía người tham dự (UC12, UC13): Form đăng ký (gửi đúng dữ liệu, 3 kiểu kết quả,
 // lỗi số vé vừa đổi, đã đăng ký thì chuyển trang, không nhận đăng ký, khách phải đăng nhập),
-// Đăng ký của tôi (danh sách, rỗng, menu người dùng), Chi tiết đăng ký (sửa chế độ ăn / phiên, khóa, từ chối).
+// Đăng ký của tôi (danh sách, rỗng, menu người dùng), Chi tiết đăng ký (sửa chế độ ăn / phiên, khóa, từ chối),
+// Lịch của tôi (T5.3: theo ngày, trùng giờ, bỏ sao, chưa công bố).
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
@@ -16,7 +17,7 @@ import {
 import { attendeeSession } from "@/test/conferenceFixtures";
 import { renderApp } from "@/test/renderApp";
 import type { PublicConferenceDetail } from "@/features/browse/types";
-import type { MyRegistration, RegisterResponse } from "./types";
+import type { MyAgenda, MyRegistration, RegisterResponse } from "./types";
 
 const conferenceApiPath = "/conferences/conf-1";
 const registerPath = "/conferences/conf-1/register";
@@ -222,7 +223,7 @@ describe("Chi tiết đăng ký", () => {
   });
 
   it("đã đóng đăng ký → chỉ xem: báo khóa, không có nút Lưu", async () => {
-    mockMyRegistrationPage({ ...myRegistration, canEdit: false });
+    mockMyRegistrationPage({ ...myRegistration, canEdit: false, canEditInterests: false });
     await renderApp("/me/registrations/conf-1");
 
     expect(await screen.findByText(viText.attend.lockedNote)).toBeInTheDocument();
@@ -245,5 +246,132 @@ describe("Chi tiết đăng ký", () => {
     await renderApp("/me/registrations/conf-9");
 
     expect(await screen.findByText(viText.attend.notRegistered)).toBeInTheDocument();
+  });
+});
+
+describe("Lịch của tôi (T5.3)", () => {
+  const agendaPath = "/me/registrations/conf-1/agenda";
+
+  // Đã công bố: phiên 1 (09:00–10:00) và phiên 2 (09:30–10:15) cùng ngày trùng giờ; phiên 3 chưa có giờ.
+  const scheduledAgenda: MyAgenda = {
+    isScheduled: true,
+    registrationStatus: "Approved",
+    conflictPairCount: 1,
+    canEditInterests: true,
+    days: [
+      {
+        date: "2026-12-03",
+        items: [
+          {
+            sessionId: "session-1",
+            titleVi: "AI trong nông nghiệp",
+            titleEn: "AI in agriculture",
+            colorIndex: 0,
+            startTime: "09:00",
+            endTime: "10:00",
+            roomName: "P101",
+            speakerNames: ["Trần Long"],
+            conflictsWith: ["session-2"],
+          },
+          {
+            sessionId: "session-2",
+            titleVi: "Blockchain cho tín chỉ carbon",
+            titleEn: "Blockchain for carbon credits",
+            colorIndex: 0,
+            startTime: "09:30",
+            endTime: "10:15",
+            roomName: "P102",
+            speakerNames: [],
+            conflictsWith: ["session-1"],
+          },
+        ],
+      },
+    ],
+    unscheduled: [
+      {
+        sessionId: "session-3",
+        titleVi: "Keynote: Kinh tế tuần hoàn",
+        titleEn: "Keynote: Circular economy",
+        colorIndex: null,
+        durationMinutes: 90,
+        speakerNames: ["Đỗ An"],
+      },
+    ],
+  };
+
+  const scheduledRegistration: MyRegistration = {
+    ...myRegistration,
+    status: "Approved",
+    conferenceStatus: "Scheduled",
+    interestSessionIds: ["session-1", "session-2", "session-3"],
+    canEdit: false,
+    canEditInterests: true,
+  };
+
+  function mockAgendaPage(registration: MyRegistration, agenda: MyAgenda) {
+    mockMyRegistrationPage(registration);
+    apiMock.onGet(agendaPath).reply(200, agenda);
+  }
+
+  it("theo ngày: giờ, phòng, cặp trùng giờ; bỏ sao gửi lại cả bộ phiên quan tâm", async () => {
+    mockAgendaPage(scheduledRegistration, scheduledAgenda);
+    apiMock.onPut("/me/registrations/conf-1/interests").reply(204);
+    const user = userEvent.setup();
+    await renderApp(agendaPath);
+
+    expect(await screen.findByText(/1 cặp phiên trùng giờ/)).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: viText.attend.tabAgenda })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    expect(screen.getByText("Thứ Năm 03/12")).toBeInTheDocument();
+    expect(screen.getByText("P101 · Trần Long")).toBeInTheDocument();
+    expect(screen.getByText("Trùng giờ với «Blockchain cho tín chỉ carbon»")).toBeInTheDocument();
+    expect(screen.getByText(viText.attend.agenda.unscheduledTitle)).toBeInTheDocument();
+
+    await user.click(
+      screen.getByRole("button", { name: "Bỏ «Blockchain cho tín chỉ carbon» khỏi lịch của tôi" }),
+    );
+
+    await waitFor(() => expect(apiMock.history.put).toHaveLength(1));
+    expect(JSON.parse(apiMock.history.put[0]?.data as string)).toEqual({
+      sessionIds: ["session-1", "session-3"],
+    });
+  });
+
+  it("tab Đăng ký sau công bố: chế độ ăn khóa, phiên quan tâm vẫn sửa được", async () => {
+    mockAgendaPage(scheduledRegistration, scheduledAgenda);
+    const user = userEvent.setup();
+    const { memoryRouter } = await renderApp(agendaPath);
+
+    await user.click(await screen.findByRole("tab", { name: viText.attend.tabRegistration }));
+
+    await waitFor(() =>
+      expect(memoryRouter.state.location.pathname).toBe("/me/registrations/conf-1"),
+    );
+    expect(await screen.findByText(viText.attend.interestsOnlyNote)).toBeInTheDocument();
+    expect(screen.getByRole("checkbox", { name: /AI trong nông nghiệp/ })).toBeEnabled();
+  });
+
+  it("chưa công bố: phiên quan tâm không có giờ, sao khóa", async () => {
+    mockAgendaPage(
+      { ...myRegistration, canEdit: false, canEditInterests: false },
+      {
+        ...scheduledAgenda,
+        isScheduled: false,
+        registrationStatus: "Pending",
+        conflictPairCount: 0,
+        canEditInterests: false,
+        days: [],
+      },
+    );
+    await renderApp(agendaPath);
+
+    expect(await screen.findByText(viText.attend.agenda.notPublished)).toBeInTheDocument();
+    expect(screen.getByText(viText.attend.agenda.notApproved)).toBeInTheDocument();
+    expect(screen.getByText("90 phút · Đỗ An")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Bỏ «Keynote: Kinh tế tuần hoàn» khỏi lịch của tôi" }),
+    ).toBeDisabled();
   });
 });

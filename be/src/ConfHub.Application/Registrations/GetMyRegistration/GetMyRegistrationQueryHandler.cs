@@ -36,9 +36,12 @@ public sealed class GetMyRegistrationQueryHandler(
         }
 
         var nowUtc = venueClock.UtcNow;
-        var canEdit = conference.IsAcceptingRegistrations(nowUtc)
-            && registration.Status != RegistrationStatus.Rejected
+        var isActive = registration.Status != RegistrationStatus.Rejected
             && registration.Status != RegistrationStatus.Cancelled;
+
+        // Chế độ ăn chỉ sửa khi đang nhận đăng ký (BR54); phiên quan tâm sửa lại được sau khi công bố (BR76).
+        var canEdit = isActive && conference.IsAcceptingRegistrations(nowUtc);
+        var canEditInterests = isActive && RegistrationAccess.CanEditInterests(conference, nowUtc);
 
         return new MyRegistrationResponse(
             conference.Id,
@@ -55,6 +58,7 @@ public sealed class GetMyRegistrationQueryHandler(
             RegistrationInputs.ToAllergyNames(registration.Allergies),
             interestSessionIds,
             canEdit,
+            canEditInterests,
             registration.CreatedAt);
     }
 }

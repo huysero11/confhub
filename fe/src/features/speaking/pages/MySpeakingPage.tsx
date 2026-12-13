@@ -100,6 +100,11 @@ export function MySpeakingPage() {
 
       {conferences && conferences.length > 0 && (
         <Flex vertical gap="middle">
+          {/* Có hội nghị đã công bố lịch: giờ, phòng hiện ở mỗi phiên (BR85) */}
+          {conferences.some((conference) => conference.isScheduled) && (
+            <Alert type="info" showIcon message={t("speaking.publishedNote")} />
+          )}
+
           {/* Nhắc khai giờ rảnh sau khi nhận lời */}
           {reminder && (
             <Alert

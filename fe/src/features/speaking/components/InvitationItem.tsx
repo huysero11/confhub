@@ -1,8 +1,11 @@
 // InvitationItem.tsx — một dòng lời mời trong thẻ hội nghị: vạch màu track, tiêu đề, thời lượng +
-// track, người cùng trình bày; bên phải nút / nhãn theo trạng thái của tôi (UC06, BR34).
+// track, ngày giờ phòng (khi đã công bố — BR85), người cùng trình bày; bên phải nút / nhãn theo trạng thái
+// của tôi (UC06, BR34).
 // Từ chối và rút lui hỏi xác nhận: đã từ chối thì không tự nhận lại được, phải chờ BTC mời lại.
 import { Button, Flex, Popconfirm, Space, Typography, theme } from "antd";
+import { ClockCircleOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
+import { formatWeekdayShort } from "@/features/conferences/dateText";
 import { getSessionTitle, getTrackName } from "@/features/sessions/sessionText";
 import { getTrackColorByIndex } from "@/features/sessions/trackColors";
 import { InvitationStatusTag } from "@/features/speakers/components/InvitationStatusTag";
@@ -24,6 +27,16 @@ export function InvitationItem({ invitation, isResponding, onRespond }: Invitati
     metaParts.push(getTrackName(invitation.track, i18n.language));
   }
 
+  // "Thứ Năm 03/12 · 09:00–10:00 · P101"
+  const placement = invitation.placement;
+  const placementText = placement
+    ? [
+        formatWeekdayShort(placement.date, i18n.language),
+        `${placement.startTime.slice(0, 5)}–${placement.endTime.slice(0, 5)}`,
+        placement.roomName,
+      ].join(" · ")
+    : null;
+
   const trackColor = invitation.track
     ? getTrackColorByIndex(invitation.track.colorIndex)
     : token.colorTextQuaternary;
@@ -43,6 +56,11 @@ export function InvitationItem({ invitation, isResponding, onRespond }: Invitati
       <Flex vertical gap="small">
         <Typography.Text strong>{getSessionTitle(invitation, i18n.language)}</Typography.Text>
         <Typography.Text type="secondary">{metaParts.join(" · ")}</Typography.Text>
+        {placementText && (
+          <Typography.Text>
+            <ClockCircleOutlined /> {placementText}
+          </Typography.Text>
+        )}
         {invitation.coSpeakers.length > 0 && (
           <Space wrap size="small">
             <Typography.Text>{t("speaking.coSpeakers")}</Typography.Text>

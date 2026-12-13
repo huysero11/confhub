@@ -341,6 +341,11 @@ ASP.NET Core Web API · **Clean Architecture 4 lớp** (Domain / Application / I
 | **Serilog + Seq**  | Log có cấu trúc tập trung từ API, job nền, consumer                                                                |                                                                          |
 | **Docker Compose** | Dựng SQL Server, Redis, RabbitMQ, MinIO, Seq bằng một lệnh                                                         | Làm ngay tuần 1                                                          |
 
+- **Cache chương trình (T5.3, Huy chốt 2026-12-10):** cache-aside trong Redis, chỉ phần chung của chương trình đã công
+  bố (không có sao quan tâm từng người); hết hạn sau `Cache:ProgramSeconds` (60 giây), công bố / công bố lại xóa ngay.
+  Không xóa cache ở từng handler sửa dữ liệu G3 — chấp nhận trang công khai chậm tối đa 60 giây sau khi BTC sửa.
+  Redis lỗi thì đọc thẳng CSDL (cache không được làm hỏng trang).
+
 > **Câu hỏi chắc chắn bị hỏi khi bảo vệ:** "Vì sao cần cả Hangfire lẫn RabbitMQ?" → Hangfire cho việc **theo lịch/định kỳ**; RabbitMQ cho việc **phản ứng theo sự kiện**, phát tán tới nhiều consumer độc lập. Hai mục đích khác nhau.
 
 **Phong cách thiết kế (chốt 2026-09-25):**

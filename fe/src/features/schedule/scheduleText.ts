@@ -1,7 +1,6 @@
 // scheduleText.ts — chữ hiển thị của trang Lịch: tên phiên, ngày, vị trí, vi phạm, lý do chưa xếp, số liệu.
 import type { TFunction } from "i18next";
-import { formatWeekday } from "@/features/conferences/dateText";
-import { parseApiDate } from "@/features/conferences/venueTime";
+import { formatWeekdayShort } from "@/features/conferences/dateText";
 import { toAppLanguage } from "@/i18n/i18n";
 import type {
   ScheduleDay,
@@ -30,10 +29,7 @@ export function getSessionTitle(item: { titleVi: string; titleEn: string }, lang
 
 // "Thứ Năm 03/12" (vi) hoặc "Thursday 12/03" (en).
 export function getDayLabel(day: ScheduleDay, language: string): string {
-  const date = parseApiDate(day.date);
-  const shortDate = toAppLanguage(language) === "en" ? date.format("MM/DD") : date.format("DD/MM");
-
-  return `${formatWeekday(day.date, language)} ${shortDate}`;
+  return formatWeekdayShort(day.date, language);
 }
 
 // "Thứ Năm 03/12 09:00–10:00 · P101".

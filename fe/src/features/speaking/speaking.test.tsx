@@ -1,5 +1,6 @@
 // speaking.test.tsx — test màn của diễn giả: Lời mời trình bày (chặn đăng nhập, menu, danh sách theo
-// trạng thái, nhận lời / từ chối / rút lui) và Khai giờ rảnh (dùng lại AvailabilityEditor).
+// trạng thái, nhận lời / từ chối / rút lui, ngày giờ phòng khi đã công bố — T5.3) và Khai giờ rảnh (dùng lại
+// AvailabilityEditor).
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
@@ -129,6 +130,28 @@ describe("màn Lời mời trình bày", () => {
     await renderApp("/me/speaking");
 
     expect(await screen.findByText(viText.speaking.emptyTitle)).toBeInTheDocument();
+  });
+
+  it("hội nghị đã công bố lịch: nhãn, thông báo, ngày · giờ · phòng của phiên", async () => {
+    const [firstConference, secondConference] = myInvitations;
+    const scheduledConference = {
+      ...firstConference!,
+      isScheduled: true,
+      sessions: [
+        firstConference!.sessions[0]!,
+        {
+          ...firstConference!.sessions[1]!,
+          placement: { date: "2027-12-02", startTime: "09:00", endTime: "10:30", roomName: "P101" },
+        },
+      ],
+    };
+    apiMock.onPost("/auth/refresh").reply(200, attendeeSession);
+    apiMock.onGet("/me/speaking").reply(200, [scheduledConference, secondConference]);
+    await renderApp("/me/speaking");
+
+    expect(await screen.findByText(viText.speaking.publishedNote)).toBeInTheDocument();
+    expect(screen.getAllByText(viText.speaking.published)).toHaveLength(1);
+    expect(screen.getByText("Thứ Năm 02/12 · 09:00–10:30 · P101")).toBeInTheDocument();
   });
 });
 

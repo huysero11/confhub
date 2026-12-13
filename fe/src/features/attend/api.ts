@@ -1,6 +1,7 @@
 // api.ts — gọi API đăng ký của người tham dự (cần đăng nhập; backend chỉ đọc đăng ký của người gọi).
 import { apiClient } from "@/lib/apiClient";
 import type {
+  MyAgenda,
   MyRegistration,
   MyRegistrationListItem,
   PreferencesRequest,
@@ -27,6 +28,12 @@ export async function getMyRegistrations() {
 
 export async function getMyRegistration(conferenceId: string) {
   const response = await apiClient.get<MyRegistration>(`${myRegistrationsPath}/${conferenceId}`);
+
+  return response.data;
+}
+
+export async function getMyAgenda(conferenceId: string) {
+  const response = await apiClient.get<MyAgenda>(`${myRegistrationsPath}/${conferenceId}/agenda`);
 
   return response.data;
 }

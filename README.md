@@ -48,11 +48,12 @@ Kiểm tra frontend: `npm run lint`, `npm run typecheck`, `npm run test`, `npm r
 
 **Chỉ các chương trình dùng với nhau** (không mở bằng trình duyệt):
 
-| Cổng   | Chương trình | Ai kết nối tới                               |
-|--------|--------------|----------------------------------------------|
-| `1433` | SQL Server   | API (chuỗi kết nối `ConfHub`)                |
-| `5672` | RabbitMQ     | API gửi / nhận message                       |
-| `2525` | smtp4dev     | API gửi email (cấu hình `Smtp:Port`)         |
+| Cổng   | Chương trình | Ai kết nối tới                                    |
+|--------|--------------|---------------------------------------------------|
+| `1433` | SQL Server   | API (chuỗi kết nối `ConfHub`)                     |
+| `5672` | RabbitMQ     | API gửi / nhận message                            |
+| `2525` | smtp4dev     | API gửi email (cấu hình `Smtp:Port`)              |
+| `6379` | Redis        | API cache chương trình (cấu hình `Cache:Redis`)   |
 
 - Container nào có cổng nào: `docker-compose.yml` (dạng `"cổng máy:cổng trong container"`).
 - Cấu hình API cho máy dev: `be/src/ConfHub.Api/appsettings.Development.json` — ghi đè
