@@ -6,4 +6,5 @@ public sealed record ProgramSessionResponse(
     string TitleEn,
     Guid? TrackId,
     int DurationMinutes,
-    List<ProgramSpeakerResponse> Speakers);
+    List<ProgramSpeakerResponse> Speakers,
+    ProgramPlacementResponse? Placement);

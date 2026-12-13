@@ -7,7 +7,9 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace ConfHub.Api.IntegrationTests;
 
@@ -17,6 +19,7 @@ namespace ConfHub.Api.IntegrationTests;
 // - Nạp thêm TestProbeController (controller mẫu của test) để thử cơ chế phân quyền.
 // - Email thay bằng FakeEmailSender (ghi lại thay vì gửi), đồng hồ thay bằng TestClock (tua được).
 // - Hangfire tắt; bộ gửi job xếp lịch thay bằng RecordingScheduleRunDispatcher (test tự chạy job).
+// - Redis thay bằng cache trong bộ nhớ (mỗi host test một cache riêng) → không cần Docker.
 public sealed class ConfHubApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
     private const string ConnectionString =
@@ -52,6 +55,7 @@ public sealed class ConfHubApiFactory : WebApplicationFactory<Program>, IAsyncLi
         // Test tự tạo tài khoản mình cần, không dùng tài khoản mẫu.
         builder.UseSetting("DevSeed:Enabled", "false");
         builder.UseSetting("BackgroundJobs:Enabled", "false");
+        builder.UseSetting("Cache:Redis", "not-used-in-tests");
 
         builder.ConfigureTestServices(services =>
         {
@@ -60,6 +64,8 @@ public sealed class ConfHubApiFactory : WebApplicationFactory<Program>, IAsyncLi
             services.AddSingleton<IEmailSender>(EmailSender);
             services.AddSingleton<TimeProvider>(Clock);
             services.AddSingleton<IScheduleRunDispatcher>(ScheduleRunDispatcher);
+            services.RemoveAll<IDistributedCache>();
+            services.AddDistributedMemoryCache();
         });
     }
 }

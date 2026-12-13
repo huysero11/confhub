@@ -1,6 +1,8 @@
 using ConfHub.Application.Common.Persistence;
 using ConfHub.Application.Common.Security;
+using ConfHub.Application.Common.Time;
 using ConfHub.Application.Conferences.Specifications;
+using ConfHub.Application.PublicConferences;
 using ConfHub.Application.Sessions.Specifications;
 using ConfHub.Application.Speakers;
 using ConfHub.Application.Speakers.Specifications;
@@ -19,7 +21,9 @@ public sealed class GetMyInvitationsQueryHandler(
     IReadRepository<Conference> conferenceRepository,
     IReadRepository<Track> trackRepository,
     IReadRepository<User> userRepository,
-    IReadRepository<SpeakerAvailability> availabilityRepository)
+    IReadRepository<SpeakerAvailability> availabilityRepository,
+    PublicProgramLoader programLoader,
+    VenueClock venueClock)
     : IRequestHandler<GetMyInvitationsQuery, List<MyConferenceInvitationsResponse>>
 {
     public async Task<List<MyConferenceInvitationsResponse>> Handle(
@@ -50,6 +54,13 @@ public sealed class GetMyInvitationsQueryHandler(
         var response = new List<MyConferenceInvitationsResponse>();
         foreach (var conference in conferences.OrderBy(conference => conference.Days.Min(day => day.Date)))
         {
+            // BR85: hội nghị đã công bố thì mỗi phiên kèm ngày, giờ, phòng (chương trình công khai, có cache).
+            PublicProgram? program = null;
+            if (PublicProgramLoader.IsScheduledStatus(conference.GetStatus(venueClock.UtcNow)))
+            {
+                program = await programLoader.LoadAsync(conference, cancellationToken);
+            }
+
             var invitations = new List<MyInvitationResponse>();
             var canDeclareAvailability = false;
             foreach (var session in sessions)
@@ -73,7 +84,8 @@ public sealed class GetMyInvitationsQueryHandler(
                     session.DurationMinutes,
                     FindTrackBadge(tracks, conference.Id, session.TrackId),
                     myInvitation.InvitationStatus.ToString(),
-                    BuildCoSpeakers(session, speakerId, profiles)));
+                    BuildCoSpeakers(session, speakerId, profiles),
+                    myInvitation.InvitationStatus == InvitationStatus.Declined ? null : FindPlacement(program, session.Id)));
             }
 
             var availabilityDeclared = false;
@@ -94,6 +106,7 @@ public sealed class GetMyInvitationsQueryHandler(
                 conference.Days.Max(day => day.Date),
                 canDeclareAvailability,
                 availabilityDeclared,
+                program?.IsScheduled == true,
                 invitations));
         }
 
@@ -122,6 +135,34 @@ public sealed class GetMyInvitationsQueryHandler(
             }
 
             colorIndex++;
+        }
+
+        return null;
+    }
+
+    // Helper của Handle (cùng lớp): vị trí của phiên trong chương trình đã công bố, kèm ngày (theo Id ngày).
+    private static MySessionPlacementResponse? FindPlacement(PublicProgram? program, Guid sessionId)
+    {
+        if (program is null)
+        {
+            return null;
+        }
+
+        foreach (var session in program.Sessions)
+        {
+            if (session.Id != sessionId || session.Placement is null)
+            {
+                continue;
+            }
+
+            foreach (var day in program.Days)
+            {
+                if (day.Id == session.Placement.DayId)
+                {
+                    return new MySessionPlacementResponse(
+                        day.Date, session.Placement.StartTime, session.Placement.EndTime, session.Placement.RoomName);
+                }
+            }
         }
 
         return null;

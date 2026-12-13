@@ -37,7 +37,10 @@ describe("chặn route và Shell A", () => {
     fillField(viText.auth.fields.password, "Password123");
     await user.click(form.getByRole("button", { name: viText.auth.header.login }));
 
-    expect(await screen.findByRole("heading", { name: viText.days.title })).toBeInTheDocument();
+    // Lần đầu tải cả Shell A sau khi đăng nhập: máy Windows chạy đủ bộ test có lúc quá 5 giây mặc định → chờ lâu hơn.
+    expect(
+      await screen.findByRole("heading", { name: viText.days.title }, { timeout: 20_000 }),
+    ).toBeInTheDocument();
     expect(memoryRouter.state.location.pathname).toBe(`${conferencePath}/days`);
   });
 

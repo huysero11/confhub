@@ -83,9 +83,23 @@ export const publicConference: PublicConferenceDetail = {
   myRegistration: null,
 };
 
-// Khách / chưa đăng ký: không có sao (myInterestSessionIds null).
+// Hai ngày của chương trình; ngày đầu nghỉ trưa 12:00–13:00.
+const programDays: Program["days"] = [
+  {
+    id: "day-1",
+    date: "2026-12-03",
+    startTime: "08:00",
+    endTime: "17:00",
+    breaks: [{ id: "break-1", name: "Nghỉ trưa", startTime: "12:00", endTime: "13:00" }],
+  },
+  { id: "day-2", date: "2026-12-04", startTime: "08:00", endTime: "12:00", breaks: [] },
+];
+
+// Khách / chưa đăng ký: không có sao (myInterestSessionIds null). Chưa công bố → không có giờ.
 export const guestProgram: Program = {
+  isScheduled: false,
   tracks: [{ id: "track-1", nameVi: "Công nghệ", nameEn: "Technology", colorIndex: 0 }],
+  days: programDays,
   sessions: [
     {
       id: "session-1",
@@ -94,6 +108,7 @@ export const guestProgram: Program = {
       trackId: "track-1",
       durationMinutes: 60,
       speakers: [{ fullName: "Trần Long", organization: "Viện Công nghệ" }],
+      placement: null,
     },
     {
       id: "session-2",
@@ -102,6 +117,7 @@ export const guestProgram: Program = {
       trackId: "track-1",
       durationMinutes: 45,
       speakers: [],
+      placement: null,
     },
     {
       id: "session-3",
@@ -110,6 +126,7 @@ export const guestProgram: Program = {
       trackId: null,
       durationMinutes: 90,
       speakers: [{ fullName: "Đỗ An", organization: null }],
+      placement: null,
     },
   ],
   myInterestSessionIds: null,
@@ -120,6 +137,24 @@ export const registeredProgram: Program = {
   ...guestProgram,
   myInterestSessionIds: ["session-1"],
   canEditInterests: true,
+};
+
+// Đã công bố (T5.3): phiên 1 ngày đầu 09:00–10:00 P101 (đã quan tâm), phiên 2 cùng ngày 09:30–10:15 P102 (trùng giờ
+// phiên 1), phiên 3 bản công bố chưa xếp ("Đang cập nhật giờ").
+export const scheduledProgram: Program = {
+  ...registeredProgram,
+  isScheduled: true,
+  sessions: [
+    {
+      ...guestProgram.sessions[0]!,
+      placement: { dayId: "day-1", startTime: "09:00", endTime: "10:00", roomName: "P101" },
+    },
+    {
+      ...guestProgram.sessions[1]!,
+      placement: { dayId: "day-1", startTime: "09:30", endTime: "10:15", roomName: "P102" },
+    },
+    { ...guestProgram.sessions[2]!, placement: null },
+  ],
 };
 
 export const publicSession: PublicSession = {
@@ -174,5 +209,6 @@ export const myRegistration: MyRegistration = {
   allergies: ["Seafood"],
   interestSessionIds: ["session-1"],
   canEdit: true,
+  canEditInterests: true,
   registeredAt: "2026-11-30T09:41:00+07:00",
 };

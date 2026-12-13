@@ -1,4 +1,5 @@
 using ConfHub.Infrastructure.BackgroundJobs;
+using ConfHub.Infrastructure.Caching;
 using ConfHub.Infrastructure.Email;
 using ConfHub.Infrastructure.Messaging;
 using ConfHub.Infrastructure.Persistence;
@@ -24,6 +25,7 @@ public static class DependencyInjection
         services.AddSecurity(configuration);
         services.AddVenue(configuration);
         services.AddBackgroundJobs(configuration);
+        services.AddCaching(configuration);
 
         return services;
     }

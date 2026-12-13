@@ -1,15 +1,24 @@
-// ProgramList.tsx — thẻ "Chương trình" của trang chi tiết (UC11, UC13): tìm theo tiêu đề, lọc track, danh sách
-// phiên gom theo track. Người đã đăng ký thấy sao "Quan tâm" — bấm là lưu ngay (PUT …/interests).
+// ProgramList.tsx — thẻ "Chương trình" của trang chi tiết (UC11, UC13, BR77): tìm theo tiêu đề, lọc track; đã công
+// bố thì xem theo ngày (mặc định) hoặc theo track, chưa công bố chỉ theo track. Người đã đăng ký thấy sao "Quan tâm"
+// — bấm là lưu ngay (PUT …/interests); phiên trùng giờ với phiên đã chọn có nhãn vàng (BR84).
 // Bấm một phiên → mở ngăn kéo chi tiết phiên (onOpenSession).
 import { useState } from "react";
-import { Alert, App, Button, Card, Empty, Flex, Input, Tag, Typography, theme } from "antd";
-import { StarFilled, StarOutlined } from "@ant-design/icons";
+import { Alert, App, Card, Empty, Flex, Input, Segmented, Tag, Typography, theme } from "antd";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router";
 import { useUpdateInterests } from "@/features/attend/hooks/useRegistrationMutations";
 import { getSessionTitle } from "@/features/sessions/sessionText";
 import { getErrorMessage } from "@/i18n/errorMessage";
 import { groupSessionsByTrack } from "../programGroups";
+import {
+  formatPlacementText,
+  formatTimeRange,
+  getConflictingSessionIds,
+  sortByPlacement,
+} from "../programTimes";
 import type { Program, ProgramSession } from "../types";
+import { ProgramByDay } from "./ProgramByDay";
+import { ProgramSessionCard } from "./ProgramSessionCard";
 import { TrackSwatch } from "./TrackSwatch";
 
 type ProgramListProps = {
@@ -17,6 +26,8 @@ type ProgramListProps = {
   program: Program;
   onOpenSession: (sessionId: string) => void;
 };
+
+type ViewMode = "day" | "track";
 
 const allTracksKey = "all";
 
@@ -27,9 +38,12 @@ export function ProgramList({ conferenceId, program, onOpenSession }: ProgramLis
   const updateInterests = useUpdateInterests(conferenceId);
   const [searchText, setSearchText] = useState("");
   const [selectedTrackKey, setSelectedTrackKey] = useState(allTracksKey);
+  const [viewMode, setViewMode] = useState<ViewMode>("day");
 
   // null → khách / chưa đăng ký: không hiện sao
   const interestIds = program.myInterestSessionIds;
+  const isByDay = program.isScheduled && viewMode === "day";
+  const conflictingIds = getConflictingSessionIds(program, interestIds ?? []);
   const allGroups = groupSessionsByTrack(
     program,
     i18n.language,
@@ -41,16 +55,24 @@ export function ProgramList({ conferenceId, program, onOpenSession }: ProgramLis
 
   const keyword = searchText.trim().toLowerCase();
   const visibleGroups = [];
+  const visibleSessions: ProgramSession[] = [];
+  const trackColors = new Map<string, string>();
   for (const group of allGroups) {
     if (selectedTrackKey !== allTracksKey && group.key !== selectedTrackKey) {
       continue;
     }
 
-    const sessions = group.sessions.filter((session) =>
+    const matchedSessions = group.sessions.filter((session) =>
       getSessionTitle(session, i18n.language).toLowerCase().includes(keyword),
     );
+    const sessions = sortByPlacement(matchedSessions, program.days);
     if (sessions.length > 0) {
       visibleGroups.push({ ...group, sessions });
+    }
+
+    for (const session of sessions) {
+      visibleSessions.push(session);
+      trackColors.set(session.id, group.color);
     }
   }
 
@@ -71,6 +93,8 @@ export function ProgramList({ conferenceId, program, onOpenSession }: ProgramLis
     });
   }
 
+  // ---------- THẺ PHIÊN ----------
+
   function getSpeakerText(session: ProgramSession) {
     if (session.speakers.length === 0) {
       return t("browse.speakersPending");
@@ -85,24 +109,82 @@ export function ProgramList({ conferenceId, program, onOpenSession }: ProgramLis
     return names.join(", ");
   }
 
+  // Dòng phụ: "09:00–10:00 · P101 · diễn giả" (theo ngày), thêm ngày khi xem theo track; chưa có giờ thì thời lượng.
+  function getMetaText(session: ProgramSession) {
+    let timeText = t("browse.minutes", { minutes: session.durationMinutes });
+    if (session.placement && isByDay) {
+      timeText = `${formatTimeRange(session.placement.startTime, session.placement.endTime)} · ${session.placement.roomName}`;
+    } else if (session.placement) {
+      timeText = formatPlacementText(session.placement, program.days, i18n.language);
+    }
+
+    return `${timeText} · ${getSpeakerText(session)}`;
+  }
+
+  function renderSession(session: ProgramSession) {
+    return (
+      <ProgramSessionCard
+        session={session}
+        trackColor={trackColors.get(session.id) ?? token.colorTextQuaternary}
+        metaText={getMetaText(session)}
+        isInterested={interestIds ? interestIds.includes(session.id) : null}
+        canToggleInterest={program.canEditInterests && !updateInterests.isPending}
+        hasConflict={conflictingIds.has(session.id)}
+        onToggleInterest={() => toggleInterest(session.id)}
+        onOpen={() => onOpenSession(session.id)}
+      />
+    );
+  }
+
   return (
     <Card title={t("browse.program")}>
       <Flex vertical gap="middle">
-        {/* Tìm theo tiêu đề (lọc ngay khi gõ) */}
-        <Input.Search
-          allowClear
-          placeholder={t("browse.searchSessions")}
-          aria-label={t("browse.searchSessions")}
-          onChange={(event) => setSearchText(event.target.value)}
-          style={{ maxWidth: 320 }}
-        />
+        {/* Tìm theo tiêu đề (lọc ngay khi gõ), cách xem (đã công bố), link lịch của tôi */}
+        <Flex gap="middle" align="center" wrap>
+          <Input.Search
+            allowClear
+            placeholder={t("browse.searchSessions")}
+            aria-label={t("browse.searchSessions")}
+            onChange={(event) => setSearchText(event.target.value)}
+            style={{ maxWidth: 320 }}
+          />
+          {program.isScheduled && (
+            <Segmented<ViewMode>
+              value={viewMode}
+              onChange={setViewMode}
+              options={[
+                { value: "day", label: t("browse.byDay") },
+                { value: "track", label: t("browse.byTrack") },
+              ]}
+            />
+          )}
+          {interestIds !== null && (
+            <Link to={`/me/registrations/${conferenceId}/agenda`}>{t("browse.myAgenda")}</Link>
+          )}
+        </Flex>
 
-        {/* Gợi ý theo người xem: khách / đã đăng ký còn sửa được / đã đóng đăng ký */}
+        {/* Gợi ý theo người xem: khách / đã đăng ký còn sửa được / đã khóa */}
         {interestIds === null && (
-          <Alert type="info" showIcon message={t("browse.programHintGuest")} />
+          <Alert
+            type="info"
+            showIcon
+            message={
+              program.isScheduled
+                ? t("browse.programHintGuestScheduled")
+                : t("browse.programHintGuest")
+            }
+          />
         )}
         {interestIds !== null && program.canEditInterests && (
-          <Alert type="info" showIcon message={t("browse.programHintRegistered")} />
+          <Alert
+            type="info"
+            showIcon
+            message={
+              program.isScheduled
+                ? t("browse.programHintScheduled")
+                : t("browse.programHintRegistered")
+            }
+          />
         )}
         {interestIds !== null && !program.canEditInterests && (
           <Alert type="warning" showIcon message={t("browse.programHintLocked")} />
@@ -133,7 +215,7 @@ export function ProgramList({ conferenceId, program, onOpenSession }: ProgramLis
         )}
 
         {/* Không có phiên / không khớp tìm kiếm */}
-        {visibleGroups.length === 0 && (
+        {visibleSessions.length === 0 && (
           <Empty
             description={
               program.sessions.length === 0 ? t("browse.noSessions") : t("browse.noMatch")
@@ -141,64 +223,28 @@ export function ProgramList({ conferenceId, program, onOpenSession }: ProgramLis
           />
         )}
 
-        {/* Danh sách phiên theo track */}
-        {visibleGroups.map((group) => (
-          <Flex key={group.key} vertical gap="small">
-            <Flex align="center" gap="small">
-              <TrackSwatch color={group.color} />
-              <Typography.Text strong>{group.name}</Typography.Text>
+        {/* Theo ngày (đã công bố) */}
+        {isByDay && visibleSessions.length > 0 && (
+          <ProgramByDay
+            days={program.days}
+            sessions={visibleSessions}
+            renderSession={renderSession}
+          />
+        )}
+
+        {/* Theo track */}
+        {!isByDay &&
+          visibleGroups.map((group) => (
+            <Flex key={group.key} vertical gap="small">
+              <Flex align="center" gap="small">
+                <TrackSwatch color={group.color} />
+                <Typography.Text strong>{group.name}</Typography.Text>
+              </Flex>
+              {group.sessions.map((session) => (
+                <div key={session.id}>{renderSession(session)}</div>
+              ))}
             </Flex>
-
-            {group.sessions.map((session) => {
-              const title = getSessionTitle(session, i18n.language);
-              const isInterested = interestIds?.includes(session.id) ?? false;
-
-              return (
-                <Flex
-                  key={session.id}
-                  align="center"
-                  gap="middle"
-                  style={{
-                    padding: token.paddingSM,
-                    border: `${token.lineWidth}px ${token.lineType} ${token.colorBorderSecondary}`,
-                    borderLeft: `${token.lineWidthBold * 2}px solid ${group.color}`,
-                    borderRadius: token.borderRadius,
-                  }}
-                >
-                  {/* Tiêu đề (mở chi tiết phiên), thời lượng · diễn giả */}
-                  <Flex vertical flex={1} style={{ minWidth: 0 }}>
-                    <Typography.Link onClick={() => onOpenSession(session.id)}>
-                      {title}
-                    </Typography.Link>
-                    <Typography.Text type="secondary">
-                      {t("browse.minutes", { minutes: session.durationMinutes })} ·{" "}
-                      {getSpeakerText(session)}
-                    </Typography.Text>
-                  </Flex>
-
-                  {/* Sao quan tâm (chỉ người đã đăng ký) */}
-                  {interestIds !== null && (
-                    <Button
-                      type="text"
-                      aria-pressed={isInterested}
-                      aria-label={t("browse.interestToggle", { title })}
-                      title={t("browse.interest")}
-                      disabled={!program.canEditInterests || updateInterests.isPending}
-                      icon={
-                        isInterested ? (
-                          <StarFilled style={{ color: token.colorPrimary }} />
-                        ) : (
-                          <StarOutlined />
-                        )
-                      }
-                      onClick={() => toggleInterest(session.id)}
-                    />
-                  )}
-                </Flex>
-              );
-            })}
-          </Flex>
-        ))}
+          ))}
       </Flex>
     </Card>
   );

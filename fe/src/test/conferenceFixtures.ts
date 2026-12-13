@@ -245,6 +245,7 @@ export const myInvitations: MyConferenceInvitations[] = [
     lastDate: "2027-12-03",
     canDeclareAvailability: true,
     availabilityDeclared: false,
+    isScheduled: false,
     sessions: [
       {
         sessionId: "session-1",
@@ -254,6 +255,7 @@ export const myInvitations: MyConferenceInvitations[] = [
         track: { nameVi: "Công nghệ", nameEn: "Technology", colorIndex: 0 },
         myStatus: "Pending",
         coSpeakers: [{ fullName: "Nguyễn Hoa", invitationStatus: "Pending" }],
+        placement: null,
       },
       {
         sessionId: "session-2",
@@ -263,6 +265,7 @@ export const myInvitations: MyConferenceInvitations[] = [
         track: null,
         myStatus: "Accepted",
         coSpeakers: [],
+        placement: null,
       },
     ],
   },
@@ -275,6 +278,7 @@ export const myInvitations: MyConferenceInvitations[] = [
     lastDate: "2028-01-15",
     canDeclareAvailability: false,
     availabilityDeclared: false,
+    isScheduled: false,
     sessions: [
       {
         sessionId: "session-9",
@@ -284,6 +288,7 @@ export const myInvitations: MyConferenceInvitations[] = [
         track: null,
         myStatus: "Declined",
         coSpeakers: [],
+        placement: null,
       },
     ],
   },

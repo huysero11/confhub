@@ -9,4 +9,5 @@ public sealed record MyConferenceInvitationsResponse(
     DateOnly LastDate,
     bool CanDeclareAvailability,
     bool AvailabilityDeclared,
+    bool IsScheduled,
     List<MyInvitationResponse> Sessions);

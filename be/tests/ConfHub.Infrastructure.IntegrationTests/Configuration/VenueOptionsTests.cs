@@ -49,6 +49,7 @@ public class VenueOptionsTests
             ["Jwt:Issuer"] = "test",
             ["Jwt:Audience"] = "test",
             ["Jwt:SigningKey"] = "test-only-key-with-at-least-32-characters",
+            ["Cache:Redis"] = "localhost:6379,abortConnect=false",
             ["Venue:TimeZoneId"] = timeZoneId
         };
         var configuration = new ConfigurationBuilder().AddInMemoryCollection(settings).Build();

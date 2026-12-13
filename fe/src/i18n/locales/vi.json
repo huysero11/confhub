@@ -553,7 +553,9 @@
       "notFoundTitle": "Không có lời mời phù hợp",
       "notFoundSubtitle": "Bạn không có lời mời đang chờ hoặc đã nhận trong hội nghị này nên không khai giờ rảnh được.",
       "backToInvitations": "Về Lời mời trình bày"
-    }
+    },
+    "published": "Đã công bố chương trình",
+    "publishedNote": "Chương trình đã công bố — giờ, phòng hiện ở mỗi phiên. Bạn nhận email khi lịch phiên của bạn thay đổi."
   },
   "ticketTypes": {
     "title": "Vé",
@@ -728,7 +730,7 @@
     "searchSessions": "Tìm theo tiêu đề…",
     "programHintGuest": "Lịch giờ và phòng sẽ có sau khi ban tổ chức công bố chương trình. Đăng ký để đánh dấu phiên quan tâm.",
     "programHintRegistered": "Bấm sao để đánh dấu phiên quan tâm — ban tổ chức sẽ cố xếp các phiên bạn quan tâm không trùng giờ. Sửa được đến khi đóng đăng ký.",
-    "programHintLocked": "Đã đóng đăng ký: không đổi được phiên quan tâm.",
+    "programHintLocked": "Phiên quan tâm đang khóa: từ lúc đóng đăng ký tới khi công bố chương trình, và sau khi hội nghị kết thúc.",
     "allTracks": "Tất cả",
     "otherTrack": "Khác",
     "noSessions": "Chưa có phiên nào.",
@@ -741,7 +743,15 @@
     "abstract": "Tóm tắt",
     "noAbstract": "Chưa có tóm tắt.",
     "speakers": "Diễn giả",
-    "timeNote": "Giờ và phòng: sau khi ban tổ chức công bố chương trình."
+    "timeNote": "Giờ và phòng: sau khi ban tổ chức công bố chương trình.",
+    "byDay": "Theo ngày",
+    "byTrack": "Theo track",
+    "myAgenda": "Lịch của tôi →",
+    "programHintGuestScheduled": "Đăng ký để đánh dấu phiên quan tâm và có lịch cá nhân.",
+    "programHintScheduled": "Bấm sao để thêm / bỏ phiên khỏi lịch của bạn. Phiên trùng giờ với phiên đã chọn có nhãn vàng.",
+    "conflictLabel": "Trùng giờ với phiên bạn chọn",
+    "unscheduledGroup": "Đang cập nhật giờ",
+    "timeUpdating": "Giờ, phòng: đang cập nhật."
   },
   "attend": {
     "registerTitle": "Đăng ký tham dự",
@@ -790,7 +800,24 @@
     "conferencePage": "Trang hội nghị →",
     "rejectedNote": "Ban tổ chức chưa chấp nhận đăng ký này. Bạn không đăng ký lại được ở hội nghị này.",
     "lockedNote": "Đã đóng đăng ký — chế độ ăn và phiên quan tâm chỉ còn xem.",
-    "saved": "Đã lưu"
+    "saved": "Đã lưu",
+    "tabRegistration": "Đăng ký",
+    "tabAgenda": "Lịch của tôi",
+    "interestsOnlyNote": "Đã đóng đăng ký — chế độ ăn chỉ còn xem. Chương trình đã công bố nên bạn vẫn bỏ / thêm được phiên quan tâm.",
+    "agenda": {
+      "notApproved": "Đăng ký của bạn chưa được duyệt — lịch dưới đây để tham khảo.",
+      "notPublished": "Chương trình chưa công bố. Đây là các phiên bạn quan tâm — giờ và phòng sẽ có khi ban tổ chức công bố, bạn sẽ nhận email.",
+      "conflicts_one": "{{count}} cặp phiên trùng giờ — bỏ sao một phiên trong mỗi cặp nếu bạn chỉ dự được một.",
+      "conflicts_other": "{{count}} cặp phiên trùng giờ — bỏ sao một phiên trong mỗi cặp nếu bạn chỉ dự được một.",
+      "noConflicts": "Không có phiên nào trùng giờ.",
+      "conflictWith": "Trùng giờ với «{{titles}}»",
+      "empty": "Bạn chưa đánh dấu phiên quan tâm nào.",
+      "viewProgram": "Xem chương trình",
+      "toProgram": "Xem cả chương trình →",
+      "unscheduledTitle": "Đang cập nhật giờ",
+      "removeInterest": "Bỏ «{{title}}» khỏi lịch của tôi",
+      "removed": "Đã bỏ khỏi lịch của tôi"
+    }
   },
   "schedule": {
     "title": "Lịch",

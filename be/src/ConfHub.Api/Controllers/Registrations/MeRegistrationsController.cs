@@ -1,5 +1,6 @@
 using ConfHub.Api.Controllers.Registrations.Requests;
 using ConfHub.Application.Registrations;
+using ConfHub.Application.Registrations.GetMyAgenda;
 using ConfHub.Application.Registrations.GetMyRegistration;
 using ConfHub.Application.Registrations.GetMyRegistrations;
 using ConfHub.Application.Registrations.UpdateMyInterests;
@@ -29,6 +30,14 @@ public sealed class MeRegistrationsController(ISender sender) : ControllerBase
     public async Task<IActionResult> GetMyRegistration(Guid conferenceId, CancellationToken cancellationToken)
     {
         var response = await sender.Send(new GetMyRegistrationQuery(conferenceId), cancellationToken);
+        return Ok(response);
+    }
+
+    [HttpGet("{conferenceId:guid}/agenda")]
+    [ProducesResponseType<MyAgendaResponse>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetMyAgenda(Guid conferenceId, CancellationToken cancellationToken)
+    {
+        var response = await sender.Send(new GetMyAgendaQuery(conferenceId), cancellationToken);
         return Ok(response);
     }
 

@@ -1,6 +1,7 @@
 // PublicSessionDrawer.tsx — ngăn kéo chi tiết một phiên (UC11): track, thời lượng, tóm tắt, diễn giả đã nhận lời
-// (tên, đơn vị, tiểu sử). Giờ và phòng chưa có tới khi BTC công bố chương trình (G5).
+// (tên, đơn vị, tiểu sử), giờ và phòng (timeText — trang tính từ chương trình đã tải, BR77).
 import { Alert, Avatar, Drawer, Flex, Skeleton, Tag, Typography } from "antd";
+import { ClockCircleOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 import { getSessionTitle, getTrackName } from "@/features/sessions/sessionText";
 import { getTrackColorByIndex } from "@/features/sessions/trackColors";
@@ -11,6 +12,8 @@ type PublicSessionDrawerProps = {
   conferenceId: string;
   // null → đóng
   sessionId: string | null;
+  // "Thứ Năm 03/12 · 09:00–10:00 · P101", hoặc câu "giờ, phòng có sau khi công bố"
+  timeText: string;
   onClose: () => void;
 };
 
@@ -25,6 +28,7 @@ function getInitials(fullName: string) {
 export function PublicSessionDrawer({
   conferenceId,
   sessionId,
+  timeText,
   onClose,
 }: PublicSessionDrawerProps) {
   const { t, i18n } = useTranslation();
@@ -93,7 +97,9 @@ export function PublicSessionDrawer({
             </Flex>
           </div>
 
-          <Typography.Text type="secondary">{t("browse.timeNote")}</Typography.Text>
+          <Typography.Text type="secondary">
+            <ClockCircleOutlined /> {timeText}
+          </Typography.Text>
         </Flex>
       )}
     </Drawer>

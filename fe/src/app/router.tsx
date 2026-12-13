@@ -69,6 +69,14 @@ export const appRoutes: RouteObject[] = [
           </RequireAuth>
         ),
       },
+      {
+        path: "me/registrations/:conferenceId/agenda",
+        element: (
+          <RequireAuth>
+            <MyRegistrationPage activeTab="agenda" />
+          </RequireAuth>
+        ),
+      },
 
       // Đăng ký và xác thực email
       { path: "register", element: <RegisterPage /> },

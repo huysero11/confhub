@@ -5,6 +5,7 @@ import { Breadcrumb, Flex, Tabs } from "antd";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router";
 import { getConferenceName } from "@/features/conferences/conferenceName";
+import { formatPlacementText } from "../programTimes";
 import { ConferenceAbout } from "../components/ConferenceAbout";
 import { ConferenceHeader } from "../components/ConferenceHeader";
 import { ProgramList } from "../components/ProgramList";
@@ -34,6 +35,13 @@ export function ConferenceDetailPage() {
         backPath="/"
       />
     );
+  }
+
+  // Giờ, phòng của phiên đang mở (BR77): chưa công bố → câu nhắc; công bố mà chưa xếp → "đang cập nhật".
+  const openSession = program.sessions.find((session) => session.id === openSessionId);
+  let timeText = program.isScheduled ? t("browse.timeUpdating") : t("browse.timeNote");
+  if (openSession?.placement) {
+    timeText = formatPlacementText(openSession.placement, program.days, i18n.language);
   }
 
   return (
@@ -72,6 +80,7 @@ export function ConferenceDetailPage() {
       <PublicSessionDrawer
         conferenceId={conferenceId}
         sessionId={openSessionId}
+        timeText={timeText}
         onClose={() => setOpenSessionId(null)}
       />
     </Flex>

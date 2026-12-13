@@ -1,6 +1,6 @@
-// ConferenceInvitationsCard.tsx — thẻ một hội nghị trên màn Lời mời trình bày: tên, ngày, địa điểm,
-// nút sang màn khai giờ rảnh (khi còn lời mời chưa từ chối — BR36) và các dòng lời mời.
-import { Button, Card, Divider, Flex, Typography } from "antd";
+// ConferenceInvitationsCard.tsx — thẻ một hội nghị trên màn Lời mời trình bày: tên (+ nhãn "Đã công bố chương
+// trình"), ngày, địa điểm, nút sang màn khai giờ rảnh (khi còn lời mời chưa từ chối — BR36) và các dòng lời mời.
+import { Button, Card, Divider, Flex, Tag, Typography } from "antd";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import { getConferenceName } from "@/features/conferences/conferenceName";
@@ -27,9 +27,12 @@ export function ConferenceInvitationsCard({
       {/* Đầu thẻ: tên, ngày · địa điểm, nút khai giờ rảnh */}
       <Flex justify="space-between" align="flex-start" wrap gap="middle">
         <Flex vertical>
-          <Typography.Title level={5} style={{ margin: 0 }}>
-            {getConferenceName(conference, i18n.language)}
-          </Typography.Title>
+          <Flex align="center" gap="small" wrap>
+            <Typography.Title level={5} style={{ margin: 0 }}>
+              {getConferenceName(conference, i18n.language)}
+            </Typography.Title>
+            {conference.isScheduled && <Tag color="success">{t("speaking.published")}</Tag>}
+          </Flex>
           <Typography.Text type="secondary">
             {t("speaking.conferenceMeta", {
               dates: formatDateRange(conference.firstDate, conference.lastDate, i18n.language),

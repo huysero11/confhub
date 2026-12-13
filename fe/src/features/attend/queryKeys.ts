@@ -4,4 +4,5 @@ export const attendKeys = {
   all: ["attend"] as const,
   list: ["attend", "registrations"] as const,
   detail: (conferenceId: string) => ["attend", "registrations", conferenceId] as const,
+  agenda: (conferenceId: string) => ["attend", "registrations", conferenceId, "agenda"] as const,
 };

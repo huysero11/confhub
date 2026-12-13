@@ -553,7 +553,9 @@
       "notFoundTitle": "No matching invitation",
       "notFoundSubtitle": "You have no pending or accepted invitation in this conference, so you cannot declare availability.",
       "backToInvitations": "Back to speaking invitations"
-    }
+    },
+    "published": "Programme published",
+    "publishedNote": "Programme published — time and room are shown for each session. You'll get an email if your sessions move."
   },
   "ticketTypes": {
     "title": "Tickets",
@@ -728,7 +730,7 @@
     "searchSessions": "Search by title…",
     "programHintGuest": "Times and rooms will be available once the organizers publish the program. Register to mark sessions you are interested in.",
     "programHintRegistered": "Click the star to mark sessions you are interested in — the organizers will try not to schedule them at the same time. Editable until registration closes.",
-    "programHintLocked": "Registration is closed: interested sessions can no longer change.",
+    "programHintLocked": "Session interests are locked from registration close until the programme is published, and after the conference ends.",
     "allTracks": "All",
     "otherTrack": "Other",
     "noSessions": "No sessions yet.",
@@ -741,7 +743,15 @@
     "abstract": "Abstract",
     "noAbstract": "No abstract yet.",
     "speakers": "Speakers",
-    "timeNote": "Time and room: after the organizers publish the program."
+    "timeNote": "Time and room: after the organizers publish the program.",
+    "byDay": "By day",
+    "byTrack": "By track",
+    "myAgenda": "My schedule →",
+    "programHintGuestScheduled": "Register to mark sessions and get a personal schedule.",
+    "programHintScheduled": "Star sessions to add them to your schedule. Sessions overlapping your picks get a yellow label.",
+    "conflictLabel": "Overlaps one of your sessions",
+    "unscheduledGroup": "Time to be announced",
+    "timeUpdating": "Time and room: to be announced."
   },
   "attend": {
     "registerTitle": "Register to attend",
@@ -790,7 +800,24 @@
     "conferencePage": "Conference page →",
     "rejectedNote": "The organizers did not accept this registration. You cannot register again for this conference.",
     "lockedNote": "Registration is closed — meal and interested sessions are read-only.",
-    "saved": "Saved"
+    "saved": "Saved",
+    "tabRegistration": "Registration",
+    "tabAgenda": "My schedule",
+    "interestsOnlyNote": "Registration is closed — meal options are read-only. The programme is published, so you can still add or remove sessions.",
+    "agenda": {
+      "notApproved": "Your registration is not approved yet — this schedule is for reference.",
+      "notPublished": "The programme is not published yet. These are your sessions — times and rooms appear on publication, and you'll get an email.",
+      "conflicts_one": "{{count}} pair of sessions overlaps — unstar one if you can only attend one.",
+      "conflicts_other": "{{count}} pairs of sessions overlap — unstar one in each pair if you can only attend one.",
+      "noConflicts": "None of your sessions overlap.",
+      "conflictWith": "Overlaps \"{{titles}}\"",
+      "empty": "You haven't starred any sessions yet.",
+      "viewProgram": "View programme",
+      "toProgram": "Full programme →",
+      "unscheduledTitle": "Time to be announced",
+      "removeInterest": "Remove \"{{title}}\" from my schedule",
+      "removed": "Removed from my schedule"
+    }
   },
   "schedule": {
     "title": "Schedule",

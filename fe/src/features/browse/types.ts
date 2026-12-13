@@ -1,6 +1,6 @@
 // types.ts — kiểu dữ liệu của API công khai: danh sách, chi tiết, chương trình, chi tiết phiên (UC10, UC11).
 // Chi tiết và chương trình có phần "của tôi" khi gửi kèm token (null nếu khách / chưa đăng ký).
-import type { ConferenceStatus } from "@/features/conferences/types";
+import type { BreakSlot, ConferenceStatus } from "@/features/conferences/types";
 import type { RegistrationStatus } from "@/features/registrations/types";
 
 // ---------- DANH SÁCH ----------
@@ -87,6 +87,22 @@ export type ProgramSpeaker = {
   organization: string | null;
 };
 
+// Vị trí theo bản lịch đã công bố (BR77). Giờ dạng "09:00".
+export type ProgramPlacement = {
+  dayId: string;
+  startTime: string;
+  endTime: string;
+  roomName: string;
+};
+
+export type ProgramDay = {
+  id: string;
+  date: string;
+  startTime: string;
+  endTime: string;
+  breaks: BreakSlot[];
+};
+
 export type ProgramSession = {
   id: string;
   titleVi: string;
@@ -94,10 +110,15 @@ export type ProgramSession = {
   trackId: string | null;
   durationMinutes: number;
   speakers: ProgramSpeaker[];
+  // null: chưa công bố, hoặc bản công bố chưa xếp phiên này ("Đang cập nhật giờ").
+  placement: ProgramPlacement | null;
 };
 
 export type Program = {
+  // true: ban tổ chức đã công bố lịch → có giờ, phòng.
+  isScheduled: boolean;
   tracks: ProgramTrack[];
+  days: ProgramDay[];
   sessions: ProgramSession[];
   // null: khách / chưa đăng ký / bị từ chối → không hiện sao.
   myInterestSessionIds: string[] | null;
