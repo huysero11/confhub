@@ -6,7 +6,7 @@
 ## 0. Đang ở đâu
 
 - **Vừa xong:** T3.1 (BE hội nghị, ngày, khung nghỉ, phòng, track), T3.2 (BE phiên, lời mời diễn giả, giờ rảnh), T3.3 (FE Shell A: hội nghị, ngày, khung nghỉ, phòng), T3.6 (FE BTC: phiên, track, diễn giả), T3.4 (FE diễn giả: lời mời trình bày, tự khai giờ rảnh), T4.1 (BE loại vé, mở đăng ký, xem công khai), T4.4 (BE đăng ký, quan tâm, duyệt, danh sách chờ, email), T4.3 (FE BTC: vé, mở đăng ký, duyệt), T4.2 (FE người tham dự: tìm, chi tiết, đăng ký, đăng ký của tôi), T5.1 (BE chạy xếp lịch nền, xem bản lịch, job trạng thái hội nghị), T5.5 (BE chỉnh tay, công bố, email lịch), T5.4 (BE xếp lại, `Finished` chỉ xem), T5.2 (FE trang Lịch, thẻ Lịch), T5.3 (chương trình có giờ, lịch của tôi, cache Redis)
-- **Đang làm:** — (G5 xong; viết báo cáo G5)
+- **Đang làm:** —
 - **Tiếp theo:** G5 xong → thiết kế G6 (D11)
 - **Nhánh đang mở:** —
 
@@ -685,3 +685,13 @@ Chỉ chia task khi P1–P4 xong.
   thoại; lần đọc thứ hai lấy từ Redis (6 ms, 1 truy vấn). Viết mục 9 (5 nhóm, 35 mục). Gắn tag `ref/T5.3`.
 - 2026-12-13 T5.3 → `done`: Huy cho commit (đọc lại toàn bộ sau). Claude so thư mục với `ref/T5.3`: giống hệt. Huy
   commit + merge `--no-ff` vào `main`. **G5 xong.**
+- 2026-12-13 Báo cáo G5: báo cáo tuần G-5 phần 1 (D10 + T5.1), 2 (T5.5), 3 (T5.4), 4 (T5.2), 5 (T5.3) ở
+  `scratch/bao-cao-tuan-G5-phan*.md`. 13 biểu đồ G5 render PDF + PNG (`docs/diagrams/pdf|png/g5-*`). Dữ liệu mẫu
+  "Hội nghị Đô thị thông minh 2027" (2 ngày, 3 phòng, 3 track, 10 phiên, 4 diễn giả, 4 người tham dự; Bản 1 chỉnh
+  tay → thay thế, Bản 2 xếp lại đang công bố, Bản 3 nháp M3; khung nghỉ "Lễ ký kết hợp tác" tạo vi phạm), giữ lại để
+  demo. 22 ảnh chụp ở `docs/screenshots/g5/` + PDF gửi thầy `docs/screenshots/g5/ConfHub-G5-anh-chup-man-hinh.pdf`.
+  Overleaf: chương 3 mục "Nhóm chức năng Xếp lịch" (UC15–UC19, quyền, BR62–BR85, 5 hoạt động, 2 trạng thái, 4 tuần
+  tự, ERD, API, mã lỗi); chương 4 mục "Cài đặt nhóm chức năng Xếp lịch" (khối bản lịch, Hangfire, kiểm lại dùng chung
+  `ConstraintChecker`, công bố lưu 2 lần + email theo người, cache-aside Redis, giao diện, 22 ảnh, kiểm thử).
+  Biên dịch thành công, 0 lỗi, 8,6 giây (gần giới hạn 10 giây của gói miễn phí). Ghi chú: Docker tắt thì Redis lỗi
+  làm trang chương trình chậm 11–20 giây (mỗi lần Get/Set chờ hết giờ) → gợi ý sau: bỏ qua Redis một lúc sau lỗi.
