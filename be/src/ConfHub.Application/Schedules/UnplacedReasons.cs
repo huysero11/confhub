@@ -10,10 +10,10 @@ public static class UnplacedReasons
     public const string RoomRemoved = "RoomRemoved";
     public const string DayRemoved = "DayRemoved";
 
-    public static string FromBlockedSlotCounts(IReadOnlyDictionary<ConstraintCode, int> blockedSlotCounts)
+    public static string FromBlockedSlotCountByCode(IReadOnlyDictionary<ConstraintCode, int> blockedSlotCountByCode)
     {
         var counts = new Dictionary<string, int>();
-        foreach (var blocked in blockedSlotCounts)
+        foreach (var blocked in blockedSlotCountByCode)
         {
             counts[blocked.Key.ToString()] = blocked.Value;
         }

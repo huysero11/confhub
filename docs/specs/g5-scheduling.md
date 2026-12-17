@@ -53,7 +53,7 @@
   BTC đổi ngày tháng của một ngày (BR78), khớp cách lưu giờ của G3 (ngày, khung nghỉ, giờ rảnh đều là giờ địa
   phương). `ConferenceDayId`, `StartTime`, `RoomId` cùng null (chưa xếp) hoặc cùng có giá trị.
 - `UnscheduledReason` (chuỗi tự do) → **`UnplacedReason`**: chuỗi JSON mã → số mốc bị chặn, vd `{"H1":6,"H5":30}`
-  (từ `UnplacedSession.BlockedSlotCounts` của thư viện), hoặc `{"RoomRemoved":1}` / `{"DayRemoved":1}` (BR78);
+  (từ `UnplacedSession.BlockedSlotCountByCode` của thư viện), hoặc `{"RoomRemoved":1}` / `{"DayRemoved":1}` (BR78);
   null khi đã xếp hoặc BTC tự bỏ ra. Giao diện dịch theo mã (song ngữ).
 - Thêm **`ScheduleVersion.Number`** — số thứ tự bản trong hội nghị (Bản 1, 2…), unique (ConferenceId, Number);
   xóa bản nháp không đánh số lại.

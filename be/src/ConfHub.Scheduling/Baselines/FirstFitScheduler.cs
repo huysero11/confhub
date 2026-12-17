@@ -28,10 +28,10 @@ public sealed class FirstFitScheduler
         var unplacedSessions = new List<UnplacedSession>();
         foreach (var session in _problem.Sessions)
         {
-            var blockedSlotCounts = new Dictionary<ConstraintCode, int>(); // đếm lỗi theo mã, giống GreedyScheduler
-            if (!TryPlaceSession(schedule, session.Id, blockedSlotCounts))
+            var blockedSlotCountByCode = new Dictionary<ConstraintCode, int>(); // đếm lỗi theo mã, giống GreedyScheduler
+            if (!TryPlaceSession(schedule, session.Id, blockedSlotCountByCode))
             {
-                unplacedSessions.Add(UnplacedSession.Create(session.Id, blockedSlotCounts));
+                unplacedSessions.Add(UnplacedSession.Create(session.Id, blockedSlotCountByCode));
             }
         }
 
@@ -40,7 +40,7 @@ public sealed class FirstFitScheduler
 
     // ---------- TÌM VỊ TRÍ ĐẦU TIÊN ----------
     // Helper của TryPlaceSession (cùng lớp): đếm mốc theo mã, không đếm lặp khi nhiều diễn giả cùng bận.
-    private static void CountBlockedSlot(Dictionary<ConstraintCode, int> blockedSlotCounts, IReadOnlyList<ConstraintViolation> violations)
+    private static void CountBlockedSlot(Dictionary<ConstraintCode, int> blockedSlotCountByCode, IReadOnlyList<ConstraintViolation> violations)
     {
         var constraintCodes = new HashSet<ConstraintCode>();
         foreach (var violation in violations)
@@ -50,19 +50,19 @@ public sealed class FirstFitScheduler
 
         foreach (var constraintCode in constraintCodes)
         {
-            // Tương đương blockedSlotCounts[constraintCode]++, mã chưa có thì coi là 0
-            blockedSlotCounts.TryGetValue(constraintCode, out var blockedCount);
-            blockedSlotCounts[constraintCode] = blockedCount + 1;
+            // Tương đương blockedSlotCountByCode[constraintCode]++, mã chưa có thì coi là 0
+            blockedSlotCountByCode.TryGetValue(constraintCode, out var blockedCount);
+            blockedSlotCountByCode[constraintCode] = blockedCount + 1;
         }
     }
 
     // Helper của Run (cùng lớp): dừng ngay ở mốc và phòng đầu tiên qua mọi ràng buộc.
-    private bool TryPlaceSession(Schedule schedule, int sessionId, Dictionary<ConstraintCode, int> blockedSlotCounts)
+    private bool TryPlaceSession(Schedule schedule, int sessionId, Dictionary<ConstraintCode, int> blockedSlotCountByCode)
     {
         var validSlots = _problem.GetValidStartSlots(sessionId);
         if (validSlots.Count == 0)
         {
-            blockedSlotCounts[ConstraintCode.H5] = _problem.Timeline.Slots.Count;
+            blockedSlotCountByCode[ConstraintCode.H5] = _problem.Timeline.Slots.Count;
             return false;
         }
 
@@ -72,7 +72,7 @@ public sealed class FirstFitScheduler
             var violations = _checker.CheckPlacement(schedule, sessionId, slotIndex, null);
             if (violations.Count > 0)
             {
-                CountBlockedSlot(blockedSlotCounts, violations);
+                CountBlockedSlot(blockedSlotCountByCode, violations);
                 continue;
             }
 
@@ -93,8 +93,8 @@ public sealed class FirstFitScheduler
                 failureCode = ConstraintCode.H2;
             }
 
-            blockedSlotCounts.TryGetValue(failureCode, out var blockedCount);
-            blockedSlotCounts[failureCode] = blockedCount + 1;
+            blockedSlotCountByCode.TryGetValue(failureCode, out var blockedCount);
+            blockedSlotCountByCode[failureCode] = blockedCount + 1;
         }
 
         return false;

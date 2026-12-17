@@ -46,10 +46,10 @@ public sealed class GreedyScheduler
         var unplacedSessions = new List<UnplacedSession>();
         foreach (var sessionId in sessionIds)
         {
-            var blockedSlotCounts = new Dictionary<ConstraintCode, int>(); // đếm lỗi theo mã {H5, 4} là có 4 slot bị lỗi H5
-            if (!TryPlaceSession(schedule, sessionId, blockedSlotCounts, lockedSessionIds))
+            var blockedSlotCountByCode = new Dictionary<ConstraintCode, int>(); // đếm lỗi theo mã {H5, 4} là có 4 slot bị lỗi H5
+            if (!TryPlaceSession(schedule, sessionId, blockedSlotCountByCode, lockedSessionIds))
             {
-                unplacedSessions.Add(UnplacedSession.Create(sessionId, blockedSlotCounts));
+                unplacedSessions.Add(UnplacedSession.Create(sessionId, blockedSlotCountByCode));
             }
         }
 
@@ -58,7 +58,7 @@ public sealed class GreedyScheduler
 
     // ---------- GÁN PHÒNG VÀ GHI LÝ DO ----------
     // Helper của TryPlaceSession (cùng lớp): một mã chỉ tính một lần ở mỗi mốc dù có nhiều vi phạm.
-    private static void CountBlockedSlot(Dictionary<ConstraintCode, int> blockedSlotCounts, IReadOnlyList<ConstraintViolation> violations)
+    private static void CountBlockedSlot(Dictionary<ConstraintCode, int> blockedSlotCountByCode, IReadOnlyList<ConstraintViolation> violations)
     {
         var constraintCodes = new HashSet<ConstraintCode>();
         foreach (var violation in violations)
@@ -68,10 +68,10 @@ public sealed class GreedyScheduler
 
         foreach (var constraintCode in constraintCodes)
         {
-            // Tương đương blockedSlotCounts[constraintCode]++, nhưng mã chưa có trong từ điển thì coi là 0
+            // Tương đương blockedSlotCountByCode[constraintCode]++, nhưng mã chưa có trong từ điển thì coi là 0
             // (viết ++ thẳng sẽ ném KeyNotFoundException khi mã chưa có).
-            blockedSlotCounts.TryGetValue(constraintCode, out var blockedCount);
-            blockedSlotCounts[constraintCode] = blockedCount + 1;
+            blockedSlotCountByCode.TryGetValue(constraintCode, out var blockedCount);
+            blockedSlotCountByCode[constraintCode] = blockedCount + 1;
         }
     }
 
@@ -133,13 +133,13 @@ public sealed class GreedyScheduler
 
     // ---------- CHỌN MỐC TỐT NHẤT ----------
     // Helper của Complete (cùng lớp): thử các mốc, chấm f hoặc f' sau khi gán phòng.
-    private bool TryPlaceSession(Schedule schedule, int sessionId, Dictionary<ConstraintCode, int> blockedSlotCounts, IReadOnlySet<int>? lockedSessionIds)
+    private bool TryPlaceSession(Schedule schedule, int sessionId, Dictionary<ConstraintCode, int> blockedSlotCountByCode, IReadOnlySet<int>? lockedSessionIds)
     {
         var validSlots = _problem.GetValidStartSlots(sessionId);
         if (validSlots.Count == 0)
         {
             // Mọi mốc trong T đều bị H5 chặn; T rỗng thì số mốc bằng 0, vẫn báo nguyên nhân H5.
-            blockedSlotCounts[ConstraintCode.H5] = _problem.Timeline.Slots.Count;
+            blockedSlotCountByCode[ConstraintCode.H5] = _problem.Timeline.Slots.Count;
             return false;
         }
 
@@ -152,7 +152,7 @@ public sealed class GreedyScheduler
             var violations = _checker.CheckPlacement(schedule, sessionId, slotIndex, null);
             if (violations.Count > 0)
             {
-                CountBlockedSlot(blockedSlotCounts, violations);
+                CountBlockedSlot(blockedSlotCountByCode, violations);
                 continue;
             }
 
@@ -161,8 +161,8 @@ public sealed class GreedyScheduler
             if (!assignment.IsFeasible)
             {
                 var failureCode = assignment.FailureCode!.Value;
-                blockedSlotCounts.TryGetValue(failureCode, out var blockedCount);
-                blockedSlotCounts[failureCode] = blockedCount + 1;
+                blockedSlotCountByCode.TryGetValue(failureCode, out var blockedCount);
+                blockedSlotCountByCode[failureCode] = blockedCount + 1;
                 continue;
             }
 

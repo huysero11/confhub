@@ -47,8 +47,8 @@ public class ReschedulerTests
         Assert.Equal([3], rescheduleResult.ChangedSessionIds);
         var unplacedSession = Assert.Single(rescheduleResult.UnplacedSessions);
         Assert.Equal(ExampleProblem.SessionB, unplacedSession.SessionId);
-        Assert.Single(unplacedSession.BlockedSlotCounts);
-        Assert.Equal(1, unplacedSession.BlockedSlotCounts[ConstraintCode.H2]);
+        Assert.Single(unplacedSession.BlockedSlotCountByCode);
+        Assert.Equal(1, unplacedSession.BlockedSlotCountByCode[ConstraintCode.H2]);
         Assert.Contains("hết phòng (H2) ở 1 mốc", unplacedSession.Reason);
         Assert.Equal(0.2823944, rescheduleResult.Value, 7);
         Assert.Empty(new ConstraintChecker(problem).Validate(rescheduleResult.Schedule));
@@ -279,7 +279,7 @@ public class ReschedulerTests
         foreach (var unplacedSession in rescheduleResult.UnplacedSessions)
         {
             Assert.True(accountedIds.Add(unplacedSession.SessionId));
-            Assert.NotEmpty(unplacedSession.BlockedSlotCounts);
+            Assert.NotEmpty(unplacedSession.BlockedSlotCountByCode);
             Assert.False(string.IsNullOrWhiteSpace(unplacedSession.Reason));
         }
 

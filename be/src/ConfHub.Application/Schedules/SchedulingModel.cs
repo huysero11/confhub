@@ -233,7 +233,7 @@ public sealed class SchedulingModel
             string? reason = null;
             if (unplacedBySession.TryGetValue(sessionNumber, out var unplacedSession))
             {
-                reason = UnplacedReasons.FromBlockedSlotCounts(unplacedSession.BlockedSlotCounts);
+                reason = UnplacedReasons.FromBlockedSlotCountByCode(unplacedSession.BlockedSlotCountByCode);
             }
 
             items.Add(new ScheduleItemInput(sessionId, null, null, null, reason));
