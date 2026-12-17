@@ -70,8 +70,11 @@ public sealed class LocalSearch
                 }
             }
 
-            // Hết phép dời / hoán đổi tốt hơn thì thử gán lại phòng toàn lịch (giữ mốc, chỉ đổi phòng).
-            // Nhận được thì đi tiếp vòng sau vì phòng mới có thể mở ra phép hoán đổi mới; không thì dừng.
+            /*
+                f = 0,7·C + 0,2·B + 0,1·S
+                Đổi phòng bằng Hungarian cho các phiên trùng giờ, có thể làm f giảm nhưng có thể đẩy phiên nhỏ vào phòng lớn
+                Nên ta sẽ giữ nguyên mốc (nên C, B không đổi), và chỉ thử đổi phòng để giảm S
+            */
             if (bestSchedule is null)
             {
                 bestSchedule = RoomReassigner.TryImprove(_problem, currentSchedule, _calculator, lockedSessionIds);
