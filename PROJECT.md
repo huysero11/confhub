@@ -8,7 +8,10 @@
 
 ## 1. Đề tài và định vị
 
-**Tên:** Phân tích, thiết kế và xây dựng hệ thống quản lý hội nghị tích hợp thuật toán xếp lịch và trợ lý AI.
+**Tên (chốt 2026-12-18, trùng tên đã đăng ký với khoa):** Phân tích, thiết kế và xây dựng nền tảng quản lý hội nghị với thuật toán xếp lịch tối ưu theo nhu cầu người tham dự.
+(Tên cũ: "... hệ thống quản lý hội nghị tích hợp thuật toán xếp lịch và trợ lý AI". "Tối ưu" hiểu là tối ưu hóa hàm mục tiêu bằng heuristic, không bảo đảm tối ưu toàn cục — báo cáo đã ghi rõ ở mục 1.4.)
+
+**Quy định viết KLTN của bộ môn** (https://www.tranhoangviet.name.vn/p/mot-so-luu-y-khi-viet-kltn.html, đọc 2026-12-18): xưng "em"; caption hình dưới, có dấu chấm cuối; caption bảng trên, không dấu chấm; tiểu mục ≥ nửa trang, mục chỉ một tiểu mục thì bỏ; viết đủ từ viết tắt lần đầu; đặc tả UC dạng bảng 2 cột Actor / System (mainflow, exception, alternative, tiền / hậu điều kiện); biểu đồ hoạt động + tuần tự mỗi UC tiêu biểu (≥ 10), biểu đồ lớp toàn hệ thống, ERD + đặc tả từng bảng (STT, tên cột, kiểu, ý nghĩa); chương cài đặt có cấu trúc thư mục, đoạn mã tiêu biểu, đóng góp, ca kiểm thử; tài liệu web ghi tác giả, tiêu đề, link, ngày truy cập; "et al." → "và cộng sự". Slide 15–20 trang (≤ 25), 10–15 phút + 5–10 phút hỏi đáp; bố cục: vấn đề → giải pháp liên quan và hạn chế → giải pháp → kiến trúc, đóng góp, kịch bản kiểm thử, màn hình → kết luận.
 
 **Định vị (đã chốt với GVHD):** **sản phẩm chính là hệ thống phần mềm.** Bài toán xếp lịch hội nghị đã có nhiều nhóm nghiên cứu và sản phẩm thương mại giải quyết, nên khóa luận **không đặt mục tiêu đề xuất thuật toán tối ưu mới**. Thay vào đó:
 
@@ -483,6 +486,10 @@ Làm đến nhóm chức năng nào thì tài liệu (đặc tả, biểu đồ)
 | CSDL             | SQL Server local `127.0.0.1,1433`                                                                           |                                               |
 
 **Báo cáo trên Overleaf:** project "Khoa luan ConfHub" (https://www.overleaf.com/project/6ad0280960cd1aa3fdcbfb68), biên dịch **XeLaTeX**, phông TeX Gyre Termes (= Times New Roman). Cấu trúc: `main.tex` + `preamble.tex` (định dạng) + `chapters/*.tex` + `images/diagrams` (PNG xuất từ `docs/diagrams/*.puml`, bản lưu ở `docs/diagrams/png/`) + `images/screenshots` (ảnh giao diện, bản lưu ở `docs/screenshots/<nhóm>/`). **Overleaf là bản gốc**; `docs/report/` chỉ là bản chụp ban đầu (2026-10-15), không sửa ở đó. Mỗi nhóm chức năng viết: mục 3.x (phân tích, thiết kế) + mục 4.x (cài đặt, giao diện).
+
+**Báo cáo nộp môn Dự án Công nghệ** (2026-12-18): project riêng "Bao cao Du an Cong nghe ConfHub"
+(https://www.overleaf.com/project/6b25390e5f850f8dff0a0563), clone từ khóa luận; phạm vi P1 (UC01–UC19) + thuật toán;
+G6–G9 ghi là hướng phát triển ở khóa luận. Giới hạn nộp: PDF ≤ 10 MB. Sửa nội dung chung (chương 2–5) thì sửa ở cả 2 project.
 
 **Hình thức báo cáo** (theo 3 khóa luận khóa trước cùng GVHD): Times New Roman, hình đánh số dạng "Hình 3.36", chú thích in nghiêng **dưới** hình, sau mỗi hình có đoạn diễn giải. Độ dài tham chiếu: 82–107 trang.
 

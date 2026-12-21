@@ -6,7 +6,7 @@
 ## 0. Đang ở đâu
 
 - **Vừa xong:** T3.1 (BE hội nghị, ngày, khung nghỉ, phòng, track), T3.2 (BE phiên, lời mời diễn giả, giờ rảnh), T3.3 (FE Shell A: hội nghị, ngày, khung nghỉ, phòng), T3.6 (FE BTC: phiên, track, diễn giả), T3.4 (FE diễn giả: lời mời trình bày, tự khai giờ rảnh), T4.1 (BE loại vé, mở đăng ký, xem công khai), T4.4 (BE đăng ký, quan tâm, duyệt, danh sách chờ, email), T4.3 (FE BTC: vé, mở đăng ký, duyệt), T4.2 (FE người tham dự: tìm, chi tiết, đăng ký, đăng ký của tôi), T5.1 (BE chạy xếp lịch nền, xem bản lịch, job trạng thái hội nghị), T5.5 (BE chỉnh tay, công bố, email lịch), T5.4 (BE xếp lại, `Finished` chỉ xem), T5.2 (FE trang Lịch, thẻ Lịch), T5.3 (chương trình có giờ, lịch của tôi, cache Redis)
-- **Đang làm:** —
+- **Đang làm:** D6 slide + báo cáo nộp môn Dự án Công nghệ (bản nháp, chờ Huy duyệt)
 - **Tiếp theo:** G5 xong → thiết kế G6 (D11)
 - **Nhánh đang mở:** —
 
@@ -96,7 +96,7 @@ Task thiết kế nhóm (D7–D14) chạy trước code; code của nhóm bắt 
 | D3  | ~~Đặc tả UC P1–P3 một lượt~~           | –          | dropped    |
 | D4  | ~~Biểu đồ hoạt động/tuần tự một lượt~~ | –          | dropped    |
 | D5  | Kiến trúc hệ thống                     | D1         | todo       |
-| D6  | Slide trình bày                        | D1, D2, D5 | todo       |
+| D6  | Slide trình bày                        | D1, D2, D5 | review     |
 | D7  | Thiết kế G1 Tài khoản                  | D1, D2     | done       |
 | D8  | Thiết kế G3 Hội nghị, phiên            | D7         | done       |
 | D9  | Thiết kế G4 Đăng ký                    | D8         | done       |
@@ -695,3 +695,24 @@ Chỉ chia task khi P1–P4 xong.
   `ConstraintChecker`, công bố lưu 2 lần + email theo người, cache-aside Redis, giao diện, 22 ảnh, kiểm thử).
   Biên dịch thành công, 0 lỗi, 8,6 giây (gần giới hạn 10 giây của gói miễn phí). Ghi chú: Docker tắt thì Redis lỗi
   làm trang chương trình chậm 11–20 giây (mỗi lần Get/Set chờ hết giờ) → gợi ý sau: bỏ qua Redis một lúc sau lỗi.
+- 2026-12-18 Nộp môn Dự án Công nghệ: Overleaf project mới "Bao cao Du an Cong nghe ConfHub"
+  (https://www.overleaf.com/project/6b25390e5f850f8dff0a0563, clone từ khóa luận rồi sửa): bìa "Báo cáo Dự án Công
+  nghệ"; viết Tóm tắt, Lời cảm ơn, Lời cam đoan (nháp, có ghi dùng công cụ AI), Mở đầu, Chương 1, mục 2.1–2.3, bảng
+  57 UC (3.1), sơ đồ thành phần TikZ (4.1), Kết luận; đổi "khóa luận" → "đề tài"/"báo cáo". PDF 6,6 MB (< 10 MB).
+  Biên dịch lần đầu quá 10 giây → chạy 1 lần với `\PassOptionsToPackage{draft}{graphicx}` rồi bỏ; các lần sau 4,5 giây.
+  D6 → `review`: bản nháp slide 16 trang (artifact Slides "ConfHub – Thuyết trình Dự án Công nghệ"). Chưa render được
+  `uc-tong-quat.puml` (chạy PlantUML tải về bị chặn) → báo cáo dùng bảng 57 UC thay biểu đồ tổng quát.
+- 2026-12-18 Đổi tên đề tài (PROJECT.md mục 1) + áp quy định viết KLTN của bộ môn: bìa 2 project Overleaf; caption hình
+  có dấu chấm (`textformat=period`, cả khóa luận); báo cáo môn: viết lại Tóm tắt, thêm mục 1.3 "Tác nhân và chức năng
+  chính", giải thích "tối ưu" ở 1.4, viết lại 2.1–2.3 (lý do chọn từng công nghệ so với lựa chọn khác, gộp tiểu mục
+  ngắn), "và cs." → "và cộng sự", tài liệu web có link + ngày truy cập. Slide 18 trang: tên đề tài mới, thêm "Đóng góp
+  của em" và "Kiểm thử". Còn thiếu so với quy định (chờ Huy quyết): đặc tả UC dạng bảng Actor / System, biểu đồ lớp,
+  đặc tả cột từng bảng, đoạn mã tiêu biểu + bảng ca kiểm thử ở chương 4.
+- 2026-12-18 Báo cáo môn làm đủ theo hướng dẫn KLTN + rút gọn (Huy: "chọn UC tiêu biểu, màn hình tiêu biểu"):
+  chương 3 còn 10 UC tiêu biểu (UC01, 03, 08, 05, 12–13, 14, 15, 16, 17, 19), mỗi UC bảng đặc tả 2 cột Tác nhân /
+  Hệ thống + hoạt động + tuần tự; bỏ bảng BR, API, trạng thái; thêm biểu đồ lớp tầng Domain (vẽ bằng gói pgf-umlcd
+  trong `chapters/03-lop.tex`, không qua PlantUML) và đặc tả cột 16 bảng (`03-dac-ta-bang.tex`, sinh từ
+  ModelSnapshot, script `scratch/dacn/gen_tables.py`). Chương 4 viết lại: cấu trúc thư mục, 3 đoạn mã tiêu biểu
+  (đăng ký giữ chỗ, outbox, job Hangfire), 10 hình giao diện, 12 ca kiểm thử, đóng góp. PDF 2,5 MB, 111 trang (12 trang
+  đầu đánh số La Mã). Bản khóa luận chưa đổi (chỉ bìa + caption hình).
+
