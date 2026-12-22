@@ -90,6 +90,10 @@ public sealed class ScheduleVersion : BaseEntity, IAggregateRoot
         return EffectiveStatus(Status, CreatedAt, nowUtc);
     }
 
+    /*
+        ScheduleVersion.Complete là hàm chốt kết quả khi thuật toán chạy xong.
+        Nó nhận kết quả từ job nền rồi lưu vào bản lịch, đổi bản từ Running thành Draft.
+    */
     public void Complete(IEnumerable<ScheduleItemInput> items, ScheduleScore score, int durationMs)
     {
         EnsureRunning();
