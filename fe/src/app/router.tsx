@@ -25,6 +25,7 @@ import { MySpeakingPage } from "@/features/speaking/pages/MySpeakingPage";
 import { MyAvailabilityPage } from "@/features/speaking/pages/MyAvailabilityPage";
 import { TicketTypesPage } from "@/features/ticketTypes/pages/TicketTypesPage";
 import { RegistrationsPage } from "@/features/registrations/pages/RegistrationsPage";
+import { AccountsPage } from "@/features/accounts/pages/AccountsPage";
 import { SchedulePage } from "@/features/schedule/pages/SchedulePage";
 import { HomePage } from "@/features/browse/pages/HomePage";
 import { ConferenceDetailPage } from "@/features/browse/pages/ConferenceDetailPage";
@@ -183,6 +184,23 @@ export const appRoutes: RouteObject[] = [
         ),
       },
 
+      { path: "*", element: <NotFoundPage /> },
+    ],
+  },
+
+  // Trang quản trị (cũng dùng Shell A): chỉ quản trị viên
+  {
+    path: "/admin",
+    element: (
+      <RequireAuth>
+        <RequirePermission permission={Permissions.AccountManage}>
+          <ShellA />
+        </RequirePermission>
+      </RequireAuth>
+    ),
+    children: [
+      { index: true, element: <Navigate to="accounts" replace /> },
+      { path: "accounts", element: <AccountsPage /> },
       { path: "*", element: <NotFoundPage /> },
     ],
   },

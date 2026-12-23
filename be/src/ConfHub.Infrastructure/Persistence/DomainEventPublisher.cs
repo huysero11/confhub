@@ -60,6 +60,12 @@ public sealed class DomainEventPublisher(IPublishEndpoint publishEndpoint)
                 return new SendVerificationEmailMessage(verificationRequested.User.Id);
             case PasswordResetRequested passwordResetRequested:
                 return new SendPasswordResetEmailMessage(passwordResetRequested.User.Id);
+            case AccountCreatedByAdministrator accountCreated:
+                return new SendAccountCreatedEmailMessage(accountCreated.User.Id);
+            case AccountApproved accountApproved:
+                return new SendAccountReviewResultEmailMessage(accountApproved.UserId, true, null);
+            case AccountRejected accountRejected:
+                return new SendAccountReviewResultEmailMessage(accountRejected.UserId, false, accountRejected.Reason);
             case SpeakerInvited speakerInvited:
                 return new SendSpeakerInvitationEmailMessage(speakerInvited.SessionId, speakerInvited.SpeakerId);
             case SpeakerRemoved speakerRemoved:

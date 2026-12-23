@@ -1,4 +1,4 @@
-// ShellA.tsx — khung Shell A cho các trang quản lý (/manage/*): header + sidebar + vùng nội dung.
+// ShellA.tsx — khung Shell A cho các trang quản lý (/manage/*) và quản trị (/admin/*): header + sidebar + vùng nội dung.
 // Màn rộng: sidebar cố định bên trái, thu gọn được. Màn nhỏ (< md): sidebar nằm trong Drawer,
 // mở bằng nút ở header.
 import { useState } from "react";

@@ -45,9 +45,9 @@ Dùng kịch bản này làm chuẩn khi thiết kế màn hình và viết báo
 
 **Xếp lịch.** Hết hạn đăng ký, chị Lan bấm "Chạy xếp lịch". Thuật toán chạy nền, vài giây sau trả về lưới lịch. Chị thấy con số: *"5 lượt xung đột nguyện vọng, 0 vi phạm ràng buộc, 11/12 phiên đã xếp"*. Phiên còn lại báo rõ lý do "diễn giả kín lịch". Chị kéo thả chỉnh vài chỗ — hệ thống tô đỏ ngay nếu vi phạm — rồi bấm Công bố.
 
-**Tổng hợp hậu cần.** Chị bấm "Tổng hợp nhu cầu dịch vụ". Hệ thống tính từ 287 người đã đăng ký: 234 suất mặn, 12 suất mặn không hải sản, 41 suất chay; và từ chương trình đã xếp: ngày 1 có 3 phòng chạy song song nên cần 3 máy chiếu (phòng đã có sẵn 2, chỉ thuê 1) và 6 micro. Gửi đơn cho chị Mai (nhà hàng) và anh Hùng (thiết bị). Hai người xác nhận trên hệ thống.
+**Tổng hợp hậu cần.** Chị bấm "Tổng hợp nhu cầu dịch vụ". Hệ thống tính từ 287 người đã đăng ký: 234 suất mặn, 12 suất mặn không hải sản, 41 suất chay; và từ chương trình đã xếp: ngày 1 có 3 phòng chạy song song nên cần 3 máy chiếu (đã có sẵn 2, chỉ thuê 1) và 6 micro. Gửi đơn cho chị Mai (nhà hàng) và anh Hùng (thiết bị). Hai người xác nhận trên hệ thống.
 
-**Biến động.** Ba ngày trước, một diễn giả báo ốm. Chị Lan chạy xếp lại — thuật toán giữ nguyên tối đa phần không bị ảnh hưởng, chỉ dời những phiên bắt buộc. Hệ thống tự phát hiện đơn thiết bị bị ảnh hưởng và báo anh Hùng: buổi chiều ngày 2 giảm từ 3 xuống 2 máy chiếu.
+**Biến động.** Ba ngày trước, một diễn giả báo ốm. Chị Lan chạy xếp lại — thuật toán giữ nguyên tối đa phần không bị ảnh hưởng, chỉ dời những phiên bắt buộc. Hệ thống tự phát hiện đơn thiết bị bị ảnh hưởng và báo anh Hùng: ngày 2 chỉ còn 2 phòng chạy song song nên micro giảm từ 6 xuống 4.
 
 **Ngày diễn ra, 7h.** Anh Sơn (nhân viên vận hành) mở app trên điện thoại, thấy nhiệm vụ ca sáng. Nhận thiết bị, đếm thực nhận thiếu 1 micro → ghi nhận ngay, ban tổ chức nhận cảnh báo. Lắp xong từng phòng thì bấm xác nhận bàn giao.
 
@@ -69,7 +69,7 @@ Dùng kịch bản này làm chuẩn khi thiết kế màn hình và viết báo
 
 - 7 tác nhân: **Người dùng** (chung: đăng ký, đăng nhập, hồ sơ) và 6 tác nhân kế thừa — Người tham dự 12, Ban tổ chức 20, Diễn giả 8, Nhà cung cấp 4, Nhân viên vận hành 5, Quản trị viên 5.
 - Mức ưu tiên: **P1** lõi đến công bố lịch (UC01–19) · **P2** dịch vụ + vận hành (UC20–32) · **P3** hỏi đáp + AI (UC33–40) · **P4** hỗ trợ (UC41–47) · **P5** mở rộng, cắt đầu tiên (UC48–57).
-- CSDL: 17 bảng (P1) → 24 (P2) → 28 (P3) → 31 (P4) → 37 (P5). ERD nộp môn vẽ P1–P3 = 27 bảng nghiệp vụ (bỏ OutboxMessage kỹ thuật). Nguyên tắc: chỉ tách bảng khi có quan hệ 1–N/N–N thật hoặc vòng đời riêng. Chi tiết: `docs/design/erd.md`.
+- CSDL: 17 bảng (P1) → 23 (P2) → 27 (P3) → 30 (P4) → 36 (P5). ERD vẽ P1–P3 = 26 bảng nghiệp vụ (bỏ OutboxMessage kỹ thuật). Nguyên tắc: chỉ tách bảng khi có quan hệ 1–N/N–N thật hoặc vòng đời riêng. Chi tiết: `docs/design/erd.md`.
 - Mỗi người dùng 1 vai trò; "Diễn giả" không phải vai trò mà là người được gán vào phiên (bảng SessionSpeaker; một phiên có thể nhiều diễn giả). Mỗi hội nghị 1 BTC (OwnerId). Các giới hạn chấp nhận: `erd.md` mục 10.
 - Tài liệu nộp môn Dự án công nghệ: vẽ đủ 57 UC trên biểu đồ tổng quát; đặc tả chi tiết + biểu đồ hoạt động/tuần tự cho P1–P3.
 
@@ -108,6 +108,15 @@ Dùng kịch bản này làm chuẩn khi thiết kế màn hình và viết báo
   phòng / ngày → vị trí ở đó thành chưa xếp; job mỗi phút ghi `RegistrationClosed` / `Finished`, `Finished` chỉ xem;
   một quyền `Schedule.Manage`; email qua `ScheduleChanged` → consumer phát một message cho mỗi người nhận.
 
+**Quyết định nhóm G6 — dịch vụ đi kèm (D11, Huy chốt 2026-12-22).** Đặc tả nháp, chờ duyệt: `docs/specs/g6-services.md`.
+- **Đơn đã gửi mà nhu cầu đổi:** công bố lại lịch → tự tính lại hàng thuê và báo NCC; suất ăn → BTC bấm "Tính lại".
+- **NCC từ chối được cả đơn, kèm lý do** (trạng thái `Rejected`); BTC đổi NCC của mặt hàng rồi tạo đơn mới.
+- **Giao hàng đánh dấu theo từng dòng** (`ServiceOrderLine.DeliveredAt`); giao đủ thì đơn `Delivered`.
+- **BTC nhập số dự phòng từng dòng** (`ServiceOrderLine.ExtraQuantity`); tính lại chỉ đổi phần tổng hợp.
+- **Chỉ đặt hàng sau khi công bố lịch**, kể cả suất ăn.
+- **Thiết bị có sẵn khai một con số chung cho cả hội nghị** (`ServiceItem.AvailableQuantity`), không khai theo phòng; bỏ
+  bảng `RoomEquipment`. Thuê = số cần lúc đông nhất trong ngày − có sẵn.
+
 ## 4. Phân hệ dịch vụ đi kèm
 
 ### Hai loại hàng hóa — quy tắc tính khác nhau (dễ làm sai)
@@ -121,7 +130,7 @@ Dùng kịch bản này làm chuẩn khi thiết kế màn hình và viết báo
 | Đặc thù       | Phân loại chay/mặn/dị ứng             | Lắp đặt, bàn giao, kiểm kê khi trả                                              |
 | **Cách tính** | **Phép cộng**: 287 người → 287 suất   | **Đỉnh đồng thời**: 3 phòng song song → 3 máy chiếu (KHÔNG phải 3×6 phiên = 18) |
 
-Với hàng cho thuê còn phải **trừ thiết bị sẵn có tại phòng** (khai ở UC ban tổ chức số 2) — chỉ thuê phần thiếu.
+Với hàng cho thuê còn phải **trừ số thiết bị đã có sẵn** (một con số chung cho cả hội nghị, khai ở danh mục dịch vụ — UC21) — chỉ thuê phần thiếu.
 
 ### Luồng
 Khai danh mục → thu thập nhu cầu (người tham dự + diễn giả) → tổng hợp tự động từ chương trình và số đăng ký → gửi đơn → nhà cung cấp xác nhận → vận hành (quét voucher, bàn giao thiết bị) → quyết toán.

@@ -96,10 +96,10 @@
 | Mức | Số UC | Cộng dồn | Số bảng CSDL cộng dồn |
 |---|---|---|---|
 | P1 | 19 | 19 | 17 |
-| P2 | 13 | 32 | 24 |
-| P3 | 8 | 40 | 28 |
-| P4 | 7 | 47 | 31 |
-| P5 | 10 | 57 | 37 |
+| P2 | 13 | 32 | 23 |
+| P3 | 8 | 40 | 27 |
+| P4 | 7 | 47 | 30 |
+| P5 | 10 | 57 | 36 |
 
 ## Ghi chú về UC dạng "Quản lý X"
 UC03, UC04, UC05, UC08, UC09, UC20, UC21, UC41, UC45, UC52 là **UC gộp CRUD**: một mục tiêu "duy trì dữ liệu X", gồm các luồng con Thêm / Sửa / Xóa / Xem. Tên UC chỉ nêu đối tượng; thuộc tính (sức chứa, thiết bị sẵn có, thời lượng…) ghi trong đặc tả UC. Không tách Thêm/Sửa/Xóa thành UC riêng.

@@ -23,9 +23,9 @@
 | Máy chiếu | Rental | 500.000 | 1 | anh Hùng (thiết bị) |
 | Micro không dây | Rental | 100.000 | 2 | anh Hùng |
 
-**B4. Lan khai phòng và thiết bị sẵn có** — UC04
+**B4. Lan khai phòng và số thiết bị đã có sẵn** — UC04, UC21
 - ✎ `Room`: P101 (100 chỗ) · P102 (60) · P103 (40)
-- ✎ `RoomEquipment`: P101 có 1 máy chiếu · P102 có 1 máy chiếu · P103 không có gì
+- ✎ `ServiceItem`.AvailableQuantity: Máy chiếu = 2 (P101, P102 đã có) · Micro = 0
 
 **B5. Lan khai khung nghỉ** — UC03
 - ✎ `BreakSlot`: Ngày 1 "Nghỉ trưa" 11:30–13:00 → Suất ăn trưa, IsOptional = false (gồm trong vé) · Ngày 1 "Tea break" 15:00–15:15 → Trà bánh, IsOptional = true (ai muốn thì chọn)
@@ -78,7 +78,7 @@
 **B15. Lan bấm "Tổng hợp nhu cầu", gửi đơn** — UC25, UC26
 - **Suất ăn** (hàng tiêu hao = phép cộng): 👁 `Voucher` của khung Nghỉ trưa N1 + `Registration` (DietType, AllergyFlags) → 234 mặn · 12 mặn không hải sản · 41 chay
 - **Thiết bị** (hàng thuê = đỉnh đồng thời): 👁 `ScheduleItem` → ngày 1 có tối đa **3 phòng chạy song song**
-  - Máy chiếu: 3 phòng × 1 − sẵn có 2 (`RoomEquipment`) = **thuê 1**
+  - Máy chiếu: 3 phòng × 1 − sẵn có 2 (`AvailableQuantity`) = **thuê 1**
   - Micro: 3 phòng × 2 − 0 = **thuê 6**
   - Loa: +1 từ yêu cầu đã duyệt
 - ✎ `ServiceOrder` ×2 (tách theo `ServiceItem.SupplierId`): đơn chị Mai, đơn anh Hùng — Status = `Sent`
@@ -92,8 +92,8 @@
 **B17. Ba ngày trước, một diễn giả báo ốm; Lan chạy xếp lại** — UC19
 - ✎ `ScheduleVersion` v2 (BaseVersionId = v1, phạt xáo trộn) · ✎ `ScheduleItem` ×12 của v2
 - Công bố v2: v2 → `Published`, v1 → `Superseded`. Số phiên bị dời = so ScheduleItem v2 với v1
-- Tổng hợp lại: ngày 2 chỉ còn 2 phòng song song → ✎ `ServiceOrderLine` máy chiếu N2: Quantity 3 → 2, **PreviousQuantity = 3** · ✎ `ServiceOrder` (Hùng) NeedsReview = true
-- ✎ `OutboxMessage` (ScheduleChanged) → email anh Hùng "Ngày 2 giảm 3 → 2 máy chiếu"
+- Tổng hợp lại: ngày 2 chỉ còn 2 phòng song song → ✎ `ServiceOrderLine` micro N2: Quantity 6 → 4, **PreviousQuantity = 6** (máy chiếu N2: 1 → 0) · ✎ `ServiceOrder` (Hùng) NeedsReview = true
+- ✎ `OutboxMessage` (ScheduleChanged) → email anh Hùng "Micro ngày 2: 6 → 4"
 
 ## Giai đoạn 6 — Ngày diễn ra
 
@@ -131,7 +131,7 @@
 | Role | B1 (phân quyền mọi bước) | TicketType | B8 |
 | Conference, ConferenceDay | B2 | Registration | B9, B10, B18, B20 |
 | ServiceItem | B3, B15 | SessionInterest | B9, B11, B13 |
-| Room, RoomEquipment | B4, B15 | SessionCheckIn | B19 |
+| Room | B4 | SessionCheckIn | B19 |
 | BreakSlot | B5, B11 | SessionEquipmentRequest | B14 |
 | Track, Session | B6 | Voucher | B10, B15, B20 |
 | SessionSpeaker | B6, B7, B11, B21 | ServiceOrder, ServiceOrderLine | B15–B17 |

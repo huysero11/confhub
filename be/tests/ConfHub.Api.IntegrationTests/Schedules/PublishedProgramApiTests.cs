@@ -129,10 +129,17 @@ public sealed class PublishedProgramApiTests : IDisposable
         Assert.False(agenda.GetProperty("isScheduled").GetBoolean());
         Assert.False(agenda.GetProperty("canEditInterests").GetBoolean());
         Assert.Empty(agenda.GetProperty("days").EnumerateArray());
-        var unscheduled = agenda.GetProperty("unscheduled");
-        Assert.Equal(setup.SessionA, unscheduled[0].GetProperty("sessionId").GetGuid());
-        Assert.Equal(setup.SessionC, unscheduled[1].GetProperty("sessionId").GetGuid());
-        Assert.Equal(45, unscheduled[1].GetProperty("durationMinutes").GetInt32());
+
+        // Đồng hồ của test đứng yên nên các phiên cùng CreatedAt, thứ tự trả về không cố định → tra theo Id.
+        var durations = new Dictionary<Guid, int>();
+        foreach (var item in agenda.GetProperty("unscheduled").EnumerateArray())
+        {
+            durations.Add(item.GetProperty("sessionId").GetGuid(), item.GetProperty("durationMinutes").GetInt32());
+        }
+
+        Assert.Equal(2, durations.Count);
+        Assert.Equal(60, durations[setup.SessionA]);
+        Assert.Equal(45, durations[setup.SessionC]);
         await AssertProblemAsync(
             await UpdateInterestsAsync(setup, setup.Attendee.Token, setup.SessionA),
             HttpStatusCode.UnprocessableEntity,
