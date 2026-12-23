@@ -156,8 +156,8 @@ public class GreedySchedulerTests
             slotMinutes: 60);
         var schedulingResult = new GreedyScheduler(problem, ObjectiveWeights.Default).Run();
         var unplacedSession = Assert.Single(schedulingResult.UnplacedSessions);
-        Assert.Single(unplacedSession.BlockedSlotCounts);
-        Assert.Equal(2, unplacedSession.BlockedSlotCounts[ConstraintCode.H5]);
+        Assert.Single(unplacedSession.BlockedSlotCountByCode);
+        Assert.Equal(2, unplacedSession.BlockedSlotCountByCode[ConstraintCode.H5]);
         Assert.Equal("Phiên 1 không có mốc bắt đầu hợp lệ (H5).", unplacedSession.Reason);
         AssertCompleteAndValid(problem, schedulingResult);
     }
@@ -173,8 +173,8 @@ public class GreedySchedulerTests
             slotMinutes: 60);
         var schedulingResult = new GreedyScheduler(problem, ObjectiveWeights.Default).Run();
         var unplacedSession = Assert.Single(schedulingResult.UnplacedSessions);
-        Assert.Single(unplacedSession.BlockedSlotCounts);
-        Assert.Equal(2, unplacedSession.BlockedSlotCounts[ConstraintCode.H4]);
+        Assert.Single(unplacedSession.BlockedSlotCountByCode);
+        Assert.Equal(2, unplacedSession.BlockedSlotCountByCode[ConstraintCode.H4]);
         Assert.Contains("phòng không đủ sức chứa (H4) ở 2 mốc", unplacedSession.Reason);
         AssertCompleteAndValid(problem, schedulingResult);
     }
@@ -192,8 +192,8 @@ public class GreedySchedulerTests
         var schedulingResult = new GreedyScheduler(problem, ObjectiveWeights.Default).Run();
         var unplacedSession = Assert.Single(schedulingResult.UnplacedSessions);
         Assert.Equal(2, unplacedSession.SessionId);
-        Assert.Single(unplacedSession.BlockedSlotCounts);
-        Assert.Equal(1, unplacedSession.BlockedSlotCounts[ConstraintCode.H1]);
+        Assert.Single(unplacedSession.BlockedSlotCountByCode);
+        Assert.Equal(1, unplacedSession.BlockedSlotCountByCode[ConstraintCode.H1]);
         AssertCompleteAndValid(problem, schedulingResult);
     }
 
@@ -208,8 +208,8 @@ public class GreedySchedulerTests
             slotMinutes: 60);
         var schedulingResult = new GreedyScheduler(problem, ObjectiveWeights.Default).Run();
         var unplacedSession = Assert.Single(schedulingResult.UnplacedSessions);
-        Assert.Single(unplacedSession.BlockedSlotCounts);
-        Assert.Equal(1, unplacedSession.BlockedSlotCounts[ConstraintCode.H2]);
+        Assert.Single(unplacedSession.BlockedSlotCountByCode);
+        Assert.Equal(1, unplacedSession.BlockedSlotCountByCode[ConstraintCode.H2]);
         AssertCompleteAndValid(problem, schedulingResult);
     }
 
@@ -226,7 +226,7 @@ public class GreedySchedulerTests
         var schedulingResult = new GreedyScheduler(problem, ObjectiveWeights.Default).Run([1, 2, 3]);
         var unplacedSession = Assert.Single(schedulingResult.UnplacedSessions);
         Assert.Equal(3, unplacedSession.SessionId);
-        Assert.Equal(1, unplacedSession.BlockedSlotCounts[ConstraintCode.H2]);
+        Assert.Equal(1, unplacedSession.BlockedSlotCountByCode[ConstraintCode.H2]);
         AssertCompleteAndValid(problem, schedulingResult);
     }
 
@@ -333,7 +333,7 @@ public class GreedySchedulerTests
         foreach (var unplacedSession in schedulingResult.UnplacedSessions)
         {
             Assert.True(accountedSessionIds.Add(unplacedSession.SessionId));
-            Assert.NotEmpty(unplacedSession.BlockedSlotCounts);
+            Assert.NotEmpty(unplacedSession.BlockedSlotCountByCode);
             Assert.False(string.IsNullOrWhiteSpace(unplacedSession.Reason));
         }
 

@@ -1,6 +1,6 @@
 // UserMenu.tsx — component menu người dùng ở header của Shell A và Shell B.
 // Hiện tên, email, vai trò, mục "Đăng ký của tôi", "Lời mời trình bày" (mọi người — diễn giả không phải vai trò),
-// "Trang quản lý" (khi có quyền quản lý hội nghị) và đăng xuất.
+// "Trang quản lý" (khi có quyền quản lý hội nghị), "Quản trị" (khi có quyền quản lý tài khoản) và đăng xuất.
 import { Avatar, Button, Dropdown, Space, Typography, theme, type MenuProps } from "antd";
 import { UserOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
@@ -49,6 +49,15 @@ export function UserMenu() {
       key: "manage",
       label: t("auth.userMenu.manage"),
       onClick: () => void navigate("/manage/conferences"),
+    });
+  }
+
+  // Lối vào trang quản trị cho quản trị viên
+  if (hasPermission(session.user, Permissions.AccountManage)) {
+    items.push({
+      key: "admin",
+      label: t("auth.userMenu.admin"),
+      onClick: () => void navigate("/admin/accounts"),
     });
   }
 

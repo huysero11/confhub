@@ -17,4 +17,7 @@ public static class AccountErrorCodes
     public const string AccountPending = "AccountPending";
     public const string AccountLocked = "AccountLocked";
     public const string SessionExpired = "SessionExpired";
+
+    // Quản trị viên quản lý tài khoản (T6.1)
+    public const string CannotLockSelf = "CannotLockSelf";
 }

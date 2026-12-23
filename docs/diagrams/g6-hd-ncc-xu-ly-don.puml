@@ -1,0 +1,33 @@
+@startuml g6-hd-ncc-xu-ly-don
+' Biểu đồ hoạt động UC27, UC28: nhà cung cấp xử lý và giao hàng
+' Đặc tả: docs/specs/g6-services.md mục 10, BR107–BR109
+!include _style.iuml
+|Nhà cung cấp|
+start
+:Mở đơn từ email hoặc trang Đơn hàng;
+if (Nhận đơn / nhận thay đổi?) then (từ chối)
+  :Nhập lý do;
+  |Hệ thống|
+  :Đơn → **Rejected**, email ban tổ chức;
+  |Ban tổ chức|
+  :Đổi nhà cung cấp, tạo đơn mới (UC26);
+  stop
+else (nhận)
+endif
+|Hệ thống|
+if (Số lượng vừa đổi sau khi mở đơn? (BR108)) then (có)
+  :Báo ConcurrencyConflict,
+  tải lại đơn để xem số mới;
+  stop
+else (không)
+endif
+:Đơn → **Confirmed**, tắt NeedsReview;
+repeat
+  |Nhà cung cấp|
+  :Giao hàng, đánh dấu một dòng "Đã giao";
+  |Hệ thống|
+  :Ghi DeliveredAt (BR109);
+repeat while (Còn dòng chưa giao?) is (còn) not (hết)
+:Đơn → **Delivered**;
+stop
+@enduml

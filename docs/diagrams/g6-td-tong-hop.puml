@@ -1,0 +1,41 @@
+@startuml g6-td-tong-hop
+' Biểu đồ tuần tự UC25, UC26: tính nhu cầu, tạo đơn theo nhà cung cấp
+' Đặc tả: docs/specs/g6-services.md mục 9, BR99–BR103
+!include _style.iuml
+autonumber
+
+actor "Ban tổ chức" as U
+participant "Giao diện" as FE
+participant "API" as API
+participant "Handler" as H
+participant "Bộ tính nhu cầu" as C
+database "SQL Server" as DB
+
+U -> FE : Bấm "Tạo / tính lại đơn"
+FE -> API : POST .../service-orders/sync
+note right of API : [MustHavePermission(Service.Manage)]
+API -> H : SyncServiceOrdersCommand
+H -> DB : Hội nghị của người gọi? Đã công bố lịch?
+alt chưa công bố
+  API --> FE : 422 ScheduleNotPublished
+else đã công bố
+  H -> DB : Bản lịch Published, danh mục,\nvoucher của đăng ký Approved, yêu cầu đã duyệt
+  H -> C : Tính nhu cầu
+  C -> C : Tiêu hao: đếm theo khung, chế độ ăn, dị ứng
+  C -> C : Cho thuê: đỉnh đồng thời − có sẵn\nvd max(0, 3 × 1 − 2) = 1
+  C --> H : Các dòng nhu cầu
+  H -> DB : Các đơn còn hiệu lực
+  loop mỗi nhà cung cấp có nhu cầu hoặc đang có đơn
+    alt chưa có đơn
+      H -> H : Tạo đơn Draft
+    else đang Draft
+      H -> H : Cập nhật số tổng hợp, giữ số dự phòng
+    else Sent / Confirmed
+      H -> H : Ghi PreviousQuantity, bật NeedsReview (BR110)
+    end
+  end
+  H -> DB : Lưu + message email của đơn bị đổi (outbox)
+  API --> FE : 200 danh sách đơn
+  FE --> U : Hiện các đơn
+end
+@enduml

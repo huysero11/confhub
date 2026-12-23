@@ -31,7 +31,7 @@ public sealed class RoleConfiguration : IEntityTypeConfiguration<Role>
             SeedRole("0199e0a0-0000-7000-8000-000000000005", RoleCodes.Admin, "Quản trị viên"));
     }
 
-    // Helper của Configure (cùng lớp): Tạo dữ liệu seed, cấp quyền G3, G4, G5 cho Organizer.
+    // Helper của Configure (cùng lớp): Tạo dữ liệu seed, cấp quyền G3, G4, G5 cho Organizer và quyền G6 cho Admin.
     private static object SeedRole(string id, string code, string name)
     {
         var permissions = new List<string>();
@@ -44,6 +44,10 @@ public sealed class RoleConfiguration : IEntityTypeConfiguration<Role>
             permissions.Add(Permissions.TicketManage);
             permissions.Add(Permissions.RegistrationManage);
             permissions.Add(Permissions.ScheduleManage);
+        }
+        else if (code == RoleCodes.Admin)
+        {
+            permissions.Add(Permissions.AccountManage);
         }
 
         return new

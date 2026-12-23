@@ -9,7 +9,7 @@ export const roleLandingPaths: Record<RoleCode, string> = {
   Organizer: "/manage/conferences",
   Supplier: "/",
   Staff: "/",
-  Admin: "/",
+  Admin: "/admin/accounts",
 };
 
 // ---------------- CHỌN ĐƯỜNG DẪN SAU ĐĂNG NHẬP ----------------

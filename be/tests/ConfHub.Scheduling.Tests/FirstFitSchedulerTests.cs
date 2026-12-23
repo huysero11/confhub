@@ -57,9 +57,9 @@ public class FirstFitSchedulerTests
             slotMinutes: 60);
         var schedulingResult = new FirstFitScheduler(problem).Run();
         Assert.Equal(3, schedulingResult.UnplacedSessions.Count);
-        Assert.Equal(1, schedulingResult.UnplacedSessions[0].BlockedSlotCounts[ConstraintCode.H5]);
-        Assert.Equal(1, schedulingResult.UnplacedSessions[1].BlockedSlotCounts[ConstraintCode.H4]);
-        Assert.Equal(1, schedulingResult.UnplacedSessions[2].BlockedSlotCounts[ConstraintCode.H1]);
+        Assert.Equal(1, schedulingResult.UnplacedSessions[0].BlockedSlotCountByCode[ConstraintCode.H5]);
+        Assert.Equal(1, schedulingResult.UnplacedSessions[1].BlockedSlotCountByCode[ConstraintCode.H4]);
+        Assert.Equal(1, schedulingResult.UnplacedSessions[2].BlockedSlotCountByCode[ConstraintCode.H1]);
         AssertCompleteAndValid(problem, schedulingResult);
     }
 
@@ -75,7 +75,7 @@ public class FirstFitSchedulerTests
         var schedulingResult = new FirstFitScheduler(problem).Run();
         var unplacedSession = Assert.Single(schedulingResult.UnplacedSessions);
         Assert.Equal(2, unplacedSession.SessionId);
-        Assert.Equal(1, unplacedSession.BlockedSlotCounts[ConstraintCode.H2]);
+        Assert.Equal(1, unplacedSession.BlockedSlotCountByCode[ConstraintCode.H2]);
         AssertCompleteAndValid(problem, schedulingResult);
     }
 
@@ -131,7 +131,7 @@ public class FirstFitSchedulerTests
         foreach (var unplacedSession in schedulingResult.UnplacedSessions)
         {
             Assert.True(accountedSessionIds.Add(unplacedSession.SessionId));
-            Assert.NotEmpty(unplacedSession.BlockedSlotCounts);
+            Assert.NotEmpty(unplacedSession.BlockedSlotCountByCode);
             Assert.False(string.IsNullOrWhiteSpace(unplacedSession.Reason));
         }
 

@@ -87,7 +87,7 @@ public class InterestBlindSchedulerTests
         foreach (var unplacedSession in schedulingResult.UnplacedSessions)
         {
             Assert.True(accountedSessionIds.Add(unplacedSession.SessionId));
-            Assert.NotEmpty(unplacedSession.BlockedSlotCounts);
+            Assert.NotEmpty(unplacedSession.BlockedSlotCountByCode);
             Assert.False(string.IsNullOrWhiteSpace(unplacedSession.Reason));
         }
 

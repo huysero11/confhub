@@ -1,20 +1,15 @@
 namespace ConfHub.Scheduling.Rooms;
 
-// Giải bài toán phân công chữ nhật bằng thế vị và đường tăng, O(số hàng² × số cột).
-// GroupRoomAssigner dùng hàng cho phiên, cột cho phòng; chỉ số trả về bắt đầu từ 0.
 public static class HungarianAlgorithm
 {
     // Chi phí thực tế tối đa cỡ 10^7 sau khi nhân 1000; 10^9 đủ lớn để đánh dấu ô không khả thi.
-    // Chừa khoảng an toàn trong long khi cộng dồn thế vị qua nhiều hàng.
+    // Chừa khoảng an toàn trong long khi cộng dồn extra qua nhiều hàng.
     public const long Infeasible = 1_000_000_000L;
 
     // ---------- GIẢI BÀI TOÁN PHÂN CÔNG ----------
-    // Tìm cách gán phòng có tổng chi phí nhỏ nhất.
-    /*
-        đang xét hàng i, ví dụ chọn cột j1 mà có thằng lấy rồi,
-            thì coi như lấy j1 và sẽ chuyển cái thằng lấy j1 lúc trước sang cột j2,
-            mà nếu j2 lại được lấy rồi thì cứ thế chuyển tiếp đến khi nhận được cái chưa ai lấy
-    */
+    // Thêm từng hàng một. Với hàng mới x, tìm "chuỗi dời chỗ" rẻ nhất:
+    // x vào cột j1; nếu j1 có chủ y1 thì y1 dời sang j2; nếu j2 có chủ y2 thì y2 dời sang j3; ...
+    // đến khi gặp một cột còn trống thì dừng.
     public static int[] Solve(long[][] costs)
     {
         ArgumentNullException.ThrowIfNull(costs);
@@ -28,89 +23,96 @@ public static class HungarianAlgorithm
         }
 
         var m = costs[0].Length;
-        var u = new long[n + 1];
-        var v = new long[m + 1];
 
-        var p = new int[m + 1]; // p[j] là phiên đang dùng phòng j
-        var way = new int[m + 1]; // lưu cột trước đó để truy vết trong đường tăng
+        var owner = new int[m]; // owner[j] = hàng đang giữ cột j, -1 nếu cột trống
+        Array.Fill(owner, -1);
 
-        for (var i = 1; i <= n; i++)
+        var assigned = new int[n]; // assigned[i] = cột hàng i đang giữ (kết quả)
+
+        // extra[j] = phần tổng chi phí tăng thêm của chuỗi rẻ nhất
+        //            mà đầu chuỗi đang ở cột j
+        var extra = new long[m];
+
+        // previous[j] = cột đứng trước j trong chuỗi đó; -1 nghĩa là hàng mới x vào thẳng j
+        var previous = new int[m];
+
+        for (var x = 0; x < n; x++)
         {
-            var j0 = 0; // cột hiện tại
-            p[j0] = i;
+            // Chuỗi 1 bước: x vào thẳng cột j (chưa tính việc đuổi chủ cũ của j)
+            for (var j = 0; j < m; j++)
+            {
+                extra[j] = costs[x][j];
+                previous[j] = -1;
+            }
 
-            var minv = new long[m + 1]; // minv[j] là chi phí tốt nhất để tới cột j
-            Array.Fill(minv, long.MaxValue);
-
-            var used = new bool[m + 1];
+            // Nối dài: chủ y của cột j dời sang cột k thì tổng đổi costs[y][k] - costs[y][j]
+            bool changed;
             do
             {
-                used[j0] = true;
-                var i0 = p[j0]; // hàng được gán của cột j0
-                var delta = long.MaxValue; // min(minv[j])
-                var j1 = 0; // cột tốt nhất để j0 nhảy đến
+                changed = false;
 
-                for (var j = 1; j <= m; j++)
+                for (var j = 0; j < m; j++)
                 {
-                    if (used[j])
+                    var y = owner[j];
+
+                    if (y == -1)
                     {
-                        continue;
+                        continue; // cột trống: chuỗi dừng ở đây, không nối dài
                     }
 
-                    var cur = costs[i0 - 1][j - 1] - u[i0] - v[j];
-
-                    if (cur < minv[j])
+                    for (var k = 0; k < m; k++)
                     {
-                        minv[j] = cur;
-                        way[j] = j0;
-                    }
+                        if (k == j)
+                        {
+                            continue;
+                        }
 
-                    if (minv[j] < delta)
-                    {
-                        delta = minv[j];
-                        j1 = j;
+                        var candidate = extra[j] + costs[y][k] - costs[y][j];
+
+                        if (candidate < extra[k])
+                        {
+                            extra[k] = candidate;
+                            previous[k] = j;
+                            changed = true;
+                        }
                     }
                 }
+            }
+            while (changed);
 
-                // cập nhật thế vị
-                for (var j = 0; j <= m; j++)
+            // Chọn cột trống có extra nhỏ nhất làm điểm cuối của chuỗi
+            var end = -1;
+            for (var j = 0; j < m; j++)
+            {
+                if (owner[j] == -1 && (end == -1 || extra[j] < extra[end]))
                 {
-                    if (used[j])
-                    {
-                        u[p[j]] += delta;
-                        v[j] -= delta;
-                    }
-                    else
-                    {
-                        minv[j] -= delta;
-                    }
+                    end = j;
+                }
+            }
+
+            // Đi ngược chuỗi từ điểm cuối: mỗi cột nhận chủ của cột đứng trước nó
+            var current = end;
+            while (current != -1)
+            {
+                var before = previous[current];
+
+                if (before == -1)
+                {
+                    owner[current] = x; // đầu chuỗi: hàng mới x vào
+                    assigned[x] = current;
+                }
+                else
+                {
+                    var movedRow = owner[before]; // chủ của cột trước dời sang current
+                    owner[current] = movedRow;
+                    assigned[movedRow] = current;
                 }
 
-                // đi tới cột tốt nhất
-                j0 = j1;
-            }
-            while (p[j0] != 0); // khi cột j0 đã được gán cho hàng nào đó thì vẫn lặp
-
-            // lật ngược đường tăng, đổi phòng
-            do
-            {
-                p[j0] = p[way[j0]];
-                j0 = way[j0];
-            }
-            while (j0 != 0);
-        }
-
-        // Đổi p[cột] = hàng sang res[hàng] = cột
-        var res = new int[n];
-        for (var j = 1; j <= m; j++)
-        {
-            if (p[j] != 0)
-            {
-                res[p[j] - 1] = j - 1;
+                current = before;
             }
         }
 
-        return res; // res[i] = j là phiên i dùng phòng j (i và j chưa phải id)
+        return assigned; // assigned[i] = j là phiên i dùng phòng j (i và j chưa phải id)
     }
 
     // ---------- KIỂM TRA MA TRẬN ----------

@@ -32,6 +32,8 @@ public sealed class SchedulingModel
     public IReadOnlyList<InterestEntry> InterestEntries { get; private set; } = [];
 
     // ---------- DỰNG BÀI TOÁN (BR63) ----------
+    // Đổi SchedulingInput (Guid, TimeOnly) sang bài toán của thư viện (số nguyên, phút) và ghi lại bảng
+    // ánh xạ để đổi ngược. Bảng so sánh từng trường hệ thống / thư viện: docs/design/scheduling-model.md
     public static SchedulingModel Build(SchedulingInput input)
     {
         var model = new SchedulingModel();
@@ -233,7 +235,7 @@ public sealed class SchedulingModel
             string? reason = null;
             if (unplacedBySession.TryGetValue(sessionNumber, out var unplacedSession))
             {
-                reason = UnplacedReasons.FromBlockedSlotCounts(unplacedSession.BlockedSlotCounts);
+                reason = UnplacedReasons.FromBlockedSlotCountByCode(unplacedSession.BlockedSlotCountByCode);
             }
 
             items.Add(new ScheduleItemInput(sessionId, null, null, null, reason));

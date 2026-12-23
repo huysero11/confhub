@@ -3,19 +3,22 @@ using ConfHub.Scheduling.Constraints;
 namespace ConfHub.Scheduling.Solution;
 
 /*
-blockedSlotCounts = map lưu {mã ràng buộc, số mốc bị chặn bởi mã này}
+blockedSlotCountByCode = map lưu {mã ràng buộc, số mốc bị chặn bởi mã này}
 */
 public sealed record UnplacedSession(
     int SessionId,
-    IReadOnlyDictionary<ConstraintCode, int> BlockedSlotCounts,
+    IReadOnlyDictionary<ConstraintCode, int> BlockedSlotCountByCode,
     string Reason)
 {
-    // Tạo lý do tiếng Việt cho phiên bị bỏ lại.
-    public static UnplacedSession Create(int sessionId, IReadOnlyDictionary<ConstraintCode, int> blockedSlotCounts)
+    /*
+        Dictionary<ConstraintCode, int>, nghĩa là mã ràng buộc → số mốc bị mã đó chặn
+        Ví dụ {H5: 4, H1: 2} đọc là "4 mốc bị H5 chặn, 2 mốc bị H1 chặn".
+    */
+    public static UnplacedSession Create(int sessionId, IReadOnlyDictionary<ConstraintCode, int> blockedSlotCountByCode)
     {
-        ArgumentNullException.ThrowIfNull(blockedSlotCounts);
+        ArgumentNullException.ThrowIfNull(blockedSlotCountByCode);
 
-        var counts = new Dictionary<ConstraintCode, int>(blockedSlotCounts); // copy từ dictionary gốc
+        var counts = new Dictionary<ConstraintCode, int>(blockedSlotCountByCode); // copy từ dictionary gốc
         if (counts.Count == 1 && counts.ContainsKey(ConstraintCode.H5))
         {
             return new UnplacedSession(sessionId, counts, $"Phiên {sessionId} không có mốc bắt đầu hợp lệ (H5).");

@@ -92,7 +92,7 @@ namespace ConfHub.Infrastructure.Persistence.Migrations
                             Code = "Admin",
                             CreatedAt = new DateTime(2026, 9, 29, 0, 0, 0, 0, DateTimeKind.Utc),
                             Name = "Quản trị viên",
-                            Permissions = "[]"
+                            Permissions = "[\"Account.Manage\"]"
                         });
                 });
 

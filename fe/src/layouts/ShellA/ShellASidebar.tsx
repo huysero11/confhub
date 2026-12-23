@@ -1,4 +1,5 @@
 // ShellASidebar.tsx — menu trái của trang quản lý, đổi theo route đang mở.
+// Trang quản trị (/admin/*): mục "Tài khoản" kèm số chờ duyệt.
 // Ngoài hội nghị: mục "Hội nghị". Trong /manage/conferences/:conferenceId: nút về danh sách,
 // tên + trạng thái hội nghị, rồi các mục của hội nghị (ẩn mục người dùng không có quyền).
 import { Badge, Flex, Menu, Typography, theme, type MenuProps } from "antd";
@@ -13,9 +14,12 @@ import {
   TagsOutlined,
   TeamOutlined,
   UnorderedListOutlined,
+  UserSwitchOutlined,
 } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 import { useLocation, useMatch, useNavigate } from "react-router";
+import { useAccounts } from "@/features/accounts/hooks/useAccounts";
+import { defaultAccountFilters } from "@/features/accounts/queryKeys";
 import { useAuthSession } from "@/features/auth/hooks/useAuthSession";
 import { hasPermission, Permissions } from "@/features/auth/permissions";
 import { ConferenceStatusTag } from "@/features/conferences/components/ConferenceStatusTag";
@@ -32,6 +36,7 @@ type ShellASidebarProps = {
 };
 
 const conferencesPath = "/manage/conferences";
+const accountsPath = "/admin/accounts";
 
 export function ShellASidebar({ isCollapsed = false, onNavigate }: ShellASidebarProps) {
   const { t } = useTranslation();
@@ -46,6 +51,11 @@ export function ShellASidebar({ isCollapsed = false, onNavigate }: ShellASidebar
   function openPath(path: string) {
     void navigate(path);
     onNavigate?.();
+  }
+
+  // Trang quản trị
+  if (location.pathname.startsWith("/admin")) {
+    return <AdminMenu onOpenPath={openPath} />;
   }
 
   // Ngoài hội nghị
@@ -72,6 +82,43 @@ export function ShellASidebar({ isCollapsed = false, onNavigate }: ShellASidebar
       selectedPath={location.pathname}
       isCollapsed={isCollapsed}
       onOpenPath={openPath}
+    />
+  );
+}
+
+// ---------- MENU QUẢN TRỊ ----------
+
+type AdminMenuProps = {
+  onOpenPath: (path: string) => void;
+};
+
+// Tách component riêng để chỉ tải số chờ duyệt khi đang ở trang quản trị.
+function AdminMenu({ onOpenPath }: AdminMenuProps) {
+  const { t } = useTranslation();
+  // Dùng chung lần tải với tab Chờ duyệt của màn Tài khoản.
+  const pendingCount = useAccounts(defaultAccountFilters).data?.pendingCount ?? 0;
+
+  const items: MenuProps["items"] = [
+    {
+      key: accountsPath,
+      icon: <UserSwitchOutlined />,
+      label: (
+        <Flex justify="space-between" align="center" gap="small">
+          {t("shellA.accounts")}
+          <Badge count={pendingCount} />
+        </Flex>
+      ),
+    },
+  ];
+
+  return (
+    <Menu
+      mode="inline"
+      aria-label={t("shellA.menuLabel")}
+      items={items}
+      selectedKeys={[accountsPath]}
+      onClick={({ key }) => onOpenPath(key)}
+      style={{ borderInlineEnd: "none" }}
     />
   );
 }

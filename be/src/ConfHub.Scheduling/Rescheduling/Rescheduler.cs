@@ -42,6 +42,17 @@ public sealed class Rescheduler
         var keptSchedule = new Schedule();
         var displacedSessions = new List<DisplacedSession>();
         var activeLockedSessionIds = new HashSet<int>();
+
+        /*
+        VD: Lịch gốc đã công bố: A, B, C, D, trong đó C đang ghim. Bài toán mới: mất phòng P102, nơi D đang ở.
+            keptSchedule = rỗng
+            Lượt 1 (phiên ghim): C → phòng cũ còn, CheckPlacement không vi phạm → Place(C)
+            Lượt 2 (phiên thường), theo thứ tự nhập:
+            A → hợp lệ → Place(A)
+            B → hợp lệ → Place(B)
+            D → phòng P102 không còn trong bài toán → H4 → ghi vào displacedSessions, KHÔNG Place
+            Kết quả: keptSchedule = {A, B, C}, displacedSessions = {D}, activeLockedSessionIds = {C}
+        */
         KeepValidSessions(baseSchedule, lockedSessionIds, true, keptSchedule, displacedSessions, activeLockedSessionIds);
         KeepValidSessions(baseSchedule, lockedSessionIds, false, keptSchedule, displacedSessions, activeLockedSessionIds);
 

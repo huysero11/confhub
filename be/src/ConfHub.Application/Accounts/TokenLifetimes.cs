@@ -10,6 +10,9 @@ public static class TokenLifetimes
     public static readonly TimeSpan VerifyEmail = TimeSpan.FromHours(24);
     public static readonly TimeSpan ResetPassword = TimeSpan.FromMinutes(30);
 
+    // Link đặt mật khẩu lần đầu của tài khoản do quản trị viên tạo (BR88).
+    public static readonly TimeSpan SetFirstPassword = TimeSpan.FromHours(24);
+
     // Refresh token (giữ phiên đăng nhập). Hạn của access token nằm ở cấu hình Jwt:AccessTokenMinutes.
     public static readonly TimeSpan Refresh = TimeSpan.FromDays(7);
 
