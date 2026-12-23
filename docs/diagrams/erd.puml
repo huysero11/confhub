@@ -1,5 +1,5 @@
 @startuml erd
-' ERD nghiệp vụ P1–P3 (27 bảng). Nguồn: docs/design/erd.md
+' ERD nghiệp vụ P1–P3 (26 bảng, D11 bỏ RoomEquipment). Nguồn: docs/design/erd.md
 ' Bảng kỹ thuật Outbox/Inbox của MassTransit không vẽ.
 ' Mọi bảng có Id (PK, Guid) + CreatedAt; bảng nối N–N dùng khóa ghép.
 
@@ -86,20 +86,16 @@ package "Hội nghị, phòng, dịch vụ" {
     * Name : nvarchar
     * Capacity : int
   }
-  entity RoomEquipment {
-    * RoomId : uniqueidentifier <<PK, FK>>
-    * ServiceItemId : uniqueidentifier <<PK, FK>>
-    --
-    * Quantity : int
-  }
   entity ServiceItem {
     * Id : uniqueidentifier <<PK>>
     --
     * ConferenceId : uniqueidentifier <<FK>>
-    * Name : nvarchar
+    * Name_Vi : nvarchar
+    * Name_En : nvarchar
     * Kind : nvarchar
     * UnitPrice : decimal
     QtyPerActiveRoom : int
+    AvailableQuantity : int
     * SupplierId : uniqueidentifier <<FK>>
   }
 }
@@ -111,7 +107,7 @@ package "Phiên, diễn giả" {
     --
     * ConferenceId : uniqueidentifier <<FK>>
     * Name_Vi : nvarchar
-    Name_En : nvarchar
+    * Name_En : nvarchar
   }
   entity Session {
     * Id : uniqueidentifier <<PK>>
@@ -119,15 +115,16 @@ package "Phiên, diễn giả" {
     * ConferenceId : uniqueidentifier <<FK>>
     TrackId : uniqueidentifier <<FK>>
     * Title_Vi : nvarchar
-    Title_En : nvarchar
+    * Title_En : nvarchar
     Abstract_Vi, Abstract_En : nvarchar
     * DurationMinutes : int
     ExpectedSize : int
   }
   entity SessionSpeaker {
-    * SessionId : uniqueidentifier <<PK, FK>>
-    * SpeakerId : uniqueidentifier <<PK, FK>>
+    * Id : uniqueidentifier <<PK>>
     --
+    * SessionId : uniqueidentifier <<FK>>
+    * SpeakerId : uniqueidentifier <<FK>>
     * InvitationStatus : nvarchar
     SlideKey : nvarchar
     SlideSummary : nvarchar
@@ -147,9 +144,12 @@ package "Xếp lịch" {
     * Id : uniqueidentifier <<PK>>
     --
     * ConferenceId : uniqueidentifier <<FK>>
+    * Number : int
     BaseVersionId : uniqueidentifier <<FK>>
+    * Method : nvarchar
     * W1, W2, W3 : float
     * Status : nvarchar
+    PublishedAt : datetime2
     DurationMs : int
     ConflictCount : int
     LoadStdDev : float
@@ -161,9 +161,10 @@ package "Xếp lịch" {
     --
     * VersionId : uniqueidentifier <<FK>>
     * SessionId : uniqueidentifier <<FK>>
+    ConferenceDayId : uniqueidentifier <<FK>>
+    StartTime : time
     RoomId : uniqueidentifier <<FK>>
-    StartAt : datetime2
-    UnscheduledReason : nvarchar
+    UnplacedReason : nvarchar
     * IsLocked : bit
   }
 }
@@ -174,9 +175,11 @@ package "Đăng ký, check-in" {
     * Id : uniqueidentifier <<PK>>
     --
     * ConferenceId : uniqueidentifier <<FK>>
-    * Name : nvarchar
+    * Name_Vi : nvarchar
+    * Name_En : nvarchar
     * Price : decimal
     * Quota : int
+    * HeldCount : int
   }
   entity Registration {
     * Id : uniqueidentifier <<PK>>
@@ -187,12 +190,14 @@ package "Đăng ký, check-in" {
     * Status : nvarchar
     * DietType : nvarchar
     * AllergyFlags : int
-    * TicketCode : nvarchar <<UQ>>
+    TicketCode : nvarchar <<UQ>>
     CheckedInAt : datetime2
   }
   entity SessionInterest {
-    * UserId : uniqueidentifier <<PK, FK>>
-    * SessionId : uniqueidentifier <<PK, FK>>
+    * Id : uniqueidentifier <<PK>>
+    --
+    * RegistrationId : uniqueidentifier <<FK>>
+    * SessionId : uniqueidentifier <<FK>>
   }
   entity SessionCheckIn {
     * SessionId : uniqueidentifier <<PK, FK>>
@@ -223,8 +228,12 @@ package "Dịch vụ đi kèm" {
     --
     * ConferenceId : uniqueidentifier <<FK>>
     * SupplierId : uniqueidentifier <<FK>>
+    * Number : int
     * Status : nvarchar
     * NeedsReview : bit
+    * Revision : int
+    SentAt : datetime2
+    RejectReason : nvarchar
   }
   entity ServiceOrderLine {
     * Id : uniqueidentifier <<PK>>
@@ -233,10 +242,13 @@ package "Dịch vụ đi kèm" {
     * ServiceItemId : uniqueidentifier <<FK>>
     * ConferenceDayId : uniqueidentifier <<FK>>
     BreakSlotId : uniqueidentifier <<FK>>
-    Variant : nvarchar
+    DietType : nvarchar
+    * AllergyFlags : int
     * Quantity : int
+    * ExtraQuantity : int
     PreviousQuantity : int
     * UnitPrice : decimal
+    DeliveredAt : datetime2
   }
 }
 
@@ -283,8 +295,6 @@ Conference ||--|{ ConferenceDay
 ConferenceDay ||--o{ BreakSlot
 ServiceItem |o--o{ BreakSlot
 Conference ||--o{ Room
-Room ||--o{ RoomEquipment
-ServiceItem ||--o{ RoomEquipment
 Conference ||--o{ ServiceItem
 User ||--o{ ServiceItem : SupplierId
 
@@ -300,13 +310,14 @@ Conference ||--o{ ScheduleVersion
 ScheduleVersion |o--o{ ScheduleVersion : BaseVersionId
 ScheduleVersion ||--o{ ScheduleItem
 Session ||--o{ ScheduleItem
+ConferenceDay |o--o{ ScheduleItem
 Room |o--o{ ScheduleItem
 
 Conference ||--o{ TicketType
 Conference ||--o{ Registration
 User ||--o{ Registration
 TicketType ||--o{ Registration
-User ||--o{ SessionInterest
+Registration ||--o{ SessionInterest
 Session ||--o{ SessionInterest
 Session ||--o{ SessionCheckIn
 Registration ||--o{ SessionCheckIn

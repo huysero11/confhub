@@ -60,6 +60,67 @@ public sealed class SmtpEmailSender(
         return SendAsync(email, fullName, "Đặt lại mật khẩu ConfHub / Reset your ConfHub password", body, cancellationToken);
     }
 
+    // Khác email đặt lại mật khẩu ở lời dẫn: người nhận không tự yêu cầu nên phải nói rõ vì sao có email này.
+    public Task SendAccountCreatedEmailAsync(string email, string fullName, string rawToken, CancellationToken cancellationToken)
+    {
+        var link = BuildLink("reset-password", rawToken);
+        var encodedName = WebUtility.HtmlEncode(fullName);
+        var encodedEmail = WebUtility.HtmlEncode(email);
+
+        // Hạn 24 giờ: khớp TokenLifetimes.SetFirstPassword.
+        var body = $"""
+            <p>Xin chào {encodedName},</p>
+            <p>Quản trị viên ConfHub đã tạo tài khoản cho bạn với email <b>{encodedEmail}</b>.
+            Bấm vào liên kết dưới đây để đặt mật khẩu rồi đăng nhập. Liên kết có hiệu lực trong 24 giờ;
+            quá hạn thì dùng «Quên mật khẩu» ở trang đăng nhập.</p>
+            <p><a href="{link}">Đặt mật khẩu</a></p>
+            <hr>
+            <p>Hello {encodedName},</p>
+            <p>A ConfHub administrator has created an account for you with the email <b>{encodedEmail}</b>.
+            Click the link below to set your password, then sign in. The link is valid for 24 hours;
+            after that, use "Forgot password" on the sign-in page.</p>
+            <p><a href="{link}">Set password</a></p>
+            """;
+
+        return SendAsync(email, fullName, "Tài khoản ConfHub của bạn / Your ConfHub account", body, cancellationToken);
+    }
+
+    public Task SendAccountReviewResultEmailAsync(AccountReviewResultEmail reviewResult, CancellationToken cancellationToken)
+    {
+        var encodedName = WebUtility.HtmlEncode(reviewResult.FullName);
+
+        if (reviewResult.IsApproved)
+        {
+            var link = frontendOptions.Value.BaseUrl.TrimEnd('/') + "/login";
+            var approvedBody = $"""
+                <p>Xin chào {encodedName},</p>
+                <p>Tài khoản ConfHub của bạn đã được duyệt. Bạn có thể đăng nhập ngay.</p>
+                <p><a href="{link}">Đăng nhập</a></p>
+                <hr>
+                <p>Hello {encodedName},</p>
+                <p>Your ConfHub account has been approved. You can sign in now.</p>
+                <p><a href="{link}">Sign in</a></p>
+                """;
+
+            return SendAsync(
+                reviewResult.Email, reviewResult.FullName, "Tài khoản đã được duyệt / Account approved", approvedBody, cancellationToken);
+        }
+
+        var encodedReason = WebUtility.HtmlEncode(reviewResult.Reason);
+        var rejectedBody = $"""
+            <p>Xin chào {encodedName},</p>
+            <p>Rất tiếc, tài khoản ConfHub của bạn chưa được duyệt.</p>
+            <p>Lý do: {encodedReason}</p>
+            <hr>
+            <p>Hello {encodedName},</p>
+            <p>We are sorry, your ConfHub account was not approved.</p>
+            <p>Reason: {encodedReason}</p>
+            """;
+
+        return SendAsync(
+            reviewResult.Email, reviewResult.FullName, "Tài khoản chưa được duyệt / Account not approved", rejectedBody, cancellationToken);
+    }
+
     public Task SendSpeakerInvitationEmailAsync(SpeakerInvitationEmail invitation, CancellationToken cancellationToken)
     {
         var link = frontendOptions.Value.BaseUrl.TrimEnd('/') + "/me/speaking";

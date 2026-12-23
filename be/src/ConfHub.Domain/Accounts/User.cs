@@ -66,7 +66,7 @@ public sealed class User : BaseEntity, IAggregateRoot
     }
 
     // Tạo tài khoản dùng được ngay: không qua xác thực email, không ghi sự kiện (không gửi mail),
-    // vai trò nào cũng tạo được. Dùng cho tài khoản mẫu (dev); sau này cho quản trị viên tạo tài khoản.
+    // vai trò nào cũng tạo được. Dùng cho tài khoản mẫu (dev).
     public static User CreateActive(
         string email, string passwordHash, string fullName, Role role, string? organization)
     {
@@ -82,6 +82,23 @@ public sealed class User : BaseEntity, IAggregateRoot
             Organization = TrimOrNull(organization),
             Status = UserStatus.Active
         };
+    }
+
+    // Quản trị viên tạo hộ vai trò không tự đăng ký được (BR88); người nhận đặt mật khẩu qua link trong email.
+    public static User CreateByAdministrator(string email, string passwordHash, string fullName, Role role)
+    {
+        ArgumentNullException.ThrowIfNull(role);
+
+        if (role.CanSelfRegister)
+        {
+            throw new DomainException(
+                AccountErrorCodes.RoleNotAllowed,
+                $"The role '{role.Code}' signs up by itself.");
+        }
+
+        var user = CreateActive(email, passwordHash, fullName, role, null);
+        user.AddDomainEvent(new AccountCreatedByAdministrator(user));
+        return user;
     }
 
     // Yêu cầu gửi (lại) email xác thực: chỉ ghi sự kiện, consumer mới tạo token và gửi mail.
@@ -116,6 +133,34 @@ public sealed class User : BaseEntity, IAggregateRoot
     {
         EnsureStatus(CanResetPassword);
         PasswordHash = newPasswordHash;
+    }
+
+    // ---------- QUẢN TRỊ VIÊN DUYỆT, KHÓA (UC20) ----------
+    public void Approve()
+    {
+        EnsureStatus(Status == UserStatus.PendingApproval);
+        Status = UserStatus.Active;
+        AddDomainEvent(new AccountApproved(Id));
+    }
+
+    public void Reject(string reason)
+    {
+        EnsureStatus(Status == UserStatus.PendingApproval);
+        Status = UserStatus.Locked;
+        AddDomainEvent(new AccountRejected(Id, reason.Trim()));
+    }
+
+    public void Lock()
+    {
+        EnsureStatus(Status == UserStatus.Active);
+        Status = UserStatus.Locked;
+    }
+
+    // Mở cả tài khoản từng bị từ chối (BR87).
+    public void Unlock()
+    {
+        EnsureStatus(Status == UserStatus.Locked);
+        Status = UserStatus.Active;
     }
 
     // Chuỗi rỗng / toàn khoảng trắng coi như không nhập.

@@ -1,0 +1,38 @@
+@startuml g6-hd-duyet-tai-khoan
+' Biểu đồ hoạt động UC20: duyệt, từ chối, khóa, mở tài khoản
+' Đặc tả: docs/specs/g6-services.md mục 4, BR86–BR89
+!include _style.iuml
+|Quản trị viên|
+start
+:Mở trang Tài khoản, chọn một tài khoản
+chờ duyệt, đang hoạt động hoặc đã khóa;
+if (Tài khoản đang chờ duyệt?) then (có)
+  if (Duyệt?) then (duyệt)
+    |Hệ thống|
+    :Chuyển → **Active**;
+  else (từ chối)
+    |Quản trị viên|
+    :Nhập lý do;
+    |Hệ thống|
+    :Chuyển → **Locked**;
+  endif
+  |Hệ thống|
+  :Ghi sự kiện email vào outbox
+  (cùng giao dịch — BR86);
+  |Consumer|
+  :Gửi email kết quả song ngữ;
+else (không)
+  if (Tài khoản đang hoạt động?) then (có — khóa)
+    |Hệ thống|
+    :Kiểm không phải chính mình (BR87);
+    :Chuyển → **Locked**,
+    thu hồi mọi refresh token;
+  else (đã khóa — mở)
+    |Hệ thống|
+    :Chuyển → **Active**;
+  endif
+endif
+|Quản trị viên|
+:Thấy danh sách đã cập nhật;
+stop
+@enduml

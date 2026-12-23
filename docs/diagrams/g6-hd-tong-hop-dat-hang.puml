@@ -1,0 +1,39 @@
+@startuml g6-hd-tong-hop-dat-hang
+' Biểu đồ hoạt động UC25, UC26: tổng hợp nhu cầu, tạo và gửi đơn
+' Đặc tả: docs/specs/g6-services.md mục 9, BR99–BR105
+!include _style.iuml
+|Ban tổ chức|
+start
+:Mở trang "Đơn dịch vụ";
+|Hệ thống|
+if (Đã công bố lịch? (BR99)) then (chưa)
+  :Báo cần công bố lịch trước;
+  stop
+else (rồi)
+endif
+fork
+  :Hàng tiêu hao: đếm voucher của đăng ký
+  đã duyệt theo khung, chế độ ăn, dị ứng (BR100);
+fork again
+  :Hàng cho thuê: số cần lúc đông nhất
+  trong ngày − số có sẵn (BR101);
+end fork
+:Hiện bảng: cần, đã đặt, lệch;
+|Ban tổ chức|
+:Bấm "Tạo / tính lại đơn";
+|Hệ thống|
+:Gom theo nhà cung cấp, tạo đơn nháp (BR103);
+|Ban tổ chức|
+:Nhập số dự phòng (BR104), bấm "Gửi";
+|Hệ thống|
+if (Có dòng số đặt > 0?) then (không)
+  :Báo OrderEmpty;
+  stop
+else (có)
+endif
+:Chốt đơn giá, đơn → **Sent**,
+ghi sự kiện email vào outbox (BR105);
+|Consumer|
+:Gửi email cho nhà cung cấp;
+stop
+@enduml

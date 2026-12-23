@@ -1,0 +1,36 @@
+@startuml g6-td-cap-voucher
+' Biểu đồ tuần tự: duyệt đăng ký → hai consumer độc lập (email, voucher)
+' Đặc tả: docs/specs/g6-services.md mục 6, 12, BR96
+!include _style.iuml
+autonumber
+
+actor "Ban tổ chức" as U
+participant "API" as API
+participant "Handler" as H
+database "SQL Server" as DB
+queue "RabbitMQ" as MQ
+participant "Consumer\nemail (G4)" as E
+participant "Consumer\nvoucher (G6)" as V
+
+U -> API : POST .../registrations/approve
+API -> H : ApproveRegistrationsCommand
+H -> H : registration.Approve()\n→ Approved, sự kiện RegistrationApproved
+H -> DB : Lưu + RegistrationApprovedMessage vào outbox\n(một giao dịch)
+API --> U : 200 { changedCount }
+
+== Chạy nền ==
+DB -> MQ : Outbox chuyển message
+MQ -> E : RegistrationApprovedMessage
+E -> E : Gửi email xác nhận
+MQ -> V : RegistrationApprovedMessage
+V -> DB : Đăng ký (kèm voucher),\ncác khung nghỉ gồm trong vé
+alt không còn Approved
+  V -> V : Bỏ qua
+else còn Approved
+  loop mỗi khung chưa có voucher
+    V -> V : Thêm Voucher với mã ngẫu nhiên
+  end
+  V -> DB : Lưu
+end
+note over E, V : Hai consumer độc lập: một bên lỗi chỉ bên đó thử lại.\nChạy lại không tạo voucher trùng.
+@enduml

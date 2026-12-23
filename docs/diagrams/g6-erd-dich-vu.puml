@@ -1,0 +1,137 @@
+@startuml g6-erd-dich-vu
+' ERD nhóm Dịch vụ đi kèm (5 bảng mới + 2 cột mới ở BreakSlot).
+' Nguồn: docs/design/erd.md mục 2, 6. Đặc tả: docs/specs/g6-services.md mục 2.
+
+skinparam defaultFontName "Times New Roman"
+skinparam nodesep 40
+skinparam ranksep 60
+skinparam shadowing false
+skinparam class {
+  BackgroundColor White
+  BorderColor #0E5A62
+  ArrowColor #5E6E75
+  HeaderBackgroundColor #E3EFF0
+}
+hide circle
+hide methods
+hide stereotypes
+skinparam linetype polyline
+
+entity Conference {
+  * Id : uniqueidentifier <<PK>>
+  --
+  ...
+}
+entity User {
+  * Id : uniqueidentifier <<PK>>
+  --
+  ...
+}
+entity Session {
+  * Id : uniqueidentifier <<PK>>
+  --
+  ...
+}
+entity Registration {
+  * Id : uniqueidentifier <<PK>>
+  --
+  * Status : nvarchar
+  * DietType : nvarchar
+  * AllergyFlags : int
+  ...
+}
+entity ConferenceDay {
+  * Id : uniqueidentifier <<PK>>
+  --
+  * Date : date
+  ...
+}
+entity BreakSlot {
+  * Id : uniqueidentifier <<PK>>
+  --
+  * ConferenceDayId : uniqueidentifier <<FK>>
+  ServiceItemId : uniqueidentifier <<FK>>
+  * IsOptional : bit
+  ...
+}
+
+package "Dịch vụ đi kèm" {
+  entity ServiceItem {
+    * Id : uniqueidentifier <<PK>>
+    --
+    * ConferenceId : uniqueidentifier <<FK>>
+    * SupplierId : uniqueidentifier <<FK>>
+    * NameVi : nvarchar
+    * NameEn : nvarchar
+    * Kind : nvarchar
+    * UnitPrice : decimal
+    QtyPerActiveRoom : int
+    AvailableQuantity : int
+    UQ (ConferenceId, NameVi)
+  }
+  entity SessionEquipmentRequest {
+    * Id : uniqueidentifier <<PK>>
+    --
+    * SessionId : uniqueidentifier <<FK>>
+    * ServiceItemId : uniqueidentifier <<FK>>
+    * Quantity : int
+    * Status : nvarchar
+    UQ (SessionId, ServiceItemId)
+  }
+  entity Voucher {
+    * Id : uniqueidentifier <<PK>>
+    --
+    * RegistrationId : uniqueidentifier <<FK>>
+    * BreakSlotId : uniqueidentifier <<FK>>
+    * Code : nvarchar <<UQ>>
+    UQ (RegistrationId, BreakSlotId)
+  }
+  entity ServiceOrder {
+    * Id : uniqueidentifier <<PK>>
+    --
+    * ConferenceId : uniqueidentifier <<FK>>
+    * SupplierId : uniqueidentifier <<FK>>
+    * Number : int
+    * Status : nvarchar
+    * NeedsReview : bit
+    * Revision : int
+    SentAt : datetime2 (UTC)
+    RejectReason : nvarchar
+    UQ (ConferenceId, Number)
+    UQ (ConferenceId, SupplierId) khi đơn còn hiệu lực
+  }
+  entity ServiceOrderLine {
+    * Id : uniqueidentifier <<PK>>
+    --
+    * OrderId : uniqueidentifier <<FK>>
+    * ServiceItemId : uniqueidentifier <<FK>>
+    * ConferenceDayId : uniqueidentifier <<FK>>
+    BreakSlotId : uniqueidentifier <<FK>>
+    DietType : nvarchar
+    * AllergyFlags : int
+    * Quantity : int
+    * ExtraQuantity : int
+    PreviousQuantity : int
+    * UnitPrice : decimal
+    DeliveredAt : datetime2 (UTC)
+  }
+}
+
+Conference ||--o{ ConferenceDay
+Conference ||--o{ Session
+Conference ||--o{ Registration
+Conference ||--o{ ServiceItem
+Conference ||--o{ ServiceOrder
+ConferenceDay ||--o{ BreakSlot
+User ||--o{ ServiceItem : "nhà cung cấp"
+User ||--o{ ServiceOrder : "nhà cung cấp"
+ServiceItem |o--o{ BreakSlot : "suất phục vụ"
+Session ||--o{ SessionEquipmentRequest
+ServiceItem ||--o{ SessionEquipmentRequest
+Registration ||--o{ Voucher
+BreakSlot ||--o{ Voucher
+ServiceOrder ||--|{ ServiceOrderLine
+ServiceItem ||--o{ ServiceOrderLine
+ConferenceDay ||--o{ ServiceOrderLine
+BreakSlot |o--o{ ServiceOrderLine
+@enduml

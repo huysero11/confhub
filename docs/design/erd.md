@@ -58,9 +58,11 @@ Kiểu dữ liệu: **Guid** (khóa), **chuỗi**, **số nguyên**, **số th�
 
 ---
 
-## 2. Hội nghị, phòng, dịch vụ (P1 — 4 bảng · P2 — 2 bảng)
+## 2. Hội nghị, phòng, dịch vụ (P1 — 4 bảng · P2 — 1 bảng)
 
 > D8 (2026-11-05): RoomEquipment, ServiceItem và 2 cột dịch vụ của BreakSlot (`ServiceItemId`, `IsOptional`) dời sang **G6 (T6.2)** — G3–G5 chỉ cần tên phòng + sức chứa. Chi tiết G3: `docs/specs/g3-conference.md`.
+>
+> D11 (2026-12-22): **bỏ RoomEquipment** — số thiết bị có sẵn khai chung cho cả hội nghị ở `ServiceItem.AvailableQuantity`; tên mặt hàng song ngữ. Chi tiết G6: `docs/specs/g6-services.md`.
 
 **Conference**
 | Cột | Kiểu | Mô tả |
@@ -95,20 +97,15 @@ Kiểu dữ liệu: **Guid** (khóa), **chuỗi**, **số nguyên**, **số th�
 | Name | chuỗi | vd "P101" |
 | Capacity | số nguyên | Số chỗ → ràng buộc **H4**, chi phí Hungarian |
 
-**RoomEquipment** — thiết bị có sẵn tại phòng (P2, G6)
-| Cột | Kiểu | Mô tả |
-|---|---|---|
-| RoomId, ServiceItemId | FK, khóa ghép | |
-| Quantity | số nguyên | Số lượng sẵn có → trừ đi khi tính số cần thuê |
-
 **ServiceItem** — danh mục dịch vụ của hội nghị (P2, G6)
 | Cột | Kiểu | Mô tả |
 |---|---|---|
 | ConferenceId | FK | |
-| Name | chuỗi | vd "Suất ăn trưa", "Máy chiếu" |
+| Name_Vi/En | chuỗi | vd "Suất ăn trưa" / "Lunch" — cả hai bắt buộc (BR17, D11) |
 | Kind | enum | `Consumable` (tính theo người) · `Rental` (tính theo số phòng chạy đồng thời) |
 | UnitPrice | tiền | Đơn giá dự toán |
 | QtyPerActiveRoom | số nguyên, null | Chỉ hàng thuê: mỗi phòng đang có phiên cần bao nhiêu (vd micro = 2) |
+| AvailableQuantity | số nguyên, null | Chỉ hàng thuê: tổng số đã có sẵn, các phòng dùng chung → trừ đi khi tính số cần thuê (D11) |
 | SupplierId | FK → User | Nhà cung cấp mặt hàng này → dùng để tách đơn theo NCC |
 
 ---
@@ -217,6 +214,8 @@ Kiểu dữ liệu: **Guid** (khóa), **chuỗi**, **số nguyên**, **số th�
 
 ## 6. Dịch vụ đi kèm (P2 — 4 bảng)
 
+> D11 (2026-12-22): đơn có `Number`, `SentAt`, `Revision`, trạng thái `Rejected` + `RejectReason`; dòng đơn có `ExtraQuantity`, `DeliveredAt`, thay `Variant` bằng `DietType` + `AllergyFlags`. `Voucher.RedeemedAt` tạo ở G7. Chi tiết G6: `docs/specs/g6-services.md`.
+
 **SessionEquipmentRequest** — diễn giả yêu cầu thiết bị
 | Cột | Kiểu | Mô tả |
 |---|---|---|
@@ -235,8 +234,12 @@ Kiểu dữ liệu: **Guid** (khóa), **chuỗi**, **số nguyên**, **số th�
 | Cột | Kiểu | Mô tả |
 |---|---|---|
 | ConferenceId, SupplierId | FK | SupplierId → User |
-| Status | enum | `Draft` · `Sent` · `Confirmed` · `Delivered` · `Cancelled` |
-| NeedsReview | logic | Bật khi lịch đổi làm số lượng thay đổi → NCC xác nhận lại |
+| Number | số nguyên | Số thứ tự đơn trong hội nghị (Đơn 1, 2…); unique (ConferenceId, Number) (D11) |
+| Status | enum | `Draft` · `Sent` · `Confirmed` · `Rejected` · `Delivered` · `Cancelled`. Mỗi (hội nghị, NCC) tối đa 1 đơn khác `Rejected` / `Cancelled` (unique có lọc) |
+| NeedsReview | logic | Bật khi tính lại làm số lượng của đơn đã gửi thay đổi → NCC xác nhận lại |
+| Revision | số nguyên | Tăng khi số lượng đổi; concurrency token để NCC không xác nhận nhầm số chưa thấy (D11) |
+| SentAt | thời điểm, null | Lúc gửi NCC (D11) |
+| RejectReason | chuỗi, null | Lý do NCC từ chối (D11) |
 
 **ServiceOrderLine** — dòng chi tiết đơn
 | Cột | Kiểu | Mô tả |
@@ -244,10 +247,12 @@ Kiểu dữ liệu: **Guid** (khóa), **chuỗi**, **số nguyên**, **số th�
 | OrderId, ServiceItemId | FK | |
 | ConferenceDayId | FK | Ngày sử dụng |
 | BreakSlotId | FK, null | Với suất ăn: khung nghỉ nào |
-| Variant | chuỗi, null | Biến thể suất ăn: "Chay", "Mặn – không hải sản"… |
+| DietType, AllergyFlags | enum null, số nguyên | Biến thể suất ăn (cùng kiểu với Registration): chay, mặn không hải sản… (D11, thay `Variant`) |
 | Quantity | số nguyên | Số lượng tổng hợp tự động |
+| ExtraQuantity | số nguyên | Số dự phòng BTC nhập; số đặt = Quantity + ExtraQuantity (D11) |
 | PreviousQuantity | số nguyên, null | Số lượng trước lần tính lại → hiện "3 → 2" cho NCC |
 | UnitPrice | tiền | Đơn giá chốt lúc gửi (giá danh mục có thể đổi sau) |
+| DeliveredAt | thời điểm, null | NCC đánh dấu đã giao dòng này; giao đủ thì đơn `Delivered` (D11) |
 
 > Tổng tiền đơn = tổng dòng, không lưu. Nhu cầu tổng hợp là phép tính, không lưu bảng.
 
@@ -314,15 +319,16 @@ Các UC P5 khác cần thêm cột khi làm tới: UC51 thêm `ActualQuantity` v
 | Mức | Bảng cộng dồn |
 |---|---|
 | P1 | 17 |
-| P1–P2 | 24 |
-| P1–P3 | 28 (**27 bảng nghiệp vụ** vẽ ERD nộp môn, bỏ OutboxMessage) |
-| P1–P4 | 31 |
-| Đủ 57 UC | 37 |
+| P1–P2 | 23 |
+| P1–P3 | 27 (**26 bảng nghiệp vụ** vẽ ERD nộp môn, bỏ OutboxMessage) |
+| P1–P4 | 30 |
+| Đủ 57 UC | 36 |
 
 ### Giới hạn chấp nhận (mục "Hạn chế và hướng phát triển" của báo cáo)
 | Giới hạn | Hướng mở rộng |
 |---|---|
 | Mỗi hội nghị 1 BTC; nhân viên vận hành không gắn theo hội nghị | Thêm bảng ConferenceMember |
+| Thiết bị có sẵn dùng chung mọi phòng, không khai theo phòng | Thêm bảng RoomEquipment (phòng, mặt hàng, số lượng) |
 | Mỗi khung nghỉ phục vụ 1 loại suất | Tạo 2 khung nghỉ trùng giờ, hoặc tách bảng ServiceOffering |
 | Thanh toán vé nằm ngoài phạm vi | Tích hợp cổng thanh toán |
 | Diễn giả phải có tài khoản trước khi được mời | Mời qua email kèm link đăng ký |

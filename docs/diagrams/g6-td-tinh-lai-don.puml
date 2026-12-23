@@ -1,0 +1,40 @@
+@startuml g6-td-tinh-lai-don
+' Biểu đồ tuần tự UC19 → UC28: công bố lại lịch, tự tính lại đơn thuê, NCC xác nhận
+' Đặc tả: docs/specs/g6-services.md mục 10, 12, BR108, BR110
+!include _style.iuml
+autonumber
+
+actor "Ban tổ chức" as U
+participant "API" as API
+database "SQL Server" as DB
+queue "RabbitMQ" as MQ
+participant "Consumer\nemail lịch (G5)" as E
+participant "Consumer\ntính lại đơn (G6)" as R
+actor "Nhà cung cấp" as S
+
+U -> API : Công bố bản xếp lại (UC17, UC19)
+API -> DB : Bản mới → Published\n+ ScheduleChangedMessage vào outbox
+DB -> MQ : Outbox chuyển message
+MQ -> E : ScheduleChangedMessage
+E -> E : Email người bị ảnh hưởng
+MQ -> R : ScheduleChangedMessage
+R -> DB : Bản đang Published, danh mục,\nyêu cầu thiết bị, đơn còn hiệu lực
+R -> R : Tính lại hàng cho thuê\nngày 2: micro 3 × 2 = 6 → 2 × 2 = 4
+alt có dòng của đơn đã gửi bị đổi
+  R -> DB : Quantity = 4, PreviousQuantity = 6,\nNeedsReview = true, Revision + 1\n+ message email (outbox)
+  DB -> MQ : SendSupplierOrderEmailMessage
+  MQ -> S : Consumer gửi email "Micro ngày 2: 6 → 4"
+else không đổi
+  R -> R : Không làm gì
+end
+
+== Nhà cung cấp xác nhận ==
+S -> API : Mở đơn, thấy 6 → 4
+S -> API : POST /api/supplier/orders/{o}/confirm { revision }
+alt revision khác bản đang lưu (đơn vừa đổi tiếp)
+  API --> S : 409 ConcurrencyConflict → tải lại đơn
+else khớp
+  API -> DB : NeedsReview = false, xóa PreviousQuantity
+  API --> S : 200
+end
+@enduml

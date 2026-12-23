@@ -1,0 +1,30 @@
+@startuml g6-hd-yeu-cau-thiet-bi
+' Biểu đồ hoạt động UC23, UC24: yêu cầu thiết bị và duyệt
+' Đặc tả: docs/specs/g6-services.md mục 7, 8, BR97, BR98
+!include _style.iuml
+|Diễn giả|
+start
+:Mở "Thiết bị" ở phiên đã nhận lời;
+:Chọn mặt hàng cho thuê, số lượng cần thêm;
+|Hệ thống|
+if (Phiên đã có yêu cầu cùng mặt hàng?) then (có)
+  :Báo EquipmentAlreadyRequested;
+  stop
+else (chưa)
+endif
+:Lưu yêu cầu **Pending**;
+|Ban tổ chức|
+:Mở tab "Yêu cầu thiết bị",
+sửa số lượng nếu cần;
+if (Duyệt?) then (có)
+  |Hệ thống|
+  :Chuyển → **Approved**,
+  cộng vào nhu cầu của phiên (BR101);
+else (không)
+  |Hệ thống|
+  :Chuyển → **Rejected**;
+endif
+|Diễn giả|
+:Thấy kết quả ở phiên của mình;
+stop
+@enduml

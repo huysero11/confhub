@@ -1,0 +1,37 @@
+@startuml g6-hd-chon-suat
+' Biểu đồ hoạt động UC22: chọn suất, cấp voucher
+' Đặc tả: docs/specs/g6-services.md mục 6, BR95, BR96
+!include _style.iuml
+|Người tham dự|
+start
+:Mở form đăng ký;
+|Hệ thống|
+:Trả các khung nghỉ có suất:
+gồm trong vé / tự chọn;
+|Người tham dự|
+:Chọn chế độ ăn, dị ứng,
+tick suất tự chọn, gửi;
+|Hệ thống|
+if (Khung hợp lệ, còn nhận đăng ký? (BR95)) then (không)
+  :Báo lỗi BreakNotSelectable
+  hoặc RegistrationNotOpen;
+  stop
+else (có)
+endif
+:Lưu đăng ký + voucher các khung tự chọn
+(cùng giao dịch);
+if (Kết quả duyệt?) then (từ chối)
+  :Xóa voucher của người đó;
+  stop
+else (duyệt)
+endif
+:Ghi RegistrationApproved vào outbox;
+|Consumer|
+fork
+  :Gửi email xác nhận (G4);
+fork again
+  :Tạo voucher cho các khung gồm trong vé
+  mà người đó chưa có (BR96);
+end fork
+stop
+@enduml

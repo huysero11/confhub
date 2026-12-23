@@ -257,11 +257,12 @@ describe("apiClient và điều hướng", () => {
         roleLandingPaths[session.user.role],
       );
     }
-    for (const role of ["Attendee", "Supplier", "Staff", "Admin"] as const) {
+    for (const role of ["Attendee", "Supplier", "Staff"] as const) {
       expect(resolvePostLoginPath({ ...session.user, role }, null)).toBe("/");
     }
     expect(resolvePostLoginPath({ ...session.user, role: "Organizer" }, null)).toBe(
       "/manage/conferences",
     );
+    expect(resolvePostLoginPath({ ...session.user, role: "Admin" }, null)).toBe("/admin/accounts");
   });
 });

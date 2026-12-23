@@ -20,7 +20,8 @@
       "logout": "Đăng xuất",
       "speaking": "Lời mời trình bày",
       "manage": "Trang quản lý",
-      "myRegistrations": "Đăng ký của tôi"
+      "myRegistrations": "Đăng ký của tôi",
+      "admin": "Quản trị"
     },
     "resendCountdown": "Gửi lại email xác thực ({{seconds}}s)",
     "verifyEmail": {
@@ -84,7 +85,7 @@
       "submit": "Đổi mật khẩu",
       "successTitle": "Đã đổi mật khẩu",
       "successDescription": "Hãy đăng nhập bằng mật khẩu mới.",
-      "invalidDescription": "Liên kết đã hết hạn (30 phút) hoặc đã được dùng.",
+      "invalidDescription": "Liên kết đã hết hạn hoặc đã được dùng.",
       "requestAgain": "Gửi lại liên kết"
     },
     "header": {
@@ -156,7 +157,8 @@
     "PriceRange": "Giá từ 0 đến 100.000.000 ₫, số nguyên.",
     "PriceWhole": "Giá phải là số nguyên đồng.",
     "QuotaRange": "Số vé từ 1 đến 10 000.",
-    "RegistrationIdsRange": "Chọn từ 1 đến 100 đăng ký mỗi lần."
+    "RegistrationIdsRange": "Chọn từ 1 đến 100 đăng ký mỗi lần.",
+    "ReasonLength": "Lý do từ 1 đến 500 ký tự."
   },
   "errors": {
     "Validation": "Vui lòng kiểm tra các thông tin đã nhập.",
@@ -229,7 +231,8 @@
     "ScheduleHasViolations": "Lịch còn vi phạm ràng buộc — sửa hết rồi mới công bố.",
     "DayNotInConference": "Ngày không thuộc hội nghị này.",
     "RoomNotInConference": "Phòng không thuộc hội nghị này.",
-    "PlacementOutsideDay": "Phiên không vừa ở giờ này (ngoài giờ của ngày, trong khung nghỉ hoặc không phải mốc 15 phút)."
+    "PlacementOutsideDay": "Phiên không vừa ở giờ này (ngoài giờ của ngày, trong khung nghỉ hoặc không phải mốc 15 phút).",
+    "CannotLockSelf": "Bạn không thể khóa tài khoản của chính mình."
   },
   "common": {
     "cancel": "Hủy",
@@ -251,7 +254,8 @@
     "tickets": "Vé",
     "registrations": "Đăng ký",
     "schedule": "Lịch",
-    "scheduleIssues": "Lịch đã công bố có vi phạm"
+    "scheduleIssues": "Lịch đã công bố có vi phạm",
+    "accounts": "Tài khoản"
   },
   "forbidden": {
     "title": "Bạn không có quyền truy cập",
@@ -1014,5 +1018,56 @@
       "unplaced_other": "{{count}} phiên chưa có giờ",
       "separator": " và "
     }
+  },
+  "accounts": {
+    "title": "Tài khoản",
+    "create": "Tạo tài khoản",
+    "createSubmit": "Tạo",
+    "tabs": {
+      "PendingApproval": "Chờ duyệt",
+      "Active": "Đang hoạt động",
+      "Locked": "Đã khóa",
+      "All": "Tất cả"
+    },
+    "status": {
+      "Unverified": "Chưa xác thực email",
+      "PendingApproval": "Chờ duyệt",
+      "Active": "Đang hoạt động",
+      "Locked": "Đã khóa"
+    },
+    "columns": {
+      "person": "Họ tên, email",
+      "role": "Vai trò",
+      "organization": "Đơn vị",
+      "status": "Trạng thái",
+      "createdAt": "Đăng ký lúc"
+    },
+    "fields": {
+      "reason": "Lý do"
+    },
+    "allRoles": "Mọi vai trò",
+    "search": "Tìm họ tên, email, đơn vị",
+    "approve": "Duyệt",
+    "reject": "Từ chối",
+    "lock": "Khóa",
+    "unlock": "Mở khóa",
+    "approved": "Đã duyệt tài khoản {{name}}.",
+    "rejected": "Đã từ chối tài khoản {{name}}.",
+    "locked": "Đã khóa tài khoản {{name}}.",
+    "unlocked": "Đã mở khóa tài khoản {{name}}.",
+    "created": "Đã tạo tài khoản và gửi link đặt mật khẩu tới {{email}}.",
+    "rejectTitle": "Từ chối tài khoản {{name}}?",
+    "rejectBody": "Tài khoản chuyển sang Đã khóa. Lý do được gửi qua email cho người đăng ký.",
+    "lockTitle": "Khóa tài khoản {{name}}?",
+    "lockBody": "Người này bị đăng xuất khỏi mọi thiết bị (chậm nhất 15 phút) và không đăng nhập lại được cho tới khi bạn mở khóa. Dữ liệu của họ giữ nguyên.",
+    "roleHint": "Ba vai trò còn lại tự đăng ký.",
+    "passwordHint": "Hệ thống gửi link đặt mật khẩu tới email này. Bạn không cần và không thấy mật khẩu.",
+    "empty": {
+      "PendingApproval": "Không có tài khoản chờ duyệt",
+      "Active": "Chưa có tài khoản đang hoạt động",
+      "Locked": "Không có tài khoản bị khóa",
+      "All": "Chưa có tài khoản nào"
+    },
+    "noMatch": "Không tìm thấy tài khoản khớp"
   }
 }

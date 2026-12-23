@@ -1,0 +1,27 @@
+@startuml g6-trang-thai-don
+' ServiceOrder.Status
+' Đặc tả: docs/specs/g6-services.md mục 2, BR103–BR110
+!include _style.iuml
+hide empty description
+
+state "Nháp\n(Draft)" as Draft
+state "Đã gửi\n(Sent)" as Sent
+state "Đã xác nhận\n(Confirmed)" as Confirmed
+state "Đã giao\n(Delivered)" as Delivered
+state "Bị từ chối\n(Rejected)" as Rejected
+state "Đã hủy\n(Cancelled)" as Cancelled
+
+[*] --> Draft : BTC tạo đơn\ntừ nhu cầu (UC26)
+Draft --> Draft : Tính lại,\nnhập số dự phòng
+Draft --> Sent : BTC gửi\n(chốt đơn giá)
+Draft --> [*] : BTC xóa
+Sent --> Sent : Tính lại, số lượng đổi
+Sent --> Confirmed : NCC xác nhận
+Sent --> Rejected : NCC từ chối\nkèm lý do
+Sent --> Cancelled : BTC hủy
+Confirmed --> Confirmed : Tính lại → bật NeedsReview\nNCC xác nhận thay đổi → tắt
+Confirmed --> Rejected : NCC từ chối thay đổi\n[chưa giao dòng nào]
+Confirmed --> Cancelled : BTC hủy\n[chưa giao dòng nào]
+Confirmed --> Delivered : Giao xong dòng cuối
+Delivered --> Confirmed : Bỏ đánh dấu một dòng
+@enduml

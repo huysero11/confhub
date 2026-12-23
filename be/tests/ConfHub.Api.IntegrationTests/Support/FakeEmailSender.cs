@@ -9,6 +9,8 @@ public sealed class FakeEmailSender : IEmailSender
 {
     public const string VerifyEmailKind = "VerifyEmail";
     public const string ResetPasswordKind = "ResetPassword";
+    public const string AccountCreatedKind = "AccountCreated";
+    public const string AccountReviewResultKind = "AccountReviewResult";
     public const string SpeakerInvitationKind = "SpeakerInvitation";
     public const string SpeakerRemovedKind = "SpeakerRemoved";
     public const string RegistrationApprovedKind = "RegistrationApproved";
@@ -63,6 +65,17 @@ public sealed class FakeEmailSender : IEmailSender
     public Task SendPasswordResetEmailAsync(string email, string fullName, string rawToken, CancellationToken cancellationToken)
     {
         return RecordAsync(ResetPasswordKind, email, rawToken);
+    }
+
+    public Task SendAccountCreatedEmailAsync(string email, string fullName, string rawToken, CancellationToken cancellationToken)
+    {
+        return RecordAsync(AccountCreatedKind, email, rawToken);
+    }
+
+    // Email kết quả duyệt: "Approved" hoặc "Rejected:<lý do>".
+    public Task SendAccountReviewResultEmailAsync(AccountReviewResultEmail reviewResult, CancellationToken cancellationToken)
+    {
+        return RecordAsync(AccountReviewResultKind, reviewResult.Email, reviewResult.IsApproved ? "Approved" : "Rejected:" + reviewResult.Reason);
     }
 
     // Email mời không có token: ghi tiêu đề phiên (tiếng Anh) để test biết email mời cho phiên nào.
