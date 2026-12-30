@@ -1,9 +1,11 @@
 using ConfHub.Application.Accounts.Messages;
+using ConfHub.Application.Conferences.Messages;
 using ConfHub.Application.Registrations.Messages;
 using ConfHub.Application.Schedules.Messages;
 using ConfHub.Application.Sessions.Messages;
 using ConfHub.Domain.Accounts.Events;
 using ConfHub.Domain.Common;
+using ConfHub.Domain.Conferences.Events;
 using ConfHub.Domain.Registrations.Events;
 using ConfHub.Domain.Schedules.Events;
 using ConfHub.Domain.Sessions.Events;
@@ -74,6 +76,8 @@ public sealed class DomainEventPublisher(IPublishEndpoint publishEndpoint)
                 return new RegistrationApprovedMessage(registrationApproved.RegistrationId);
             case RegistrationRejected registrationRejected:
                 return new SendRegistrationRejectedEmailMessage(registrationRejected.RegistrationId);
+            case BreakServiceIncluded breakServiceIncluded:
+                return new BreakServiceIncludedMessage(breakServiceIncluded.ConferenceId, breakServiceIncluded.BreakSlotId);
             case SchedulePublished schedulePublished:
                 return new ScheduleChangedMessage(
                     schedulePublished.ConferenceId,

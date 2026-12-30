@@ -3,8 +3,10 @@ using ConfHub.Application.Common.Persistence;
 using ConfHub.Application.Common.Security;
 using ConfHub.Application.Common.Time;
 using ConfHub.Application.Conferences.Specifications;
+using ConfHub.Application.ServiceItems;
 using ConfHub.Domain.Conferences;
 using ConfHub.Domain.Registrations;
+using ConfHub.Domain.ServiceItems;
 using MediatR;
 
 namespace ConfHub.Application.Registrations.GetMyRegistration;
@@ -14,6 +16,7 @@ public sealed class GetMyRegistrationQueryHandler(
     IRepository<Registration> registrationRepository,
     IReadRepository<Conference> conferenceRepository,
     IReadRepository<TicketType> ticketTypeRepository,
+    IReadRepository<ServiceItem> serviceItemRepository,
     VenueClock venueClock) : IRequestHandler<GetMyRegistrationQuery, MyRegistrationResponse>
 {
     public async Task<MyRegistrationResponse> Handle(GetMyRegistrationQuery request, CancellationToken cancellationToken)
@@ -35,11 +38,22 @@ public sealed class GetMyRegistrationQueryHandler(
             interestSessionIds.Add(sessionInterest.SessionId);
         }
 
+        var meals = await MealLoader.LoadAsync(serviceItemRepository, conference, cancellationToken);
+        var selectableBreakIds = conference.GetSelectableBreakIds();
+        var selectedBreakIds = new List<Guid>();
+        foreach (var voucher in registration.Vouchers)
+        {
+            if (selectableBreakIds.Contains(voucher.BreakSlotId))
+            {
+                selectedBreakIds.Add(voucher.BreakSlotId);
+            }
+        }
+
         var nowUtc = venueClock.UtcNow;
         var isActive = registration.Status != RegistrationStatus.Rejected
             && registration.Status != RegistrationStatus.Cancelled;
 
-        // Chế độ ăn chỉ sửa khi đang nhận đăng ký (BR54); phiên quan tâm sửa lại được sau khi công bố (BR76).
+        // Chế độ ăn, suất tự chọn chỉ sửa khi đang nhận đăng ký (BR54); phiên quan tâm sửa lại được sau khi công bố (BR76).
         var canEdit = isActive && conference.IsAcceptingRegistrations(nowUtc);
         var canEditInterests = isActive && RegistrationAccess.CanEditInterests(conference, nowUtc);
 
@@ -57,6 +71,8 @@ public sealed class GetMyRegistrationQueryHandler(
             registration.DietType.ToString(),
             RegistrationInputs.ToAllergyNames(registration.Allergies),
             interestSessionIds,
+            meals,
+            selectedBreakIds,
             canEdit,
             canEditInterests,
             registration.CreatedAt);

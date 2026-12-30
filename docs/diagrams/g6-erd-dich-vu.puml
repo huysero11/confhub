@@ -37,7 +37,7 @@ entity Registration {
   --
   * Status : nvarchar
   * DietType : nvarchar
-  * AllergyFlags : int
+  * Allergies : int
   ...
 }
 entity ConferenceDay {
@@ -51,7 +51,7 @@ entity BreakSlot {
   --
   * ConferenceDayId : uniqueidentifier <<FK>>
   ServiceItemId : uniqueidentifier <<FK>>
-  * IsOptional : bit
+  * IsServiceOptional : bit
   ...
 }
 
@@ -65,7 +65,7 @@ package "Dịch vụ đi kèm" {
     * NameEn : nvarchar
     * Kind : nvarchar
     * UnitPrice : decimal
-    QtyPerActiveRoom : int
+    QuantityPerRoom : int
     AvailableQuantity : int
     UQ (ConferenceId, NameVi)
   }
@@ -108,7 +108,7 @@ package "Dịch vụ đi kèm" {
     * ConferenceDayId : uniqueidentifier <<FK>>
     BreakSlotId : uniqueidentifier <<FK>>
     DietType : nvarchar
-    * AllergyFlags : int
+    * Allergies : int
     * Quantity : int
     * ExtraQuantity : int
     PreviousQuantity : int

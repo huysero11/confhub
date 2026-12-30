@@ -1,5 +1,6 @@
-// ConfHub — các bảng hiện có trong CSDL (sau migration T5_1_Schedules)
-// Sinh từ ConfHubDbContextModelSnapshot.cs. Mọi bảng nghiệp vụ có CreatedAt (AuditInterceptor tự gán).
+// ConfHub — các bảng hiện có trong CSDL. Cập nhật tới: migration T6_2_RenameColumns (T6.2, 2026-12-28).
+// Xem hình: dán cả file vào https://dbdiagram.io. Khớp ConfHubDbContextModelSnapshot.cs; task nào đổi bảng thì sửa file này.
+// Mọi bảng nghiệp vụ có CreatedAt (AuditInterceptor tự gán).
 // Không vẽ: các bảng schema HangFire (Hangfire tự tạo khi API khởi động — hàng đợi job, T5.1).
 
 Project ConfHub {
@@ -13,7 +14,7 @@ Table Roles {
   Code nvarchar(30) [not null, unique, note: 'Attendee | Organizer | Supplier | Staff | Admin']
   Name nvarchar(100) [not null]
   Permissions nvarchar(max) [not null, note: '''JSON mảng quyền. Organizer: Conference.Manage, Room.Manage, Session.Manage, Speaker.Manage,
-Ticket.Manage, Registration.Manage, Schedule.Manage''']
+Ticket.Manage, Registration.Manage, Schedule.Manage, Service.Manage. Admin: Account.Manage''']
   CreatedAt datetime2 [not null]
 }
 
@@ -87,10 +88,13 @@ Table BreakSlots {
   Name nvarchar(100) [not null]
   StartTime "time(0)" [not null]
   EndTime "time(0)" [not null]
+  ServiceItemId uniqueidentifier [note: 'Suất phục vụ trong khung (T6.2); null = không phục vụ']
+  IsServiceOptional bit [not null, note: 'Của suất ăn: false = gồm trong vé; true = người tham dự tự chọn']
   CreatedAt datetime2 [not null]
 
   Indexes {
     ConferenceDayId
+    ServiceItemId
   }
 }
 
@@ -191,7 +195,7 @@ Table Registrations {
   TicketTypeId uniqueidentifier [not null]
   Status nvarchar(20) [not null, note: 'Pending | Approved | Waitlisted | Rejected | Cancelled (G9)']
   DietType nvarchar(20) [not null, note: 'Regular | Vegetarian']
-  AllergyFlags int [not null, note: 'Cờ bit: 1 hải sản, 2 đậu phộng, 4 sữa, 8 gluten']
+  Allergies int [not null, note: 'Cờ bit: 1 hải sản, 2 đậu phộng, 4 sữa, 8 gluten']
   TicketCode nvarchar(32) [note: 'Sinh khi được duyệt']
   CreatedAt datetime2 [not null, note: 'Thứ tự danh sách chờ']
 
@@ -227,9 +231,9 @@ Table ScheduleVersions {
   Method nvarchar(20) [not null, note: 'LocalSearch (M3) | Restart (M3R) | Annealing (M4) | Reschedule']
   Status nvarchar(20) [not null, note: '''Running | Failed | Draft | Published | Superseded.
 Running quá 10 phút coi là Failed (BR65)''']
-  W1 float [not null, note: 'Trọng số xung đột nguyện vọng (mặc định 0,7)']
-  W2 float [not null, note: 'Trọng số cân bằng tải (0,2)']
-  W3 float [not null, note: 'Trọng số lãng phí sức chứa (0,1)']
+  ConflictWeight float [not null, note: 'Trọng số xung đột nguyện vọng (mặc định 0,7)']
+  LoadWeight float [not null, note: 'Trọng số cân bằng tải (0,2)']
+  WasteWeight float [not null, note: 'Trọng số lãng phí sức chứa (0,1)']
   PublishedAt datetime2 [note: 'UTC; T5.5 ghi']
   DurationMs int [note: 'null tới khi chạy xong']
   ConflictCount int [note: 'C lúc lưu']
@@ -264,6 +268,55 @@ Table ScheduleItems {
     SessionId
     ConferenceDayId
     RoomId
+  }
+}
+
+// ---------- DỊCH VỤ, VOUCHER, THIẾT BỊ (T6.2) ----------
+
+Table ServiceItems {
+  Id uniqueidentifier [pk]
+  ConferenceId uniqueidentifier [not null]
+  NameVi nvarchar(100) [not null]
+  NameEn nvarchar(100) [not null]
+  Kind nvarchar(20) [not null, note: 'Consumable (tính theo người) | Rental (tính theo phòng); không đổi sau khi tạo']
+  UnitPrice "decimal(12,0)" [not null, note: 'Tiền BTC trả nhà cung cấp, không hiện cho người tham dự']
+  QuantityPerRoom int [note: 'Chỉ Rental: mỗi phòng đang có phiên cần bao nhiêu; Consumable = null']
+  AvailableQuantity int [note: 'Chỉ Rental: tổng số đã có sẵn, các phòng dùng chung; Consumable = null']
+  SupplierId uniqueidentifier [not null, note: 'Tài khoản vai trò Supplier']
+  CreatedAt datetime2 [not null]
+
+  Indexes {
+    (ConferenceId, NameVi) [unique]
+    SupplierId
+  }
+}
+
+Table Vouchers {
+  Id uniqueidentifier [pk]
+  RegistrationId uniqueidentifier [not null]
+  BreakSlotId uniqueidentifier [not null]
+  Code nvarchar(32) [not null, unique, note: 'Mã ngẫu nhiên, in thành QR ở G7']
+  CreatedAt datetime2 [not null]
+
+  Note: 'Chỉ có hiệu lực khi đăng ký Approved (BR96)'
+
+  Indexes {
+    (RegistrationId, BreakSlotId) [unique, note: 'Mỗi người 1 voucher mỗi khung nghỉ']
+    BreakSlotId
+  }
+}
+
+Table SessionEquipmentRequests {
+  Id uniqueidentifier [pk]
+  SessionId uniqueidentifier [not null]
+  ServiceItemId uniqueidentifier [not null, note: 'Mặt hàng Rental']
+  Quantity int [not null, note: '1–20, số cần thêm ngoài QuantityPerRoom']
+  Status nvarchar(20) [not null, note: 'Pending | Approved | Rejected']
+  CreatedAt datetime2 [not null]
+
+  Indexes {
+    (SessionId, ServiceItemId) [unique]
+    ServiceItemId
   }
 }
 
@@ -340,6 +393,8 @@ Ref: UserTokens.UserId > Users.Id [delete: cascade]
 Ref: Conferences.OwnerId > Users.Id [delete: restrict]
 Ref: ConferenceDays.ConferenceId > Conferences.Id [delete: cascade]
 Ref: BreakSlots.ConferenceDayId > ConferenceDays.Id [delete: cascade]
+// NoAction: Conferences → ServiceItems đã là đường cascade; xóa mặt hàng đang phục vụ → 409 ServiceItemInUse
+Ref: BreakSlots.ServiceItemId > ServiceItems.Id [delete: no action]
 Ref: Rooms.ConferenceId > Conferences.Id [delete: cascade]
 Ref: Tracks.ConferenceId > Conferences.Id [delete: cascade]
 
@@ -370,5 +425,59 @@ Ref: ScheduleItems.SessionId > Sessions.Id [delete: cascade]
 Ref: ScheduleItems.ConferenceDayId > ConferenceDays.Id [delete: no action]
 Ref: ScheduleItems.RoomId > Rooms.Id [delete: no action]
 
+Ref: ServiceItems.ConferenceId > Conferences.Id [delete: cascade]
+Ref: ServiceItems.SupplierId > Users.Id [delete: restrict]
+Ref: Vouchers.BreakSlotId > BreakSlots.Id [delete: cascade]
+// ClientCascade: CSDL NO ACTION, EF tự xóa voucher khi xóa đăng ký đã tải
+Ref: Vouchers.RegistrationId > Registrations.Id [delete: no action]
+Ref: SessionEquipmentRequests.SessionId > Sessions.Id [delete: cascade]
+// NoAction: xóa mặt hàng đã có phiên yêu cầu → 409 ServiceItemInUse
+Ref: SessionEquipmentRequests.ServiceItemId > ServiceItems.Id [delete: no action]
+
 Ref: OutboxMessage.OutboxId > OutboxState.OutboxId
 Ref: OutboxMessage.(InboxMessageId, InboxConsumerId) > InboxState.(MessageId, ConsumerId)
+
+// ---------- NHÓM BẢNG (mỗi nhóm một màu trên hình) ----------
+
+TableGroup TaiKhoan [color: #5B8DEF] {
+  Roles
+  Users
+  UserTokens
+}
+
+TableGroup HoiNghi [color: #0F766E] {
+  Conferences
+  ConferenceDays
+  BreakSlots
+  Rooms
+  Tracks
+}
+
+TableGroup PhienDienGia [color: #7C3AED] {
+  Sessions
+  SessionSpeakers
+  SpeakerAvailabilities
+}
+
+TableGroup VeDangKy [color: #C2410C] {
+  TicketTypes
+  Registrations
+  SessionInterests
+}
+
+TableGroup XepLich [color: #B91C1C] {
+  ScheduleVersions
+  ScheduleItems
+}
+
+TableGroup DichVu [color: #15803D] {
+  ServiceItems
+  Vouchers
+  SessionEquipmentRequests
+}
+
+TableGroup OutboxMassTransit [color: #6B7280] {
+  OutboxState
+  OutboxMessage
+  InboxState
+}

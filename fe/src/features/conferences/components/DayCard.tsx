@@ -86,6 +86,11 @@ export function DayCard({
               <Popconfirm
                 key="delete"
                 title={t("days.deleteBreakTitle", { name: breakSlot.name })}
+                description={
+                  breakSlot.voucherCount > 0
+                    ? t("days.deleteBreakVouchers", { count: breakSlot.voucherCount })
+                    : undefined
+                }
                 okText={t("common.delete")}
                 cancelText={t("common.cancel")}
                 okButtonProps={{ danger: true }}

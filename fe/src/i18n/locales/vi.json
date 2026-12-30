@@ -158,7 +158,12 @@
     "PriceWhole": "Giá phải là số nguyên đồng.",
     "QuotaRange": "Số vé từ 1 đến 10 000.",
     "RegistrationIdsRange": "Chọn từ 1 đến 100 đăng ký mỗi lần.",
-    "ReasonLength": "Lý do từ 1 đến 500 ký tự."
+    "ReasonLength": "Lý do từ 1 đến 500 ký tự.",
+    "InvalidKind": "Loại mặt hàng không hợp lệ.",
+    "QuantityPerRoomRange": "Mỗi phòng từ 0 đến 50.",
+    "AvailableRange": "Số đã có sẵn từ 0 đến 1000.",
+    "EquipmentQuantityRange": "Số lượng từ 1 đến 20.",
+    "BreakIdsRange": "Danh sách suất ăn không hợp lệ."
   },
   "errors": {
     "Validation": "Vui lòng kiểm tra các thông tin đã nhập.",
@@ -232,7 +237,16 @@
     "DayNotInConference": "Ngày không thuộc hội nghị này.",
     "RoomNotInConference": "Phòng không thuộc hội nghị này.",
     "PlacementOutsideDay": "Phiên không vừa ở giờ này (ngoài giờ của ngày, trong khung nghỉ hoặc không phải mốc 15 phút).",
-    "CannotLockSelf": "Bạn không thể khóa tài khoản của chính mình."
+    "CannotLockSelf": "Bạn không thể khóa tài khoản của chính mình.",
+    "ServiceItemNameTaken": "Tên mặt hàng đã có trong hội nghị này.",
+    "TooManyServiceItems": "Mỗi hội nghị tối đa 30 mặt hàng.",
+    "ServiceItemInUse": "Mặt hàng đang phục vụ ở khung nghỉ hoặc có yêu cầu thiết bị nên không xóa được.",
+    "ServiceItemKindMismatch": "Mặt hàng không đúng loại: suất ăn phải là hàng tiêu hao, thiết bị phải là hàng cho thuê.",
+    "ServiceItemNotInConference": "Mặt hàng không thuộc hội nghị này.",
+    "SupplierNotFound": "Không tìm thấy nhà cung cấp hoặc tài khoản đã bị khóa.",
+    "BreakNotSelectable": "Suất ăn vừa thay đổi, vui lòng tải lại trang và chọn lại.",
+    "EquipmentAlreadyRequested": "Phiên này đã có yêu cầu cho thiết bị đó, hãy sửa số lượng của yêu cầu cũ.",
+    "RequestAlreadyReviewed": "Ban tổ chức đã xử lý yêu cầu này nên không sửa được nữa."
   },
   "common": {
     "cancel": "Hủy",
@@ -255,7 +269,8 @@
     "registrations": "Đăng ký",
     "schedule": "Lịch",
     "scheduleIssues": "Lịch đã công bố có vi phạm",
-    "accounts": "Tài khoản"
+    "accounts": "Tài khoản",
+    "services": "Dịch vụ"
   },
   "forbidden": {
     "title": "Bạn không có quyền truy cập",
@@ -306,7 +321,12 @@
       "open": "Mở",
       "openNamed": "Mở {{name}}",
       "emptyTitle": "Bạn chưa có hội nghị nào",
-      "emptyDescription": "Tạo hội nghị đầu tiên, khai ngày tổ chức, phòng và phiên trình bày."
+      "emptyDescription": "Tạo hội nghị đầu tiên, khai ngày tổ chức, phòng và phiên trình bày.",
+      "pendingWork": "Cần xử lý:",
+      "pendingRegistrations_one": "{{count}} đăng ký chờ duyệt",
+      "pendingRegistrations_other": "{{count}} đăng ký chờ duyệt",
+      "pendingEquipmentRequests_one": "{{count}} yêu cầu thiết bị",
+      "pendingEquipmentRequests_other": "{{count}} yêu cầu thiết bị"
     },
     "create": {
       "title": "Tạo hội nghị",
@@ -370,7 +390,11 @@
       "breakName": "Nghỉ trưa"
     },
     "deleteDayScheduled_one": "vị trí của {{count}} phiên trong lịch đã công bố (phiên sẽ thành chưa có giờ — cần xếp lại)",
-    "deleteDayScheduled_other": "vị trí của {{count}} phiên trong lịch đã công bố (phiên sẽ thành chưa có giờ — cần xếp lại)"
+    "deleteDayScheduled_other": "vị trí của {{count}} phiên trong lịch đã công bố (phiên sẽ thành chưa có giờ — cần xếp lại)",
+    "deleteDayVouchers_one": "{{count}} voucher suất ăn",
+    "deleteDayVouchers_other": "{{count}} voucher suất ăn",
+    "deleteBreakVouchers_one": "Xóa kèm {{count}} voucher suất ăn của người tham dự.",
+    "deleteBreakVouchers_other": "Xóa kèm {{count}} voucher suất ăn của người tham dự."
   },
   "rooms": {
     "title": "Phòng",
@@ -559,7 +583,23 @@
       "backToInvitations": "Về Lời mời trình bày"
     },
     "published": "Đã công bố chương trình",
-    "publishedNote": "Chương trình đã công bố — giờ, phòng hiện ở mỗi phiên. Bạn nhận email khi lịch phiên của bạn thay đổi."
+    "publishedNote": "Chương trình đã công bố — giờ, phòng hiện ở mỗi phiên. Bạn nhận email khi lịch phiên của bạn thay đổi.",
+    "equipment": {
+      "open": "Thiết bị",
+      "title": "Thiết bị — {{title}}",
+      "noItems": "Ban tổ chức chưa có thiết bị nào để xin.",
+      "standard": "Phòng nào cũng có: {{items}}. Chỉ xin những gì cần thêm.",
+      "noStandard": "Chọn thiết bị cần cho phiên của bạn.",
+      "requestMore": "Xin thêm",
+      "item": "Thiết bị",
+      "quantity": "Số lượng",
+      "send": "Gửi yêu cầu",
+      "sent": "Đã gửi yêu cầu.",
+      "saved": "Đã lưu số lượng.",
+      "withdraw": "Rút",
+      "withdrawTitle": "Rút yêu cầu \"{{name}}\"?",
+      "withdrawn": "Đã rút yêu cầu."
+    }
   },
   "ticketTypes": {
     "title": "Vé",
@@ -763,10 +803,10 @@
     "concurrencyError": "Số vé vừa thay đổi, vui lòng kiểm tra lại và gửi lại.",
     "sections": {
       "ticket": "1. Loại vé",
-      "meal": "2. Chế độ ăn",
+      "meal": "2. Suất ăn",
       "interests": "3. Phiên quan tâm"
     },
-    "mealTitle": "Chế độ ăn",
+    "mealTitle": "Suất ăn",
     "interestsTitle": "Phiên quan tâm",
     "ticketRequired": "Chọn một loại vé",
     "soldOutWaitlist_zero": "Hết vé — đăng ký vào danh sách chờ",
@@ -775,11 +815,12 @@
     "approvalManual": "Ban tổ chức duyệt từng đăng ký. Thanh toán (nếu có) theo hướng dẫn của ban tổ chức.",
     "approvalAuto": "Đăng ký được xác nhận ngay khi còn chỗ. Thanh toán (nếu có) theo hướng dẫn của ban tổ chức.",
     "fields": {
-      "diet": "Suất ăn",
+      "diet": "Chế độ ăn",
       "allergies": "Dị ứng (nếu có)",
       "ticket": "Loại vé",
       "dates": "Thời gian",
-      "registeredAt": "Đăng ký lúc"
+      "registeredAt": "Đăng ký lúc",
+      "meals": "Suất phục vụ"
     },
     "picked_one": "Đã chọn {{count}}",
     "picked_other": "Đã chọn {{count}}",
@@ -803,11 +844,11 @@
     "notRegistered": "Bạn chưa đăng ký hội nghị này",
     "conferencePage": "Trang hội nghị →",
     "rejectedNote": "Ban tổ chức chưa chấp nhận đăng ký này. Bạn không đăng ký lại được ở hội nghị này.",
-    "lockedNote": "Đã đóng đăng ký — chế độ ăn và phiên quan tâm chỉ còn xem.",
+    "lockedNote": "Đã đóng đăng ký — suất ăn và phiên quan tâm chỉ còn xem.",
     "saved": "Đã lưu",
     "tabRegistration": "Đăng ký",
     "tabAgenda": "Lịch của tôi",
-    "interestsOnlyNote": "Đã đóng đăng ký — chế độ ăn chỉ còn xem. Chương trình đã công bố nên bạn vẫn bỏ / thêm được phiên quan tâm.",
+    "interestsOnlyNote": "Đã đóng đăng ký — suất ăn chỉ còn xem. Chương trình đã công bố nên bạn vẫn bỏ / thêm được phiên quan tâm.",
     "agenda": {
       "notApproved": "Đăng ký của bạn chưa được duyệt — lịch dưới đây để tham khảo.",
       "notPublished": "Chương trình chưa công bố. Đây là các phiên bạn quan tâm — giờ và phòng sẽ có khi ban tổ chức công bố, bạn sẽ nhận email.",
@@ -821,6 +862,11 @@
       "unscheduledTitle": "Đang cập nhật giờ",
       "removeInterest": "Bỏ «{{title}}» khỏi lịch của tôi",
       "removed": "Đã bỏ khỏi lịch của tôi"
+    },
+    "meals": {
+      "included": "gồm trong vé",
+      "optional": "tự chọn",
+      "help": "Chỉ chọn suất bạn sẽ dùng, để ban tổ chức đặt đủ và không lãng phí."
     }
   },
   "schedule": {
@@ -1069,5 +1115,99 @@
       "All": "Chưa có tài khoản nào"
     },
     "noMatch": "Không tìm thấy tài khoản khớp"
+  },
+  "services": {
+    "title": "Dịch vụ",
+    "tabs": {
+      "catalog": "Danh mục",
+      "breaks": "Suất trong khung nghỉ",
+      "requests": "Yêu cầu thiết bị"
+    },
+    "kind": {
+      "Consumable": "Tiêu hao",
+      "Rental": "Cho thuê"
+    },
+    "catalog": {
+      "add": "Thêm mặt hàng",
+      "addTitle": "Thêm mặt hàng",
+      "editTitle": "Sửa mặt hàng",
+      "columns": {
+        "name": "Mặt hàng",
+        "kind": "Loại",
+        "supplier": "Nhà cung cấp",
+        "price": "Đơn giá",
+        "quantityPerRoom": "Mỗi phòng",
+        "available": "Có sẵn"
+      },
+      "kindHint": {
+        "Consumable": "Tính theo người, ví dụ suất ăn. Không đổi được sau khi tạo.",
+        "Rental": "Tính theo số phòng chạy cùng lúc, ví dụ micro. Không đổi được sau khi tạo."
+      },
+      "kindLocked": "Không đổi được loại sau khi tạo.",
+      "nameVi": "Tên (tiếng Việt)",
+      "nameEn": "Tên (tiếng Anh)",
+      "pricePerServing": "Đơn giá một suất",
+      "pricePerDay": "Đơn giá thuê một ngày",
+      "priceHint": "Tiền trả nhà cung cấp, người tham dự không thấy.",
+      "noSuppliers": "Chưa có tài khoản nhà cung cấp nào.",
+      "quantityPerRoom": "Mỗi phòng cần",
+      "quantityPerRoomHint": "0 = chỉ thuê khi có yêu cầu.",
+      "available": "Đã có sẵn",
+      "availableHint": "Tổng cả hội nghị, các phòng dùng chung.",
+      "empty": "Chưa có mặt hàng nào. Thêm suất ăn, thiết bị mà nhà cung cấp phục vụ hội nghị.",
+      "deleteTitle": "Xóa mặt hàng \"{{name}}\"?",
+      "saved": "Đã lưu mặt hàng.",
+      "deleted": "Đã xóa mặt hàng."
+    },
+    "breaks": {
+      "columns": {
+        "break": "Khung nghỉ",
+        "item": "Phục vụ",
+        "mode": "Chế độ",
+        "vouchers": "Voucher"
+      },
+      "noService": "Không phục vụ",
+      "itemOf": "Món phục vụ ở {{name}}",
+      "included": "Gồm trong vé",
+      "optional": "Tự chọn",
+      "saved": "Đã lưu suất của khung nghỉ.",
+      "savedIncluded": "Đã lưu. Voucher đang được cấp cho người đã duyệt.",
+      "removed": "Đã gỡ suất khỏi khung nghỉ.",
+      "removeTitle": "Gỡ suất của \"{{name}}\"?",
+      "removeBody_one": "{{count}} voucher của người tham dự sẽ bị xóa.",
+      "removeBody_other": "{{count}} voucher của người tham dự sẽ bị xóa.",
+      "removeOk": "Gỡ suất",
+      "noBreaks": "Hội nghị chưa có khung nghỉ nào để phục vụ.",
+      "toDays": "Thêm khung nghỉ",
+      "noConsumable": "Danh mục chưa có hàng tiêu hao nào. Thêm suất ăn ở tab Danh mục trước.",
+      "closedWarning": "Đã đóng đăng ký: khung chuyển sang \"Tự chọn\" lúc này sẽ không ai chọn được nữa.",
+      "note": "\"Gồm trong vé\": ai được duyệt cũng có voucher. \"Tự chọn\": chỉ người đã chọn khi đăng ký mới có."
+    },
+    "requests": {
+      "columns": {
+        "session": "Phiên",
+        "item": "Thiết bị",
+        "quantity": "Số lượng",
+        "status": "Trạng thái"
+      },
+      "status": {
+        "Pending": "Chờ duyệt",
+        "Approved": "Đã duyệt",
+        "Rejected": "Từ chối"
+      },
+      "add": "Thêm cho phiên",
+      "addTitle": "Thêm thiết bị cho phiên",
+      "addOk": "Thêm",
+      "added": "Đã thêm thiết bị cho phiên.",
+      "noRental": "Danh mục chưa có hàng cho thuê nào.",
+      "quantityHint": "Số cần thêm ngoài mức mỗi phòng.",
+      "approve": "Duyệt",
+      "reject": "Từ chối",
+      "change": "Đổi",
+      "approved": "Đã duyệt yêu cầu.",
+      "rejected": "Đã từ chối yêu cầu.",
+      "empty": "Chưa có yêu cầu thiết bị nào.",
+      "note": "Chỉ yêu cầu đã duyệt mới được tính vào số lượng đặt nhà cung cấp."
+    }
   }
 }

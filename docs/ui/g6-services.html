@@ -9,6 +9,7 @@
   Token màu/chữ và khung Shell A / Shell B giống docs/ui/g5-scheduling.html (PROJECT.md mục 9).
   Shell A: quản trị viên, ban tổ chức, nhà cung cấp. Shell B: người tham dự, diễn giả.
   Thanh công cụ trên cùng và các nút "Trạng thái" chỉ để xem mockup, không có trong sản phẩm.
+  Màn có từ nhóm trước (form đăng ký, đăng ký của tôi, lời mời, ngày và khung nghỉ) vẽ đủ như bản đang chạy, không ghi "như G4".
   Số liệu lấy từ docs/design/scenario.md (B3–B5, B15–B17); tổng tiền tính từ dữ liệu mẫu.
 -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -211,6 +212,13 @@ table.list .nowrap{white-space:nowrap}
 .chk{display:inline-flex; align-items:center; gap:7px; font-size:14px; cursor:pointer}
 .chk i{width:16px; height:16px; border:1px solid var(--line); border-radius:var(--r-sm); display:inline-flex; align-items:center; justify-content:center; font-style:normal; font-size:11px; background:var(--surface)}
 .chk.on i{background:var(--primary); border-color:var(--primary); color:var(--primary-ink)}
+.price{color:var(--primary); white-space:nowrap}
+.tkpick{display:grid; gap:10px}
+.tkc{display:flex; align-items:center; gap:12px; border:1px solid var(--line); border-radius:var(--r); padding:12px 14px; cursor:pointer}
+.tkc.on{border-color:var(--primary); background:var(--primary-soft)}
+.tkc-b{flex:1; display:flex; flex-direction:column}
+.radio{width:16px; height:16px; border-radius:50%; border:1px solid var(--line); flex:none; background:var(--surface)}
+.radio.on{border:5px solid var(--primary)}
 .okline{display:flex; align-items:center; gap:8px; font-size:14px}
 .ck{width:20px; height:20px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:12px; font-weight:700}
 .ck.ok{background:var(--ok-soft); color:var(--ok)} .ck.bad{background:var(--danger-soft); color:var(--danger)}
@@ -317,9 +325,11 @@ body.phone .inv .ses .trk{display:none}
 .cf + .h2{margin-top:22px}
 .dl{gap:12px 16px; font-size:14px} .dl span{display:block; font-size:12.5px; color:var(--muted)}
 .progress.still span{animation:none; margin:0}
-.srv{display:flex; gap:10px; justify-content:space-between; padding:7px 0; border-bottom:1px dashed var(--line)}
+.srv{display:flex; gap:4px 10px; flex-wrap:wrap; align-items:center; padding:5px 0}
 .chk.lock{cursor:default} .chk.on.lock i{background:var(--muted); border-color:var(--muted)}
-.fold{padding:12px 16px; margin-bottom:14px; font-weight:600}
+.todo{margin:10px 0 0} .todo span:last-child{display:flex; gap:2px 10px; flex-wrap:wrap} .cfc .bd .todo a{font-weight:600}
+body.phone .spk{flex-wrap:wrap} body.phone .spk .nm{flex-basis:100%}
+.off{opacity:.6}
 .alert a,.list a{color:var(--primary); cursor:pointer; font-weight:600}
 body.phone .grid2, body.phone .grid3{grid-template-columns:1fr}
 body.phone .cf{grid-template-columns:1fr}
@@ -417,7 +427,9 @@ function quantity(line){
 // ---------- MÀN VÀ TRẠNG THÁI MẪU ----------
 const SCREENS = {
   accounts:{ role:'admin', tab:['QT: Tài khoản','ADMIN: Accounts'], states:{ pending:['Chờ duyệt','Pending'], all:['Tất cả','All'], reject:['Hộp từ chối','Reject dialog'], create:['Tạo tài khoản','Create account'] } },
+  conferences:{ role:'org', tab:['BTC: Hội nghị của tôi','ORG: My conferences'], states:{ list:['Có việc cần xử lý','Needs action'] } },
   services:{ role:'org', tab:['BTC: Dịch vụ','ORG: Services'], states:{ catalog:['Danh mục','Catalogue'], item:['Hộp thêm mặt hàng','Item dialog'], breaks:['Suất trong khung nghỉ','Break servings'], requests:['Yêu cầu thiết bị','Equipment requests'] } },
+  days:{ role:'org', tab:['BTC: Ngày và khung nghỉ','ORG: Days and breaks'], states:{ list:['Danh sách','List'], delBreak:['Hộp xóa khung nghỉ','Delete break'], delDay:['Hộp xóa ngày','Delete day'] } },
   orders:{ role:'org', tab:['BTC: Đơn dịch vụ','ORG: Service orders'], states:{ locked:['Chưa công bố lịch','Schedule not published'], demand:['Có nhu cầu, chưa có đơn','Demand, no orders'], list:['Đã có đơn','With orders'], drift:['Nhu cầu lệch đơn','Demand differs'] } },
   order:{ role:'org', tab:['BTC: Chi tiết đơn','ORG: Order detail'], states:{ draft:['Nháp','Draft'], delivering:['Đang giao','Delivering'], rejected:['Bị từ chối','Rejected'] } },
   supOrders:{ role:'sup', tab:['NCC: Đơn hàng','SUP: Orders'], states:{ list:['Danh sách','List'] } },
@@ -439,9 +451,10 @@ function sidebar(role){
   const logo = '<div class="logo"><i></i>ConfHub</div>';
   if (role === 'admin') return logo + navItem('☺', L('Tài khoản','Accounts'), ['accounts'], '<span class="cnt">3</span>');
   if (role === 'sup') return logo + navItem('▤', L('Đơn hàng','Orders'), ['supOrders','supOrder'], '<span class="cnt">2</span>');
-  return logo + '<div class="conf"><span class="back">' + L('← Tất cả hội nghị','← All conferences') + '</span><b>' + CONF() + '</b>' + (current.screen === 'orders' && current.orders === 'locked' ? tag('draft', L('Đã đóng đăng ký','Registration closed')) : tag('ok', L('Đã công bố lịch','Schedule published'))) + '</div>' +
-    navItem('ⓘ', L('Tổng quan','Overview'), []) + navItem('▤', L('Ngày và khung nghỉ','Days and breaks'), []) + navItem('⌂', L('Phòng','Rooms'), []) +
-    navItem('≡', L('Phiên','Sessions'), []) + navItem('☺', L('Diễn giả','Speakers'), []) + navItem('◇', L('Vé','Tickets'), []) + navItem('✓', L('Đăng ký','Registrations'), []) +
+  if (current.screen === 'conferences') return logo + navItem('▦', L('Hội nghị','Conferences'), ['conferences']);
+  return logo + '<div class="conf"><span class="back" data-go="conferences">' + L('← Tất cả hội nghị','← All conferences') + '</span><b>' + CONF() + '</b>' + (current.screen === 'orders' && current.orders === 'locked' ? tag('draft', L('Đã đóng đăng ký','Registration closed')) : tag('ok', L('Đã công bố lịch','Schedule published'))) + '</div>' +
+    navItem('ⓘ', L('Tổng quan','Overview'), []) + navItem('▤', L('Ngày và khung nghỉ','Days and breaks'), ['days']) + navItem('⌂', L('Phòng','Rooms'), []) +
+    navItem('≡', L('Phiên','Sessions'), []) + navItem('☺', L('Diễn giả','Speakers'), []) + navItem('◇', L('Vé','Tickets'), []) + navItem('✓', L('Đăng ký','Registrations'), [], '<span class="cnt">2</span>') +
     navItem('▦', L('Lịch','Schedule'), []) + navItem('☕', L('Dịch vụ','Services'), ['services'], '<span class="cnt">1</span>') + navItem('▣', L('Đơn dịch vụ','Service orders'), ['orders','order'], '<span class="dot"></span>');
 }
 function statesBar(){
@@ -486,6 +499,32 @@ function accountsHtml(st){
   html += '<div class="toolbar"><div class="segm"><span class="' + (isAll ? '' : 'on') + '" data-state="pending">' + L('Chờ duyệt','Pending') + ' (3)</span><span class="' + (isAll ? 'on' : '') + '" data-state="all">' + L('Tất cả','All') + '</span></div>' +
     '<div class="input" style="width:auto;min-width:180px">' + L('Mọi vai trò','Any role') + '<span class="suf">▾</span></div><div class="input" style="width:auto;min-width:230px"><span class="ph">' + L('Tìm họ tên, email, đơn vị','Search name, email, organization') + '</span></div></div>';
   return html + '<div class="card">' + table(heads, isAll ? all : pending) + '</div>';
+}
+
+// ---------- BTC: HỘI NGHỊ CỦA TÔI (dòng "Cần xử lý", Huy chốt 2026-12-24) ----------
+function conferencesHtml(){
+  const card = (status, name, meta, todo, counts, isOpenable) => '<div class="card cfc"><div class="bd">' + status + '<b style="margin-top:8px">' + name + '</b><span class="muted">' + meta + '</span>' +
+    (todo ? '<div class="alert warn todo"><span class="ic">!</span><span><strong>' + L('Cần xử lý:','Needs action:') + '</strong>' + todo + '</span></div>' : '') +
+    '<div class="meta"><div><b>' + counts[0] + '</b>' + L('phòng','rooms') + '</div><div><b>' + counts[1] + '</b>' + L('phiên','sessions') + '</div><div><b>' + counts[2] + '</b>' + L('DG nhận lời','speakers accepted') + '</div></div>' +
+    '<div style="text-align:right; margin-top:12px">' + btn(L('Mở','Open'),'default sm', isOpenable ? 'data-go="services" data-to="catalog"' : '') + '</div></div></div>';
+  return pageHead(L('Hội nghị của tôi','My conferences'), btn('+ ' + L('Tạo hội nghị','New conference'))) + '<div class="cf">' +
+    card(tag('ok', L('Đã công bố lịch','Schedule published')), CONF(), '03–04/12/2026 · ' + L('Trung tâm Hội nghị A','Convention Center A'),
+      '<a>' + L('2 đăng ký chờ duyệt','2 pending registrations') + '</a><a data-go="services" data-to="requests">' + L('1 yêu cầu thiết bị','1 equipment request') + '</a>', ['3','12','9/10'], true) +
+    card(tag('draft', L('Nháp','Draft')), L('Dữ liệu mở 2027','Open Data 2027'), '12/03/2027 · ' + L('Hội trường B','Hall B'), '', ['2','4','1/3'], false) +
+    card(tag('draft', L('Đã kết thúc','Finished')), L('Đô thị thông minh 2025','Smart City 2025'), '20–21/11/2025 · ' + L('Hội trường A','Hall A'), '', ['4','16','14/15'], false) + '</div>' +
+    '<div class="note">' + L('Dòng "Cần xử lý" chỉ hiện khi có việc chờ; bấm vào từng mục là sang đúng trang. Hội nghị đã kết thúc thì không nhắc.','The "Needs action" line only shows when something is waiting; each item opens its page. Finished conferences are never flagged.') + '</div>';
+}
+
+// ---------- BTC: NGÀY VÀ KHUNG NGHỈ (phần đổi ở G6: hộp xóa nêu số voucher, BR94) ----------
+function daysHtml(st){
+  const html = pageHead(L('Ngày và khung nghỉ','Days and breaks'), btn('+ ' + L('Thêm ngày','Add day')));
+  const editDelete = to => acts(btn(L('Sửa','Edit'),'link'), btn(L('Xóa','Delete'),'link danger', to ? 'data-state="' + to + '"' : ''));
+  const brk = (time, name, to) => '<div class="brk"><span class="tm">' + time + '</span><span style="flex:1">' + name + '</span>' + editDelete(to) + '</div>';
+  const day = (title, hours, to, rows) => '<div class="card daycard"><div class="hd"><h3>' + title + '</h3><span class="spacer"></span><b>' + hours + '</b>' + editDelete(to) + '</div><div class="bd">' + rows + '<div style="margin-top:12px">' + btn('+ ' + L('Thêm khung nghỉ','Add break'),'default sm') + '</div></div></div>';
+  if (st === 'delBreak') return html + modal(L('Xóa khung nghỉ "Nghỉ trưa"?','Delete break "Lunch break"?'), L('Xóa kèm 287 voucher suất ăn của người tham dự.','Also deletes 287 attendee meal vouchers.'), btn(L('Hủy','Cancel'),'default','data-state="list"') + btn(L('Xóa','Delete'),'danger'));
+  if (st === 'delDay') return html + modal(L('Xóa Ngày 1 (Thứ Năm 03/12/2026)?','Delete Day 1 (Thu, Dec 3, 2026)?'), L('Xóa kèm 2 khung nghỉ, 439 voucher suất ăn, 6 khoảng giờ rảnh diễn giả đã khai cho ngày này.','Also deletes 2 breaks, 439 meal vouchers, 6 availability ranges declared by speakers for this day.'), btn(L('Hủy','Cancel'),'default','data-state="list"') + btn(L('Xóa','Delete'),'danger'));
+  return html + day(L('Ngày 1 · Thứ Năm 03/12/2026','Day 1 · Thu, Dec 3, 2026'), '08:30 – 17:00', 'delDay', brk('11:30 – 13:00', L('Nghỉ trưa','Lunch break'), 'delBreak') + brk('15:00 – 15:15', 'Tea break', '')) +
+    day(L('Ngày 2 · Thứ Sáu 04/12/2026','Day 2 · Fri, Dec 4, 2026'), '08:00 – 12:00', '', brk('10:00 – 10:15', L('Giải lao','Coffee break'), ''));
 }
 
 // ---------- BTC: DỊCH VỤ (UC21, UC24) ----------
@@ -605,31 +644,62 @@ function supOrderHtml(st){
 }
 
 // ---------- NGƯỜI THAM DỰ (UC22) ----------
-function mealsCard(isLocked, hasServings, title){
+function ticketCard(){
+  const ticket = (on, name, seats, isSoldOut, price) => '<label class="tkc' + (on ? ' on' : '') + '"><span class="radio' + (on ? ' on' : '') + '"></span><span class="tkc-b"><b>' + name + '</b><span class="small' + (isSoldOut ? '" style="color:var(--danger)"' : ' muted"') + '>' + seats + '</span></span><b class="price">' + money(price) + '</b></label>';
+  return '<div class="card" style="margin-bottom:14px"><div class="hd"><h3>1. ' + L('Loại vé','Ticket type') + '</h3></div><div class="bd"><div class="tkpick">' +
+    ticket(true, L('Vé thường','Regular ticket'), L('Còn 12 chỗ','12 seats left'), false, 300000) +
+    ticket(false, L('Vé sinh viên','Student ticket'), L('Hết vé — đăng ký vào danh sách chờ (4 người đang chờ)','Sold out — join the waitlist (4 people waiting)'), true, 100000) + '</div>' +
+    '<div class="help">' + L('Ban tổ chức duyệt từng đăng ký. Thanh toán (nếu có) theo hướng dẫn của ban tổ chức.','The organizer reviews each registration. Payment (if any) follows the organizer\'s instructions.') + '</div></div></div>';
+}
+// footer: nút Lưu ở "Đăng ký của tôi"; form đăng ký dùng nút Gửi chung ở cuối trang.
+function mealsCard(isLocked, hasServings, title, footer){
+  const off = isLocked ? ' class="off"' : '';
   const chk = (on, text, sub, locked) => '<div class="srv"><span class="chk' + (on ? ' on' : '') + (locked ? ' lock' : '') + '"><i>' + (on ? '✓' : '') + '</i>' + text + '</span><span class="small muted">' + sub + '</span></div>';
-  let html = '<div class="card" style="margin-bottom:14px"><div class="hd"><h3>' + title + '</h3></div><div class="bd">' +
+  let html = '<div class="card" style="margin-bottom:14px"><div class="hd"><h3>' + title + '</h3></div><div class="bd"><div' + off + '>' +
     field(L('Chế độ ăn','Diet'), '<div class="segm"><span>' + L('Mặn','Regular') + '</span><span class="on">' + L('Chay','Vegetarian') + '</span></div>') +
-    field(L('Dị ứng (nếu có)','Allergies (if any)'), '<div class="chks">' + [L('Hải sản','Seafood'), L('Đậu phộng','Peanuts'), L('Sữa','Dairy'), 'Gluten'].map(a => '<span class="chk"><i></i>' + a + '</span>').join('') + '</div>');
+    field(L('Dị ứng (nếu có)','Allergies (if any)'), '<div class="chks">' + [L('Hải sản','Seafood'), L('Đậu phộng','Peanuts'), L('Sữa','Dairy'), 'Gluten'].map((a, i) => '<span class="chk' + (i === 1 ? ' on' : '') + '"><i>' + (i === 1 ? '✓' : '') + '</i>' + a + '</span>').join('') + '</div>') + '</div>';
   if (hasServings) html += '<div class="field" style="margin-bottom:0"><label>' + L('Suất phục vụ','Servings') + '</label>' +
-    '<div class="grp">' + D1() + '</div>' + chk(true, itemName('lunch'), L('11:30 · gồm trong vé','11:30 · included'), true) + chk(true, itemName('tea'), L('15:00 · tự chọn','15:00 · optional'), isLocked) +
-    '<div class="grp">' + D2() + '</div>' + chk(true, itemName('tea'), L('10:00 · gồm trong vé','10:00 · included'), true) + '<div class="help">' + L('Chỉ chọn suất bạn sẽ dùng, để ban tổ chức đặt đủ và không lãng phí.','Pick only what you will use so the organizer orders the right amount.') + '</div></div>';
-  return html + '</div></div>';
+    '<div class="grp"><b>' + L('Thứ Năm 03/12','Thu, Dec 3') + '</b></div>' + chk(true, itemName('lunch'), L('11:30 · Nghỉ trưa · gồm trong vé','11:30 · Lunch break · included in the ticket'), true) + chk(true, itemName('tea'), L('15:00 · Tea break · tự chọn','15:00 · Tea break · optional'), isLocked) +
+    '<div class="grp"><b>' + L('Thứ Sáu 04/12','Fri, Dec 4') + '</b></div>' + chk(true, itemName('tea'), L('10:00 · Giải lao · gồm trong vé','10:00 · Coffee break · included in the ticket'), true) + (isLocked ? '' : '<div class="help">' + L('Chỉ chọn suất bạn sẽ dùng, để ban tổ chức đặt đủ và không lãng phí.','Pick only what you will use so the organizer orders the right amount.') + '</div>') + '</div>';
+  return html + (footer ? '<div style="margin-top:14px">' + footer + '</div>' : '') + '</div></div>';
+}
+function interestsCard(isLocked, title, footer){
+  const session = (on, name, minutes) => '<div class="srv"><span class="chk' + (on ? ' on' : '') + (isLocked ? ' lock' : '') + '"><i>' + (on ? '✓' : '') + '</i>' + name + '</span><span class="small muted">· ' + minutes + ' ' + L('phút','min') + '</span></div>';
+  const group = (track, name, rows) => '<div class="grp k' + track + '"><i class="sw kc"></i><b>' + name + '</b></div>' + rows;
+  return '<div class="card" style="margin-bottom:14px"><div class="hd"><h3>' + title + '</h3><span class="spacer small muted">' + L('Đã chọn 2','2 selected') + '</span></div><div class="bd">' +
+    (footer ? '' : '<div class="help" style="margin:0 0 10px">' + L('Không bắt buộc. Giúp ban tổ chức xếp các phiên bạn quan tâm không trùng giờ. Sửa được đến khi đóng đăng ký.','Optional. Helps the organizer avoid scheduling your sessions at the same time. Editable until registration closes.') + '</div>') +
+    group(1, L('Công nghệ','Technology'), session(true, L('AI trong nông nghiệp','AI in agriculture'), 60) + session(false, L('Blockchain cho tín chỉ carbon','Blockchain for carbon credits'), 60) + session(true, L('Điện mặt trời áp mái','Rooftop solar'), 90)) +
+    group(2, L('Kinh tế','Economics'), session(false, L('Tài chính xanh cho doanh nghiệp nhỏ','Green finance for small businesses'), 45)) +
+    group(0, L('Khác','Other'), session(false, L('Keynote: Kinh tế tuần hoàn','Keynote: Circular economy'), 90)) +
+    (footer && !isLocked ? '<div style="margin-top:14px">' + footer + '</div>' : '') + '</div></div>';
 }
 function registerHtml(st){
   return '<div class="crumb">' + CONF() + ' / ' + L('Đăng ký tham dự','Register') + '</div>' + pageHead(L('Đăng ký tham dự','Register')) +
-    '<div class="card fold">1. ' + L('Loại vé','Ticket type') + ' <span class="muted">— ' + L('như G4','as in G4') + '</span></div>' + mealsCard(false, st === 'form', '2. ' + L('Suất ăn','Meals')) +
-    '<div class="card fold">3. ' + L('Phiên quan tâm','Sessions you like') + ' <span class="muted">— ' + L('như G4','as in G4') + '</span></div><div style="text-align:right">' + btn(L('Gửi đăng ký','Submit')) + '</div>';
+    '<p class="muted" style="margin:-8px 0 14px">' + L('Hạn đăng ký: 17:00 01/12/2026','Deadline: 17:00, Dec 1, 2026') + '</p>' +
+    ticketCard() + mealsCard(false, st === 'form', '2. ' + L('Suất ăn','Meals')) + interestsCard(false, '3. ' + L('Phiên quan tâm','Sessions of interest')) +
+    '<div style="display:flex; gap:8px; justify-content:flex-end">' + btn(L('Hủy','Cancel'),'default') + btn(L('Gửi đăng ký','Submit registration')) + '</div>';
 }
 function myregHtml(st){
   const locked = st === 'locked';
-  return '<div class="crumb">' + L('Đăng ký của tôi','My registrations') + ' / ' + CONF() + '</div>' + pageHead(CONF(), '', tag('ok', L('Đã duyệt','Approved'))) + (locked ? alertBox('info', L('Đã đóng đăng ký, suất ăn chỉ còn xem.','Registration has closed; meals are read-only.')) : '') +
-    mealsCard(locked, true, L('Suất ăn','Meals')).replace('</div></div></div>', '</div></div>' + (locked ? '' : '<div style="margin-top:14px">' + btn(L('Lưu','Save')) + '</div>') + '</div>');
+  const info = (label, value) => '<div><span>' + label + '</span>' + value + '</div>';
+  const save = btn(L('Lưu','Save'));
+  return '<div class="crumb"><a>' + L('Đăng ký của tôi','My registrations') + '</a> / ' + CONF() + '</div>' + pageHead(CONF(), btn(L('Trang hội nghị →','Conference page →'),'link'), tag('ok', L('Đã duyệt','Approved'))) +
+    '<div class="subtabs"><span class="on">' + L('Đăng ký','Registration') + '</span><span>' + L('Lịch của tôi','My agenda') + '</span></div>' +
+    (locked ? alertBox('warn', L('Đã đóng đăng ký — suất ăn và phiên quan tâm chỉ còn xem.','Registration is closed — meals and interested sessions are read-only.')) : '') +
+    '<div class="card" style="margin-bottom:14px"><div class="bd grid3 dl">' + info(L('Loại vé','Ticket type'), '<b>' + L('Vé thường','Regular ticket') + '</b> · ' + money(300000)) + info(L('Thời gian','Dates'), '03–04/12/2026') + info(L('Đăng ký lúc','Registered at'), '09:41 30/11/2026') + '</div></div>' +
+    mealsCard(locked, true, L('Suất ăn','Meals'), locked ? '' : save) + interestsCard(locked, L('Phiên quan tâm','Sessions of interest'), save);
 }
 
 // ---------- DIỄN GIẢ (UC23) ----------
 function speakingHtml(){
-  const session = (title, when) => '<div class="ses"><div class="trk k1 kc"></div><div class="body"><div class="thead"><span class="t">' + title + '</span>' + tag('ok', L('Đã nhận lời','Accepted')) + '</div><span class="when">' + when + '</span></div><div class="acts">' + btn(L('Thiết bị','Equipment'),'default sm') + '</div></div>';
-  return pageHead(L('Lời mời trình bày','Speaking invitations')) + '<div class="card inv"><div class="hd"><h3>' + CONF() + '</h3></div>' + session(L('AI trong nông nghiệp','AI in agriculture'), D1() + ' · 10:15–11:15 · P101') + session(L('Blockchain cho tín chỉ carbon','Blockchain for carbon credits'), D1() + ' · 13:00–14:00 · P102') + '</div>' +
+  const accepted = btn(L('Thiết bị','Equipment'),'default sm') + btn(L('Rút lui','Withdraw'),'danger sm');
+  const pending = btn(L('Từ chối','Decline'),'default sm') + btn(L('Nhận lời','Accept'),'sm');
+  const session = (track, title, isAccepted, meta, when, co) => '<div class="ses"><div class="trk k' + track + ' kc"></div><div class="body"><div class="thead"><span class="t">' + title + '</span>' + (isAccepted ? tag('ok', L('Đã nhận lời','Accepted')) : '') + '</div><div class="small muted">' + meta + '</div>' + (when ? '<span class="when">' + when + '</span>' : '') +
+    (co ? '<div class="small" style="margin-top:4px">' + L('Cùng trình bày:','Co-speakers:') + ' ' + co + '</div>' : '') + '</div><div class="acts">' + (isAccepted ? accepted : pending) + '</div></div>';
+  return pageHead(L('Lời mời trình bày','Speaking invitations')) + '<div class="card inv"><div class="hd"><div><h3>' + CONF() + '</h3><span class="small muted">03–04/12/2026 · ' + L('Trung tâm Hội nghị A','Convention Center A') + '</span></div><span class="spacer"></span>' + btn(L('Sửa giờ rảnh','Edit availability'),'default sm') + '</div>' +
+    session(1, L('AI trong nông nghiệp','AI in agriculture'), true, L('60 phút · Công nghệ','60 min · Technology'), D1() + ' · 10:15–11:15 · P101', 'Nguyễn Hoa ' + tag('ok', L('Đã nhận lời','Accepted'))) +
+    session(1, L('Blockchain cho tín chỉ carbon','Blockchain for carbon credits'), true, L('60 phút · Công nghệ','60 min · Technology'), D1() + ' · 13:00–14:00 · P102') +
+    session(2, L('Tài chính xanh cho doanh nghiệp nhỏ','Green finance for small businesses'), false, L('45 phút · Kinh tế','45 min · Economics'), '') + '</div>' +
     '<div class="card drawer"><div class="hd"><h3>' + L('Thiết bị — Blockchain cho tín chỉ carbon','Equipment — Blockchain for carbon credits') + '</h3><span class="spacer muted">✕</span></div><div class="bd">' +
     '<p class="small muted" style="margin-top:0">' + L('Phòng nào cũng có: 1 máy chiếu, 2 micro. Chỉ xin những gì cần thêm.','Every room has 1 projector and 2 microphones. Request only what you need on top.') + '</p>' +
     '<div class="spk"><div class="nm">' + itemName('mic') + ' × 1</div>' + tag('warn', L('Chờ ban tổ chức duyệt','Waiting for approval')) + btn(L('Sửa','Edit'),'link') + btn(L('Rút','Withdraw'),'link danger') + '</div>' +
@@ -637,7 +707,7 @@ function speakingHtml(){
 }
 
 // ---------- ĐIỀU PHỐI ----------
-const renderers = { accounts:accountsHtml, services:servicesHtml, orders:ordersHtml, order:orderHtml, supOrders:supOrdersHtml, supOrder:supOrderHtml, register:registerHtml, myreg:myregHtml, speaking:speakingHtml };
+const renderers = { accounts:accountsHtml, conferences:conferencesHtml, days:daysHtml, services:servicesHtml, orders:ordersHtml, order:orderHtml, supOrders:supOrdersHtml, supOrder:supOrderHtml, register:registerHtml, myreg:myregHtml, speaking:speakingHtml };
 function renderAll(){
   const role = SCREENS[current.screen].role; const isA = ['admin','org','sup'].includes(role);
   document.getElementById('tabs').innerHTML = Object.keys(SCREENS).map(key => '<button data-go="' + key + '" aria-pressed="' + (key === current.screen) + '">' + L(SCREENS[key].tab[0], SCREENS[key].tab[1]) + '</button>').join('');

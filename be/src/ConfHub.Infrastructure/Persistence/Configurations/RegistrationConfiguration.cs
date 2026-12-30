@@ -17,7 +17,6 @@ public sealed class RegistrationConfiguration : IEntityTypeConfiguration<Registr
         builder.Property(registration => registration.Id).ValueGeneratedNever();
         builder.Property(registration => registration.Status).HasConversion<string>().HasMaxLength(20);
         builder.Property(registration => registration.DietType).HasConversion<string>().HasMaxLength(20);
-        builder.Property(registration => registration.Allergies).HasColumnName("AllergyFlags");
         builder.Property(registration => registration.TicketCode).HasMaxLength(32);
 
         builder.HasIndex(registration => new { registration.ConferenceId, registration.UserId }).IsUnique();
@@ -40,5 +39,11 @@ public sealed class RegistrationConfiguration : IEntityTypeConfiguration<Registr
             .HasForeignKey(sessionInterest => sessionInterest.RegistrationId)
             .OnDelete(DeleteBehavior.ClientCascade);
         builder.Navigation(registration => registration.SessionInterests).UsePropertyAccessMode(PropertyAccessMode.Field);
+
+        // Voucher: cùng lý do ClientCascade (đường xóa theo của CSDL là từ BreakSlots — xem VoucherConfiguration).
+        builder.HasMany(registration => registration.Vouchers).WithOne()
+            .HasForeignKey(voucher => voucher.RegistrationId)
+            .OnDelete(DeleteBehavior.ClientCascade);
+        builder.Navigation(registration => registration.Vouchers).UsePropertyAccessMode(PropertyAccessMode.Field);
     }
 }

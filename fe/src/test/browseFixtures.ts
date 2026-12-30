@@ -5,6 +5,7 @@ import type {
   Program,
   PublicConferenceDetail,
   PublicConferencePage,
+  PublicMeal,
   PublicSession,
 } from "@/features/browse/types";
 
@@ -39,6 +40,30 @@ export const publicConferencePage: PublicConferencePage = {
   pageSize: 12,
   total: 2,
 };
+
+// Một suất gồm trong vé, một suất tự chọn (T6.2). Hội nghị mẫu mặc định không có suất nào.
+export const meals: PublicMeal[] = [
+  {
+    breakId: "break-1",
+    date: "2026-12-03",
+    breakName: "Nghỉ trưa",
+    startTime: "12:00:00",
+    endTime: "13:00:00",
+    nameVi: "Cơm trưa",
+    nameEn: "Lunch",
+    isServiceOptional: false,
+  },
+  {
+    breakId: "break-2",
+    date: "2026-12-03",
+    breakName: "Nghỉ chiều",
+    startTime: "15:00:00",
+    endTime: "15:15:00",
+    nameVi: "Tea break",
+    nameEn: "Tea break",
+    isServiceOptional: true,
+  },
+];
 
 export const publicConference: PublicConferenceDetail = {
   id: "conf-1",
@@ -80,6 +105,7 @@ export const publicConference: PublicConferenceDetail = {
       waitlistCount: 0,
     },
   ],
+  meals: [],
   myRegistration: null,
 };
 
@@ -208,6 +234,8 @@ export const myRegistration: MyRegistration = {
   dietType: "Regular",
   allergies: ["Seafood"],
   interestSessionIds: ["session-1"],
+  meals: [],
+  selectedBreakIds: [],
   canEdit: true,
   canEditInterests: true,
   registeredAt: "2026-11-30T09:41:00+07:00",

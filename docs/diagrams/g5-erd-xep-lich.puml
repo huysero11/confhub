@@ -58,9 +58,9 @@ package "Xếp lịch" {
     * Number : int
     BaseVersionId : uniqueidentifier <<FK>>
     * Method : nvarchar
-    * W1 : float
-    * W2 : float
-    * W3 : float
+    * ConflictWeight : float
+    * LoadWeight : float
+    * WasteWeight : float
     * Status : nvarchar
     PublishedAt : datetime2 (UTC)
     DurationMs : int

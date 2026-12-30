@@ -12,4 +12,6 @@ public sealed record ConferenceListItemResponse(
     int RoomCount,
     int SessionCount,
     int InvitedSpeakerCount,
-    int AcceptedSpeakerCount);
+    int AcceptedSpeakerCount,
+    int PendingRegistrationCount,
+    int PendingEquipmentRequestCount);

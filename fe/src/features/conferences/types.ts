@@ -18,6 +18,9 @@ export type ConferenceListItem = {
   sessionCount: number;
   invitedSpeakerCount: number;
   acceptedSpeakerCount: number;
+  // Việc chờ ban tổ chức xử lý.
+  pendingRegistrationCount: number;
+  pendingEquipmentRequestCount: number;
 };
 
 export type ConferenceDetail = {
@@ -73,7 +76,7 @@ export type ConferenceDay = {
   date: string;
   startTime: string;
   endTime: string;
-  breaks: BreakSlot[];
+  breaks: ManagedBreakSlot[];
   // Số khoảng giờ rảnh diễn giả đã khai cho ngày này (báo trước khi xóa ngày — BR25).
   availabilityCount: number;
   // Số phiên của lịch đang công bố trong ngày này (cũng báo trước khi xóa ngày — BR78).
@@ -85,6 +88,14 @@ export type BreakSlot = {
   name: string;
   startTime: string;
   endTime: string;
+};
+
+// Khung nghỉ ở trang quản lý: kèm suất đang phục vụ (UC24). voucherCount: số phiếu ăn của khung, báo trước khi
+// gỡ suất hoặc xóa khung (BR94).
+export type ManagedBreakSlot = BreakSlot & {
+  serviceItemId: string | null;
+  isServiceOptional: boolean;
+  voucherCount: number;
 };
 
 export type ConferenceDayRequest = {

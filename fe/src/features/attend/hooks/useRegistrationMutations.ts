@@ -1,10 +1,10 @@
-// useRegistrationMutations.ts — hook đăng ký, sửa chế độ ăn, sửa phiên quan tâm.
+// useRegistrationMutations.ts — hook đăng ký, sửa suất ăn, sửa phiên quan tâm.
 // Xong thì làm mới cả đăng ký của tôi lẫn trang công khai (số chỗ còn lại, nhãn "Đã đăng ký", sao quan tâm).
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { browseKeys } from "@/features/browse/queryKeys";
-import { register, updateInterests, updatePreferences } from "../api";
+import { register, updateInterests, updateMeals, updatePreferences } from "../api";
 import { attendKeys } from "../queryKeys";
-import type { PreferencesRequest, RegisterRequest } from "../types";
+import type { MealChoices, RegisterRequest } from "../types";
 
 function useRefreshRegistrationData() {
   const queryClient = useQueryClient();
@@ -24,12 +24,19 @@ export function useRegister(conferenceId: string) {
   });
 }
 
-export function useUpdatePreferences(conferenceId: string) {
+// Một nút Lưu gọi 2 API lần lượt. Tải lại cả khi lỗi: API sau hỏng thì API trước vẫn đã lưu.
+export function useUpdateMealChoices(conferenceId: string) {
   const refresh = useRefreshRegistrationData();
 
   return useMutation({
-    mutationFn: (request: PreferencesRequest) => updatePreferences(conferenceId, request),
-    onSuccess: refresh,
+    mutationFn: async ({ dietType, allergies, optionalBreakIds }: MealChoices) => {
+      await updatePreferences(conferenceId, { dietType, allergies });
+
+      if (optionalBreakIds) {
+        await updateMeals(conferenceId, optionalBreakIds);
+      }
+    },
+    onSettled: refresh,
   });
 }
 

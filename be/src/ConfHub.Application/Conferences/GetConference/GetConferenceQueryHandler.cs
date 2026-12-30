@@ -2,10 +2,12 @@ using ConfHub.Application.Common.Persistence;
 using ConfHub.Application.Common.Security;
 using ConfHub.Application.Common.Time;
 using ConfHub.Application.Conferences.Specifications;
+using ConfHub.Application.Registrations.Specifications;
 using ConfHub.Application.Schedules.Specifications;
 using ConfHub.Application.Speakers;
 using ConfHub.Application.Speakers.Specifications;
 using ConfHub.Domain.Conferences;
+using ConfHub.Domain.Registrations;
 using ConfHub.Domain.Schedules;
 using ConfHub.Domain.Speakers;
 using MediatR;
@@ -17,6 +19,7 @@ public sealed class GetConferenceQueryHandler(
     ICurrentUser currentUser,
     IReadRepository<SpeakerAvailability> availabilityRepository,
     IReadRepository<ScheduleVersion> versionRepository,
+    IReadRepository<Registration> registrationRepository,
     VenueClock venueClock) : IRequestHandler<GetConferenceQuery, ConferenceDetailResponse>
 {
     public async Task<ConferenceDetailResponse> Handle(GetConferenceQuery request, CancellationToken cancellationToken)
@@ -53,6 +56,15 @@ public sealed class GetConferenceQueryHandler(
             }
         }
 
-        return ConferenceDetailResponse.FromConference(conference, availabilityCounts, publishedSessionCounts, venueClock.UtcNow);
+        var voucherCounts = new Dictionary<Guid, int>();
+        var voucherBreakIds = await registrationRepository.ListAsync(new VoucherBreakIdsSpec(conference.Id), cancellationToken);
+        foreach (var breakId in voucherBreakIds)
+        {
+            voucherCounts.TryGetValue(breakId, out var count);
+            voucherCounts[breakId] = count + 1;
+        }
+
+        return ConferenceDetailResponse.FromConference(
+            conference, availabilityCounts, publishedSessionCounts, voucherCounts, venueClock.UtcNow);
     }
 }

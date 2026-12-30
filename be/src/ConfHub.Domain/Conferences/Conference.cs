@@ -1,5 +1,7 @@
 using ConfHub.Domain.Common;
+using ConfHub.Domain.Conferences.Events;
 using ConfHub.Domain.Registrations;
+using ConfHub.Domain.ServiceItems;
 
 namespace ConfHub.Domain.Conferences;
 
@@ -298,6 +300,73 @@ public sealed class Conference : BaseEntity, IAggregateRoot
         day.RemoveBreak(breakSlot);
     }
 
+    // ---------- SUẤT TRONG KHUNG NGHỈ (G6) ----------
+    // Đổi mặt hàng hoặc đổi sang "tự chọn" thì giữ voucher đang có (BR94) → chỉ cần báo khi khung CHUYỂN thành
+    // "gồm trong vé", lúc đó người đã duyệt mà chưa có voucher phải được cấp bù.
+    public void SetBreakService(Guid dayId, Guid breakId, ServiceItem serviceItem, bool isServiceOptional)
+    {
+        var breakSlot = GetBreak(dayId, breakId);
+        serviceItem.EnsureKind(ServiceItemKind.Consumable);
+
+        var wasIncluded = breakSlot.IsIncludedInTicket;
+        breakSlot.SetService(serviceItem.Id, isServiceOptional);
+        if (breakSlot.IsIncludedInTicket && !wasIncluded)
+        {
+            AddDomainEvent(new BreakServiceIncluded(Id, breakSlot.Id));
+        }
+    }
+
+    public void RemoveBreakService(Guid dayId, Guid breakId)
+    {
+        GetBreak(dayId, breakId).RemoveService();
+    }
+
+    public bool HasBreakService()
+    {
+        return _days.Exists(day => day.Breaks.Any(breakSlot => breakSlot.ServiceItemId is not null));
+    }
+
+    public bool UsesServiceItem(Guid serviceItemId)
+    {
+        return _days.Exists(day => day.Breaks.Any(breakSlot => breakSlot.ServiceItemId == serviceItemId));
+    }
+
+    // Khung có suất gồm trong vé: ai được duyệt cũng có voucher.
+    public List<Guid> GetIncludedBreakIds()
+    {
+        var breakIds = new List<Guid>();
+        foreach (var day in _days)
+        {
+            foreach (var breakSlot in day.Breaks)
+            {
+                if (breakSlot.IsIncludedInTicket)
+                {
+                    breakIds.Add(breakSlot.Id);
+                }
+            }
+        }
+
+        return breakIds;
+    }
+
+    // Khung có suất tự chọn: người tham dự chọn mới có voucher.
+    public List<Guid> GetSelectableBreakIds()
+    {
+        var breakIds = new List<Guid>();
+        foreach (var day in _days)
+        {
+            foreach (var breakSlot in day.Breaks)
+            {
+                if (breakSlot.IsSelectable)
+                {
+                    breakIds.Add(breakSlot.Id);
+                }
+            }
+        }
+
+        return breakIds;
+    }
+
     // ---------- KIỂM BẤT BIẾN ----------
     private static void EnsureBreakFits(ConferenceDay day, TimeRange time, Guid? excludedBreakId)
     {
@@ -340,6 +409,13 @@ public sealed class Conference : BaseEntity, IAggregateRoot
     private static string? TrimOrNull(string? text)
     {
         return string.IsNullOrWhiteSpace(text) ? null : text.Trim();
+    }
+
+    // Helper của SetBreakService, RemoveBreakService (cùng lớp): handler đã kiểm ngày và khung nghỉ có thật.
+    private BreakSlot GetBreak(Guid dayId, Guid breakId)
+    {
+        var day = FindDay(dayId) ?? throw new InvalidOperationException("Day must exist in the conference.");
+        return day.FindBreak(breakId) ?? throw new InvalidOperationException("Break must exist in the day.");
     }
 
     private void ApplyDetails(ConferenceDetails details)

@@ -27,6 +27,7 @@ import { TicketTypesPage } from "@/features/ticketTypes/pages/TicketTypesPage";
 import { RegistrationsPage } from "@/features/registrations/pages/RegistrationsPage";
 import { AccountsPage } from "@/features/accounts/pages/AccountsPage";
 import { SchedulePage } from "@/features/schedule/pages/SchedulePage";
+import { ServicesPage } from "@/features/services/pages/ServicesPage";
 import { HomePage } from "@/features/browse/pages/HomePage";
 import { ConferenceDetailPage } from "@/features/browse/pages/ConferenceDetailPage";
 import { ConferenceRegisterPage } from "@/features/attend/pages/ConferenceRegisterPage";
@@ -180,6 +181,14 @@ export const appRoutes: RouteObject[] = [
         element: (
           <RequirePermission permission={Permissions.ScheduleManage}>
             <SchedulePage />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: "conferences/:conferenceId/services",
+        element: (
+          <RequirePermission permission={Permissions.ServiceManage}>
+            <ServicesPage />
           </RequirePermission>
         ),
       },

@@ -158,7 +158,12 @@
     "PriceWhole": "Price must be a whole number of dong.",
     "QuotaRange": "Quota must be between 1 and 10,000.",
     "RegistrationIdsRange": "Select between 1 and 100 registrations at a time.",
-    "ReasonLength": "Reason must be 1–500 characters."
+    "ReasonLength": "Reason must be 1–500 characters.",
+    "InvalidKind": "Invalid item type.",
+    "QuantityPerRoomRange": "Per room must be 0 to 50.",
+    "AvailableRange": "Already available must be 0 to 1000.",
+    "EquipmentQuantityRange": "Quantity must be 1 to 20.",
+    "BreakIdsRange": "Invalid meal selection."
   },
   "errors": {
     "Validation": "Please check the information you entered.",
@@ -232,7 +237,16 @@
     "DayNotInConference": "The day does not belong to this conference.",
     "RoomNotInConference": "The room does not belong to this conference.",
     "PlacementOutsideDay": "The session does not fit at this time (outside the day, in a break or not on a 15-minute step).",
-    "CannotLockSelf": "You cannot lock your own account."
+    "CannotLockSelf": "You cannot lock your own account.",
+    "ServiceItemNameTaken": "This conference already has an item with that name.",
+    "TooManyServiceItems": "A conference can have at most 30 items.",
+    "ServiceItemInUse": "This item is served in a break or has equipment requests, so it cannot be deleted.",
+    "ServiceItemKindMismatch": "Wrong item type: meals must be consumables, equipment must be rentals.",
+    "ServiceItemNotInConference": "This item does not belong to the conference.",
+    "SupplierNotFound": "Supplier not found or the account is locked.",
+    "BreakNotSelectable": "The meals just changed. Please reload the page and choose again.",
+    "EquipmentAlreadyRequested": "This session already has a request for that equipment. Edit its quantity instead.",
+    "RequestAlreadyReviewed": "The organizers already reviewed this request, so it can no longer be changed."
   },
   "common": {
     "cancel": "Cancel",
@@ -255,7 +269,8 @@
     "registrations": "Registrations",
     "schedule": "Schedule",
     "scheduleIssues": "The published schedule has problems",
-    "accounts": "Accounts"
+    "accounts": "Accounts",
+    "services": "Services"
   },
   "forbidden": {
     "title": "You don't have access",
@@ -306,7 +321,12 @@
       "open": "Open",
       "openNamed": "Open {{name}}",
       "emptyTitle": "You have no conferences yet",
-      "emptyDescription": "Create your first conference, then add days, rooms and sessions."
+      "emptyDescription": "Create your first conference, then add days, rooms and sessions.",
+      "pendingWork": "Needs action:",
+      "pendingRegistrations_one": "{{count}} pending registration",
+      "pendingRegistrations_other": "{{count}} pending registrations",
+      "pendingEquipmentRequests_one": "{{count}} equipment request",
+      "pendingEquipmentRequests_other": "{{count}} equipment requests"
     },
     "create": {
       "title": "New conference",
@@ -370,7 +390,11 @@
       "breakName": "Lunch break"
     },
     "deleteDayScheduled_one": "the placement of {{count}} session in the published schedule (it will have no time — reschedule needed)",
-    "deleteDayScheduled_other": "the placements of {{count}} sessions in the published schedule (they will have no time — reschedule needed)"
+    "deleteDayScheduled_other": "the placements of {{count}} sessions in the published schedule (they will have no time — reschedule needed)",
+    "deleteDayVouchers_one": "{{count}} meal voucher",
+    "deleteDayVouchers_other": "{{count}} meal vouchers",
+    "deleteBreakVouchers_one": "Also deletes {{count}} attendee meal voucher.",
+    "deleteBreakVouchers_other": "Also deletes {{count}} attendee meal vouchers."
   },
   "rooms": {
     "title": "Rooms",
@@ -559,7 +583,23 @@
       "backToInvitations": "Back to speaking invitations"
     },
     "published": "Programme published",
-    "publishedNote": "Programme published — time and room are shown for each session. You'll get an email if your sessions move."
+    "publishedNote": "Programme published — time and room are shown for each session. You'll get an email if your sessions move.",
+    "equipment": {
+      "open": "Equipment",
+      "title": "Equipment — {{title}}",
+      "noItems": "The organizers have no equipment to request yet.",
+      "standard": "Every room has: {{items}}. Only request what you need on top.",
+      "noStandard": "Choose the equipment your session needs.",
+      "requestMore": "Request more",
+      "item": "Equipment",
+      "quantity": "Quantity",
+      "send": "Send request",
+      "sent": "Request sent.",
+      "saved": "Quantity saved.",
+      "withdraw": "Withdraw",
+      "withdrawTitle": "Withdraw the request for \"{{name}}\"?",
+      "withdrawn": "Request withdrawn."
+    }
   },
   "ticketTypes": {
     "title": "Tickets",
@@ -763,10 +803,10 @@
     "concurrencyError": "Ticket availability just changed. Please check and submit again.",
     "sections": {
       "ticket": "1. Ticket type",
-      "meal": "2. Meal",
+      "meal": "2. Meals",
       "interests": "3. Interested sessions"
     },
-    "mealTitle": "Meal",
+    "mealTitle": "Meals",
     "interestsTitle": "Interested sessions",
     "ticketRequired": "Choose a ticket type",
     "soldOutWaitlist_zero": "Sold out — join the waitlist",
@@ -775,11 +815,12 @@
     "approvalManual": "Each registration is reviewed by the organizers. Payment (if any) follows the organizers' instructions.",
     "approvalAuto": "Registrations are confirmed immediately while seats remain. Payment (if any) follows the organizers' instructions.",
     "fields": {
-      "diet": "Meal",
+      "diet": "Diet",
       "allergies": "Allergies (if any)",
       "ticket": "Ticket type",
       "dates": "Dates",
-      "registeredAt": "Registered at"
+      "registeredAt": "Registered at",
+      "meals": "Meals served"
     },
     "picked_one": "{{count}} selected",
     "picked_other": "{{count}} selected",
@@ -803,11 +844,11 @@
     "notRegistered": "You have not registered for this conference",
     "conferencePage": "Conference page →",
     "rejectedNote": "The organizers did not accept this registration. You cannot register again for this conference.",
-    "lockedNote": "Registration is closed — meal and interested sessions are read-only.",
+    "lockedNote": "Registration is closed — meals and interested sessions are read-only.",
     "saved": "Saved",
     "tabRegistration": "Registration",
     "tabAgenda": "My schedule",
-    "interestsOnlyNote": "Registration is closed — meal options are read-only. The programme is published, so you can still add or remove sessions.",
+    "interestsOnlyNote": "Registration is closed — meals are read-only. The programme is published, so you can still add or remove sessions.",
     "agenda": {
       "notApproved": "Your registration is not approved yet — this schedule is for reference.",
       "notPublished": "The programme is not published yet. These are your sessions — times and rooms appear on publication, and you'll get an email.",
@@ -821,6 +862,11 @@
       "unscheduledTitle": "Time to be announced",
       "removeInterest": "Remove \"{{title}}\" from my schedule",
       "removed": "Removed from my schedule"
+    },
+    "meals": {
+      "included": "included in the ticket",
+      "optional": "optional",
+      "help": "Only choose what you will use, so the organizers order enough without waste."
     }
   },
   "schedule": {
@@ -1069,5 +1115,99 @@
       "All": "No accounts yet"
     },
     "noMatch": "No matching accounts"
+  },
+  "services": {
+    "title": "Services",
+    "tabs": {
+      "catalog": "Catalogue",
+      "breaks": "Meals in breaks",
+      "requests": "Equipment requests"
+    },
+    "kind": {
+      "Consumable": "Consumable",
+      "Rental": "Rental"
+    },
+    "catalog": {
+      "add": "Add item",
+      "addTitle": "Add item",
+      "editTitle": "Edit item",
+      "columns": {
+        "name": "Item",
+        "kind": "Type",
+        "supplier": "Supplier",
+        "price": "Unit price",
+        "quantityPerRoom": "Per room",
+        "available": "Available"
+      },
+      "kindHint": {
+        "Consumable": "Counted per person, e.g. meals. Cannot be changed after creation.",
+        "Rental": "Counted by rooms running at the same time, e.g. microphones. Cannot be changed after creation."
+      },
+      "kindLocked": "The type cannot be changed after creation.",
+      "nameVi": "Name (Vietnamese)",
+      "nameEn": "Name (English)",
+      "pricePerServing": "Price per serving",
+      "pricePerDay": "Rental price per day",
+      "priceHint": "Paid to the supplier, attendees do not see it.",
+      "noSuppliers": "There are no supplier accounts yet.",
+      "quantityPerRoom": "Needed per room",
+      "quantityPerRoomHint": "0 = rent only when requested.",
+      "available": "Already available",
+      "availableHint": "Conference total, shared between rooms.",
+      "empty": "No items yet. Add the meals and equipment your suppliers provide.",
+      "deleteTitle": "Delete item \"{{name}}\"?",
+      "saved": "Item saved.",
+      "deleted": "Item deleted."
+    },
+    "breaks": {
+      "columns": {
+        "break": "Break",
+        "item": "Served",
+        "mode": "Mode",
+        "vouchers": "Vouchers"
+      },
+      "noService": "Nothing served",
+      "itemOf": "Served in {{name}}",
+      "included": "Included",
+      "optional": "Optional",
+      "saved": "Break service saved.",
+      "savedIncluded": "Saved. Vouchers are being issued to approved attendees.",
+      "removed": "Service removed from the break.",
+      "removeTitle": "Remove the service from \"{{name}}\"?",
+      "removeBody_one": "{{count}} attendee voucher will be deleted.",
+      "removeBody_other": "{{count}} attendee vouchers will be deleted.",
+      "removeOk": "Remove",
+      "noBreaks": "This conference has no breaks to serve.",
+      "toDays": "Add breaks",
+      "noConsumable": "The catalogue has no consumables yet. Add meals in the Catalogue tab first.",
+      "closedWarning": "Registration is closed: nobody can choose a break switched to \"Optional\" now.",
+      "note": "\"Included\": every approved attendee gets a voucher. \"Optional\": only those who chose it when registering."
+    },
+    "requests": {
+      "columns": {
+        "session": "Session",
+        "item": "Equipment",
+        "quantity": "Quantity",
+        "status": "Status"
+      },
+      "status": {
+        "Pending": "Pending",
+        "Approved": "Approved",
+        "Rejected": "Rejected"
+      },
+      "add": "Add for a session",
+      "addTitle": "Add equipment for a session",
+      "addOk": "Add",
+      "added": "Equipment added.",
+      "noRental": "The catalogue has no rentals yet.",
+      "quantityHint": "On top of the per-room standard.",
+      "approve": "Approve",
+      "reject": "Reject",
+      "change": "Change",
+      "approved": "Request approved.",
+      "rejected": "Request rejected.",
+      "empty": "No equipment requests yet.",
+      "note": "Only approved requests count towards the quantity ordered from the supplier."
+    }
   }
 }

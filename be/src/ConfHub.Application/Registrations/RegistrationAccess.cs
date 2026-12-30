@@ -5,6 +5,7 @@ using ConfHub.Application.Sessions.Specifications;
 using ConfHub.Domain.Common;
 using ConfHub.Domain.Conferences;
 using ConfHub.Domain.Registrations;
+using ConfHub.Domain.ServiceItems;
 using ConfHub.Domain.Sessions;
 using FluentValidation;
 using FluentValidation.Results;
@@ -82,6 +83,20 @@ public static class RegistrationAccess
             if (!knownSessionIds.Contains(sessionId))
             {
                 throw CreateValidationException("SessionIds", RegistrationErrorCodes.SessionNotInConference, "A session does not belong to this conference.");
+            }
+        }
+    }
+
+    // BR95: chỉ chọn được khung nghỉ của hội nghị này và đang là "tự chọn"; khung khác là lỗi dữ liệu nhập (400).
+    // Cần conference đã nạp ngày + khung nghỉ.
+    public static void EnsureBreaksSelectable(Conference conference, List<Guid> breakIds, string propertyName)
+    {
+        var selectableBreakIds = conference.GetSelectableBreakIds();
+        foreach (var breakId in breakIds)
+        {
+            if (!selectableBreakIds.Contains(breakId))
+            {
+                throw CreateValidationException(propertyName, ServiceErrorCodes.BreakNotSelectable, "This break has no optional meal.");
             }
         }
     }

@@ -1,4 +1,5 @@
 // types.ts — kiểu dữ liệu API đăng ký phía người tham dự (UC12, UC13): đăng ký, đăng ký của tôi, sửa.
+import type { PublicMeal } from "@/features/browse/types";
 import type { ConferenceStatus } from "@/features/conferences/types";
 import type { DietType, RegistrationStatus } from "@/features/registrations/types";
 
@@ -10,6 +11,8 @@ export type RegisterRequest = {
   dietType: DietType;
   allergies: string[];
   sessionIds: string[];
+  // Khung nghỉ có suất tự chọn mà mình lấy (suất gồm trong vé thì khỏi gửi).
+  optionalBreakIds: string[];
 };
 
 export type RegisterResponse = {
@@ -41,7 +44,10 @@ export type MyRegistration = MyRegistrationListItem & {
   dietType: DietType;
   allergies: string[];
   interestSessionIds: string[];
-  // Chế độ ăn: hội nghị còn nhận đăng ký và đăng ký chưa bị từ chối / hủy (BR54).
+  meals: PublicMeal[];
+  // Các suất tự chọn đã chọn.
+  selectedBreakIds: string[];
+  // Chế độ ăn, suất tự chọn: hội nghị còn nhận đăng ký và đăng ký chưa bị từ chối / hủy (BR54).
   canEdit: boolean;
   // Phiên quan tâm: như canEdit, và mở lại sau khi công bố lịch (BR76).
   canEditInterests: boolean;
@@ -51,6 +57,12 @@ export type MyRegistration = MyRegistrationListItem & {
 export type PreferencesRequest = {
   dietType: DietType;
   allergies: string[];
+};
+
+// Các ô của thẻ Suất ăn ở Chi tiết đăng ký: một nút Lưu, hai API (chế độ ăn, suất tự chọn).
+export type MealChoices = PreferencesRequest & {
+  // Hội nghị không có suất ăn thì form không có ô này.
+  optionalBreakIds?: string[];
 };
 
 // ---------- LỊCH CỦA TÔI (UC18) ----------

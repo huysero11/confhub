@@ -17,9 +17,6 @@ public sealed class ScheduleVersionConfiguration : IEntityTypeConfiguration<Sche
         builder.Property(version => version.Id).ValueGeneratedNever();
         builder.Property(version => version.Method).HasConversion<string>().HasMaxLength(20);
         builder.Property(version => version.Status).HasConversion<string>().HasMaxLength(20);
-        builder.Property(version => version.ConflictWeight).HasColumnName("W1");
-        builder.Property(version => version.LoadWeight).HasColumnName("W2");
-        builder.Property(version => version.WasteWeight).HasColumnName("W3");
         builder.Property(version => version.PublishedAt)
             .HasColumnType("datetime2")
             .HasConversion(

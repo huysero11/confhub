@@ -6,25 +6,13 @@ import { useTranslation } from "react-i18next";
 import { getErrorMessage } from "@/i18n/errorMessage";
 import { useFormErrors, type FormErrorOptions } from "@/features/auth/hooks/useFormErrors";
 import { useAddTicketType, useUpdateTicketType } from "../hooks/useTicketTypeMutations";
+import { formatThousands, parseThousands } from "../priceText";
 import { MAX_PRICE, MAX_QUOTA, MAX_TICKET_TYPE_NAME_LENGTH, MIN_QUOTA } from "../ticketTypeLimits";
 import type { TicketType, TicketTypeRequest } from "../types";
 
 const ticketTypeErrorOptions: FormErrorOptions = {
   codeFields: { TicketTypeNameTaken: "nameVi", QuotaBelowHeld: "quota" },
 };
-
-// Ô giá hiện dấu chấm ngăn nghìn (300.000), lưu số nguyên.
-function formatThousands(value: number | string | undefined) {
-  if (value === undefined || value === "") {
-    return "";
-  }
-
-  return String(value).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
-}
-
-function parseThousands(text: string | undefined) {
-  return Number((text ?? "").replace(/\D/g, ""));
-}
 
 type TicketTypeModalProps = {
   conferenceId: string;

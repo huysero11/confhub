@@ -16,7 +16,7 @@ public class DevAccountSeederTests(OutboxFixture fixture)
     private const string Password = "Confhub@123";
 
     [Fact]
-    public async Task SeedingTwiceCreatesOneActiveAccountPerRole()
+    public async Task SeedingTwiceCreatesEachActiveAccountOnce()
     {
         await SeedAsync(new DevSeedOptions { Enabled = true, Password = Password });
         await SeedAsync(new DevSeedOptions { Enabled = true, Password = Password });
@@ -28,7 +28,7 @@ public class DevAccountSeederTests(OutboxFixture fixture)
             .Where(user => EF.Functions.Like(user.Email, "%@confhub.local"))
             .ToListAsync();
 
-        Assert.Equal(5, users.Count);
+        Assert.Equal(6, users.Count);
         var passwordHasher = new AspNetPasswordHasher();
         var roleCodes = new List<string>();
         foreach (var user in users)
@@ -40,7 +40,7 @@ public class DevAccountSeederTests(OutboxFixture fixture)
 
         roleCodes.Sort(StringComparer.Ordinal);
         Assert.Equal(
-            [RoleCodes.Admin, RoleCodes.Attendee, RoleCodes.Organizer, RoleCodes.Staff, RoleCodes.Supplier],
+            [RoleCodes.Admin, RoleCodes.Attendee, RoleCodes.Organizer, RoleCodes.Staff, RoleCodes.Supplier, RoleCodes.Supplier],
             roleCodes);
     }
 

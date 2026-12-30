@@ -10,4 +10,5 @@ public static class Permissions
     public const string RegistrationManage = "Registration.Manage";
     public const string ScheduleManage = "Schedule.Manage";
     public const string AccountManage = "Account.Manage";
+    public const string ServiceManage = "Service.Manage";
 }

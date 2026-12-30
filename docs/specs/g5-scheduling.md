@@ -42,9 +42,9 @@
 
 | Bảng            | Cột dùng ở G5                                                    | Task |
 |-----------------|------------------------------------------------------------------|------|
-| ScheduleVersion | ConferenceId, Number, BaseVersionId, Method, W1, W2, W3, Status, | T5.1 |
-|                 | PublishedAt, DurationMs, ConflictCount, LoadStdDev, WastedSeats, |      |
-|                 | Objective                                                        |      |
+| ScheduleVersion | ConferenceId, Number, BaseVersionId, Method, ConflictWeight,     | T5.1 |
+|                 | LoadWeight, WasteWeight, Status, PublishedAt, DurationMs,        |      |
+|                 | ConflictCount, LoadStdDev, WastedSeats, Objective                |      |
 | ScheduleItem    | VersionId, SessionId, ConferenceDayId, StartTime, RoomId,        | T5.1 |
 |                 | IsLocked, UnplacedReason                                         |      |
 
@@ -58,7 +58,7 @@
 - Thêm **`ScheduleVersion.Number`** — số thứ tự bản trong hội nghị (Bản 1, 2…), unique (ConferenceId, Number);
   xóa bản nháp không đánh số lại.
 - Thêm **`ScheduleVersion.Method`** — `LocalSearch` (M3) · `Restart` (M3R) · `Annealing` (M4) · `Reschedule`
-  (UC19): cùng W1–W3 phục vụ so sánh / phân tích độ nhạy trên dữ liệu thật (T11.1).
+  (UC19): cùng 3 trọng số phục vụ so sánh / phân tích độ nhạy trên dữ liệu thật (T11.1).
 - Thêm **`ScheduleVersion.PublishedAt`** — lúc công bố (null khi chưa).
 - Hai chỉ mục unique có lọc: mỗi hội nghị tối đa **1 bản `Published`** và **1 bản `Running`**.
 - `ConflictCount`, `LoadStdDev`, `WastedSeats`, `Objective` lưu số **lúc lưu gần nhất** (sau lần chạy hoặc lần chỉnh

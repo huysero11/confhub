@@ -56,14 +56,14 @@ Danh mục (UC21) ─┬─ suất trong khung nghỉ (UC24) ── người tha
 | Bảng                    | Cột dùng ở G6                                         | Task |
 |-------------------------|-------------------------------------------------------|------|
 | ServiceItem             | ConferenceId, Name_Vi/En, Kind, UnitPrice,            | T6.2 |
-|                         | QtyPerActiveRoom, AvailableQuantity, SupplierId       |      |
-| BreakSlot (thêm)        | ServiceItemId (null), IsOptional                      | T6.2 |
+|                         | QuantityPerRoom, AvailableQuantity, SupplierId        |      |
+| BreakSlot (thêm)        | ServiceItemId (null), IsServiceOptional               | T6.2 |
 | SessionEquipmentRequest | SessionId, ServiceItemId, Quantity, Status            | T6.2 |
 | Voucher                 | RegistrationId, BreakSlotId, Code                     | T6.2 |
 | ServiceOrder            | ConferenceId, SupplierId, Number, Status, SentAt,     | T6.3 |
 |                         | NeedsReview, Revision, RejectReason                   |      |
 | ServiceOrderLine        | OrderId, ServiceItemId, ConferenceDayId, BreakSlotId, | T6.3 |
-|                         | DietType, AllergyFlags, Quantity, ExtraQuantity,      |      |
+|                         | DietType, Allergies, Quantity, ExtraQuantity,         |      |
 |                         | PreviousQuantity, UnitPrice, DeliveredAt              |      |
 
 **Thay đổi so với `erd.md`** (đã cập nhật `erd.md`, `erd.puml`):
@@ -73,7 +73,7 @@ Danh mục (UC21) ─┬─ suất trong khung nghỉ (UC24) ── người tha
 - `ServiceOrder.Status` thêm **`Rejected`** + cột **`RejectReason`** (Huy chốt: NCC từ chối cả đơn kèm lý do).
 - `ServiceOrderLine` thêm **`ExtraQuantity`** (Huy chốt: BTC nhập số dự phòng) và **`DeliveredAt`** (Huy chốt: giao
   theo từng dòng).
-- `ServiceOrderLine.Variant` (chuỗi) → **`DietType` (null) + `AllergyFlags`**: dùng lại đúng hai kiểu của
+- `ServiceOrderLine.Variant` (chuỗi) → **`DietType` (null) + `Allergies`**: dùng lại đúng hai kiểu của
   `Registration`, giao diện dịch được vi / en; chuỗi tự do thì không dịch được.
 - Thêm **`ServiceOrder.Number`** — số thứ tự đơn trong hội nghị ("Đơn 1", "Đơn 2"), unique (ConferenceId, Number):
   một NCC có thể có đơn bị từ chối / hủy rồi đơn mới, cần tên gọi để phân biệt. **`SentAt`** để NCC sắp danh sách.
@@ -168,6 +168,9 @@ của BTC trong nhóm này.
 - **BR98 — BTC duyệt:** duyệt (đổi được số lượng trước khi duyệt) hoặc từ chối; BTC tự thêm cho phiên thì `Approved`
   ngay; BTC đổi được quyết định sau đó. Chỉ dòng `Approved` được cộng vào nhu cầu. Duyệt sau khi đã gửi đơn → bấm "Tính
   lại" (BR110).
+  - **Nhắc BTC** (Huy chốt 2026-12-24): thẻ ở "Hội nghị của tôi" có dòng "Cần xử lý" nêu số đăng ký và số yêu cầu thiết bị
+    chờ duyệt, bấm là sang đúng trang; mục Dịch vụ ở menu có số chờ duyệt. Hội nghị đã kết thúc thì không nhắc. Chuông thông
+    báo để G9 (UC43).
 
 **Tổng hợp nhu cầu (UC25)**
 - **BR99 — Khi nào:** hội nghị `Scheduled` (có bản lịch công bố); khác → 422 `ScheduleNotPublished`. Nhu cầu là phép
@@ -454,7 +457,7 @@ UC22, UC23 chỉ cần đăng nhập, handler kiểm đăng ký / lời mời l�
 | `SendAccountReviewResultEmailMessage` | Duyệt / từ chối tài khoản   | Email kết quả          |
 | `SendAccountCreatedEmailMessage`      | QT tạo Staff / Admin        | Email đặt mật khẩu     |
 | `RegistrationApprovedMessage` (2)     | Đăng ký được duyệt          | Cấp voucher            |
-| `BreakServiceChangedMessage`          | Khung đổi sang gồm trong vé | Cấp bù voucher         |
+| `BreakServiceIncludedMessage`         | Khung đổi sang gồm trong vé | Cấp bù voucher         |
 | `ScheduleChangedMessage` (2)          | Công bố lịch                | Tính lại đơn hàng thuê |
 | `SendSupplierOrderEmailMessage`       | Gửi / đổi / hủy đơn         | Email NCC              |
 | `SendOrderRejectedEmailMessage`       | NCC từ chối                 | Email BTC              |

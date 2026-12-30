@@ -109,6 +109,6 @@ public class RegistrationValidatorTests
 
     private static RegisterCommand ValidRegister()
     {
-        return new RegisterCommand(Guid.NewGuid(), Guid.NewGuid(), "Vegetarian", ["Seafood", "Gluten"], [Guid.NewGuid()]);
+        return new RegisterCommand(Guid.NewGuid(), Guid.NewGuid(), "Vegetarian", ["Seafood", "Gluten"], [Guid.NewGuid()], []);
     }
 }

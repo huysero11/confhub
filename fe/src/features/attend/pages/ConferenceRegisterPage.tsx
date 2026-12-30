@@ -1,5 +1,5 @@
 // ConferenceRegisterPage.tsx — Form đăng ký tham dự (/conferences/:conferenceId/register, cần đăng nhập — UC12):
-// 1. loại vé · 2. chế độ ăn · 3. phiên quan tâm → Gửi → màn kết quả (đã duyệt / chờ duyệt / danh sách chờ).
+// 1. loại vé · 2. suất ăn · 3. phiên quan tâm → Gửi → màn kết quả (đã duyệt / chờ duyệt / danh sách chờ).
 // Đã đăng ký rồi thì chuyển sang Chi tiết đăng ký; hội nghị không nhận đăng ký thì báo, không hiện form.
 import { useState } from "react";
 import { Alert, Breadcrumb, Button, Card, Flex, Form, Result, Typography, theme } from "antd";
@@ -115,6 +115,8 @@ export function ConferenceRegisterPage() {
         dietType: fields.dietType,
         allergies: fields.allergies,
         sessionIds: fields.sessionIds,
+        // Hội nghị không có suất ăn thì form không có ô này
+        optionalBreakIds: fields.optionalBreakIds ?? [],
       },
       { onSuccess: (response) => setResult({ response, ticketTypeId: fields.ticketTypeId }) },
     );
@@ -147,6 +149,7 @@ export function ConferenceRegisterPage() {
           dietType: "Regular",
           allergies: [],
           sessionIds: [],
+          optionalBreakIds: [],
         }}
         onFinish={submit}
         disabled={register.isPending}
@@ -178,9 +181,9 @@ export function ConferenceRegisterPage() {
             </Form.Item>
           </Card>
 
-          {/* 2. Chế độ ăn */}
+          {/* 2. Suất ăn */}
           <Card title={t("attend.sections.meal")}>
-            <MealFields />
+            <MealFields meals={conference.meals} />
           </Card>
 
           {/* 3. Phiên quan tâm */}

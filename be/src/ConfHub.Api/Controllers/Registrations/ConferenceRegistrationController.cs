@@ -24,7 +24,8 @@ public sealed class ConferenceRegistrationController(ISender sender) : Controlle
             request.TicketTypeId,
             request.DietType,
             request.Allergies ?? [],
-            request.SessionIds ?? []);
+            request.SessionIds ?? [],
+            request.OptionalBreakIds ?? []);
         var response = await sender.Send(command, cancellationToken);
         return Created($"/api/me/registrations/{conferenceId}", response);
     }

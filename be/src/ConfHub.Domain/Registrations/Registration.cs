@@ -7,7 +7,9 @@ namespace ConfHub.Domain.Registrations;
 public sealed class Registration : BaseEntity, IAggregateRoot
 {
     public const int MaxInterests = 100;
+    public const int MaxOptionalMeals = 100;
     private readonly List<SessionInterest> _sessionInterests = [];
+    private readonly List<Voucher> _vouchers = [];
 
     private Registration()
     {
@@ -25,6 +27,7 @@ public sealed class Registration : BaseEntity, IAggregateRoot
     public User User { get; private set; } = null!;
 
     public IReadOnlyCollection<SessionInterest> SessionInterests => _sessionInterests.AsReadOnly();
+    public IReadOnlyCollection<Voucher> Vouchers => _vouchers.AsReadOnly();
 
     // BR50: đăng ký Pending và Approved đều giữ chỗ trong số vé.
     public bool HoldsSeat => Status == RegistrationStatus.Pending || Status == RegistrationStatus.Approved;
@@ -82,8 +85,9 @@ public sealed class Registration : BaseEntity, IAggregateRoot
         var wasHoldingSeat = HoldsSeat;
         Status = RegistrationStatus.Rejected;
 
-        // Không còn tham dự → dấu quan tâm không còn ý nghĩa với thuật toán.
+        // Không còn tham dự → dấu quan tâm không còn ý nghĩa với thuật toán, suất đã chọn không được đếm khi đặt hàng.
         _sessionInterests.Clear();
+        _vouchers.Clear();
         AddDomainEvent(new RegistrationRejected(Id));
 
         return wasHoldingSeat;
@@ -112,6 +116,38 @@ public sealed class Registration : BaseEntity, IAggregateRoot
     {
         EnsureEditable();
         SetInterests(sessionIds);
+    }
+
+    // selectableBreakIds: các khung đang là "tự chọn". Chỉ đụng tới voucher của những khung này: voucher của khung
+    // "gồm trong vé" không mất khi người tham dự đổi lựa chọn. Handler đã kiểm chosen nằm trong selectable.
+    public void ReplaceOptionalMeals(List<Guid> selectableBreakIds, List<Guid> chosenBreakIds)
+    {
+        EnsureEditable();
+        foreach (var breakId in selectableBreakIds)
+        {
+            if (chosenBreakIds.Contains(breakId))
+            {
+                GrantVoucher(breakId);
+            }
+            else
+            {
+                RemoveVoucher(breakId);
+            }
+        }
+    }
+
+    // ---------- VOUCHER (BR96) ----------
+    public void GrantVoucher(Guid breakSlotId)
+    {
+        if (!_vouchers.Exists(voucher => voucher.BreakSlotId == breakSlotId))
+        {
+            _vouchers.Add(new Voucher(Id, breakSlotId));
+        }
+    }
+
+    public void RemoveVoucher(Guid breakSlotId)
+    {
+        _vouchers.RemoveAll(voucher => voucher.BreakSlotId == breakSlotId);
     }
 
     // ---------- HELPER ----------

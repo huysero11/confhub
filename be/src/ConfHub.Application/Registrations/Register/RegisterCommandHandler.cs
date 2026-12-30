@@ -25,7 +25,7 @@ public sealed class RegisterCommandHandler(
     {
         var userId = currentUser.UserId;
         var conference = await conferenceRepository.FirstOrDefaultAsync(
-            new ConferenceByIdSpec(request.ConferenceId), cancellationToken);
+            new ConferenceWithDaysByIdSpec(request.ConferenceId), cancellationToken);
         conference = PublicConferenceAccess.EnsurePublic(conference, request.ConferenceId);
         RegistrationAccess.EnsureAcceptingRegistrations(conference, venueClock.UtcNow);
 
@@ -49,6 +49,7 @@ public sealed class RegisterCommandHandler(
         }
 
         await RegistrationAccess.EnsureSessionsInConferenceAsync(sessionRepository, conference.Id, request.SessionIds, cancellationToken);
+        RegistrationAccess.EnsureBreaksSelectable(conference, request.OptionalBreakIds, "OptionalBreakIds");
 
         var seatHeld = ticketType.TryHoldSeat();
         var registration = Registration.Create(
@@ -60,8 +61,9 @@ public sealed class RegisterCommandHandler(
             request.SessionIds,
             seatHeld,
             conference.RequireApproval);
+        registration.ReplaceOptionalMeals(conference.GetSelectableBreakIds(), request.OptionalBreakIds);
 
-        // Một lần lưu cho cả HeldCount của loại vé và đăng ký mới (cùng DbContext). Người khác vừa giữ chỗ
+        // Một lần lưu cho cả HeldCount của loại vé và đăng ký mới kèm voucher tự chọn (cùng DbContext). Người khác vừa giữ chỗ
         // → UPDATE TicketTypes không khớp HeldCount cũ → 409 ConcurrencyConflict (BR52, EfRepository).
         await registrationRepository.AddAsync(registration, cancellationToken);
 

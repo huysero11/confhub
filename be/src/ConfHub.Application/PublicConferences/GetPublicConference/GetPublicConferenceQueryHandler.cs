@@ -4,9 +4,11 @@ using ConfHub.Application.Common.Time;
 using ConfHub.Application.Conferences.Specifications;
 using ConfHub.Application.Registrations;
 using ConfHub.Application.Registrations.Specifications;
+using ConfHub.Application.ServiceItems;
 using ConfHub.Application.TicketTypes.Specifications;
 using ConfHub.Domain.Conferences;
 using ConfHub.Domain.Registrations;
+using ConfHub.Domain.ServiceItems;
 using MediatR;
 
 namespace ConfHub.Application.PublicConferences.GetPublicConference;
@@ -15,6 +17,7 @@ public sealed class GetPublicConferenceQueryHandler(
     IReadRepository<Conference> conferenceRepository,
     IReadRepository<TicketType> ticketTypeRepository,
     IReadRepository<Registration> registrationRepository,
+    IReadRepository<ServiceItem> serviceItemRepository,
     ICurrentUser currentUser,
     VenueClock venueClock) : IRequestHandler<GetPublicConferenceQuery, PublicConferenceDetailResponse>
 {
@@ -43,6 +46,8 @@ public sealed class GetPublicConferenceQueryHandler(
                 ticketType.Id, ticketType.NameVi, ticketType.NameEn, ticketType.Price, remaining, waitlistCount));
         }
 
+        var meals = await MealLoader.LoadAsync(serviceItemRepository, conference, cancellationToken);
+
         // ---------- ĐĂNG KÝ CỦA NGƯỜI XEM (có token) ----------
         PublicMyRegistrationResponse? myRegistration = null;
         if (currentUser.TryGetUserId(out var userId))
@@ -69,6 +74,7 @@ public sealed class GetPublicConferenceQueryHandler(
             conference.RequireApproval,
             days,
             publicTicketTypes,
+            meals,
             myRegistration);
     }
 }

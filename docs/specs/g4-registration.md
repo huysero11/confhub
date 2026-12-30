@@ -41,7 +41,7 @@
 |-----------------|----------------------------------------------------------------|------|
 | TicketType      | ConferenceId, Name_Vi/En, Price, Quota, HeldCount              | T4.1 |
 | Registration    | ConferenceId, UserId, TicketTypeId, Status, DietType,          | T4.4 |
-|                 | AllergyFlags, TicketCode (null)                                |      |
+|                 | Allergies, TicketCode (null)                                   |      |
 | SessionInterest | RegistrationId, SessionId (unique ghép)                        | T4.4 |
 
 **Thay đổi so với `erd.md`:**
@@ -54,7 +54,7 @@
   có lý do của nguyên tắc "không lưu cột suy ra được".
 - `Registration.TicketCode` **cho phép null**, sinh khi được duyệt (BR58); unique khi khác null.
 - `Registration.CheckedInAt` chưa tạo — thêm ở G7 (làm tăng dần theo nhóm).
-- `AllergyFlags` cờ bit: 1 Hải sản · 2 Đậu phộng · 4 Sữa · 8 Gluten. API dùng mảng tên (`["Seafood", "Dairy"]`).
+- `Allergies` cờ bit: 1 Hải sản · 2 Đậu phộng · 4 Sữa · 8 Gluten. API dùng mảng tên (`["Seafood", "Dairy"]`).
 
 **Trạng thái hội nghị — phần G4** (`g4-trang-thai-mo-dang-ky.puml`; bảng đầy đủ ở G3 mục 2):
 
@@ -541,7 +541,7 @@ màn BTC thuộc **Shell A**.
   - Chương trình công khai thêm giờ, phòng sau khi công bố; lịch cá nhân từ phiên quan tâm (UC18).
   - Ma trận W lấy từ `SessionInterest` của đăng ký `Approved` (BR56).
 - **G6 (D11):** consumer `RegistrationApprovedMessage` tạo voucher cho khung nghỉ gồm trong vé; suất tùy chọn
-  (UC22); tổng hợp suất ăn từ `DietType`, `AllergyFlags` (UC25).
+  (UC22); tổng hợp suất ăn từ `DietType`, `Allergies` (UC25).
 - **G7 (D12):** QR vé từ `TicketCode` (UC29), `CheckedInAt` (UC30).
 - **G9 (D14):** hủy đăng ký → `Cancelled`, nhả chỗ, đôn chờ (dùng chung BR51); đăng ký lại sau khi hủy; thông báo
   cho người đã đăng ký khi hội nghị đổi ngày / phiên (UC43); hồ sơ, giới thiệu diễn giả (UC41).

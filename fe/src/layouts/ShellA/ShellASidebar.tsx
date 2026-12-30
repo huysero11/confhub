@@ -8,6 +8,7 @@ import {
   ArrowLeftOutlined,
   CalendarOutlined,
   CheckSquareOutlined,
+  CoffeeOutlined,
   HomeOutlined,
   InfoCircleOutlined,
   ScheduleOutlined,
@@ -27,6 +28,7 @@ import { getConferenceName } from "@/features/conferences/conferenceName";
 import { useConference } from "@/features/conferences/hooks/useConference";
 import { useRegistrationCounts } from "@/features/registrations/hooks/useRegistrations";
 import { usePublishedScheduleIssues } from "@/features/schedule/hooks/usePublishedScheduleIssues";
+import { usePendingEquipmentCount } from "@/features/services/hooks/useServices";
 
 type ShellASidebarProps = {
   // Sider đang thu gọn: chỉ còn icon, ẩn tên hội nghị.
@@ -149,6 +151,9 @@ function ConferenceMenu({
   const canManageSchedule = hasPermission(session?.user, Permissions.ScheduleManage);
   // Chấm đỏ ở mục Lịch khi bản đang công bố có vi phạm / phiên chưa có giờ do dữ liệu đổi (BR78).
   const publishedScheduleIssues = usePublishedScheduleIssues(conferenceId, canManageSchedule);
+  const canManageServices = hasPermission(session?.user, Permissions.ServiceManage);
+  // Số yêu cầu thiết bị chờ duyệt cho Badge ở mục Dịch vụ (dùng chung lần tải với màn Dịch vụ).
+  const pendingEquipmentCount = usePendingEquipmentCount(conferenceId, canManageServices);
   const conferencePath = `${conferencesPath}/${conferenceId}`;
 
   // Các mục của hội nghị (ẩn mục người dùng không có quyền)
@@ -214,6 +219,19 @@ function ConferenceMenu({
           {publishedScheduleIssues?.hasIssues && (
             <Badge status="error" aria-label={t("shellA.scheduleIssues")} />
           )}
+        </Flex>
+      ),
+    });
+  }
+
+  if (canManageServices) {
+    items.push({
+      key: `${conferencePath}/services`,
+      icon: <CoffeeOutlined />,
+      label: (
+        <Flex justify="space-between" align="center" gap="small">
+          {t("shellA.services")}
+          <Badge count={pendingEquipmentCount} />
         </Flex>
       ),
     });

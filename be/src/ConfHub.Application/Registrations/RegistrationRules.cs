@@ -31,4 +31,13 @@ public static class RegistrationRules
             .WithErrorCode("SessionIdsRange")
             .WithMessage("At most 100 sessions can be selected.");
     }
+
+    public static IRuleBuilderOptions<T, List<Guid>> BreakIdList<T>(this IRuleBuilder<T, List<Guid>> ruleBuilder)
+    {
+        return ruleBuilder
+            .NotNull()
+            .Must(breakIds => breakIds is null || breakIds.Count <= Registration.MaxOptionalMeals)
+            .WithErrorCode("BreakIdsRange")
+            .WithMessage("At most 100 meals can be selected.");
+    }
 }

@@ -1,6 +1,6 @@
 namespace ConfHub.Domain.Registrations;
 
-// Cờ bit: một số nguyên lưu được nhiều dị ứng cùng lúc, vd Seafood | Dairy = 5 (ERD: AllergyFlags).
+// Cờ bit: một số nguyên lưu được nhiều dị ứng cùng lúc, vd Seafood | Dairy = 5.
 [Flags]
 public enum Allergies
 {

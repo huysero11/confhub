@@ -65,7 +65,7 @@ package "Đăng ký tham dự" {
     * TicketTypeId : uniqueidentifier <<FK>>
     * Status : nvarchar
     * DietType : nvarchar
-    * AllergyFlags : int
+    * Allergies : int
     TicketCode : nvarchar <<UQ khi khác null>>
     * CreatedAt : datetime2
     UQ (ConferenceId, UserId)
