@@ -54,7 +54,7 @@ public class RegistrationPersistenceTests(OutboxFixture fixture)
             var storedStatus = await dbContext.Database.SqlQuery<string>(
                 $"SELECT Status AS Value FROM Registrations WHERE Id = {registrationId}").SingleAsync();
             var storedFlags = await dbContext.Database.SqlQuery<int>(
-                $"SELECT AllergyFlags AS Value FROM Registrations WHERE Id = {registrationId}").SingleAsync();
+                $"SELECT Allergies AS Value FROM Registrations WHERE Id = {registrationId}").SingleAsync();
             Assert.Equal("Waitlisted", storedStatus);
             Assert.Equal(9, storedFlags);
         }

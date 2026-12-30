@@ -5,6 +5,20 @@ Quyết định thiết kế: `PROJECT.md` · Kế hoạch và tiến độ: `pl
 
 ## Chạy trên máy dev (lệnh cmd)
 
+**Cách nhanh, dùng hằng ngày:** mở Docker Desktop, rồi bấm đúp `start-dev.cmd` ở thư mục gốc
+repo (hoặc gõ lệnh dưới). File này bật container, API, giao diện, rồi tự mở trình duyệt.
+
+```cmd
+D:\Code\my-projects\confhub\start-dev.cmd
+```
+
+- **Tắt:** đóng 2 cửa sổ "ConfHub API" và "ConfHub FE".
+- **Sửa code BE:** đóng cửa sổ "ConfHub API" rồi chạy lại file. Sửa code FE thì web tự cập nhật.
+- **Lần đầu, hoặc khi có migration / thư viện mới:** chạy thêm `dotnet ef database update` và
+  `npm install` như phần dưới, vì file này không làm 2 việc đó.
+
+**Chạy tay từng phần:**
+
 ```cmd
 cd /d D:\Code\my-projects\confhub
 docker compose up -d
@@ -70,6 +84,7 @@ sau khi đã chạy `dotnet ef database update`. Mật khẩu chung: `Confhub@12
 | `attendee@confhub.local`  | Người tham dự      |
 | `organizer@confhub.local` | Ban tổ chức        |
 | `supplier@confhub.local`  | Nhà cung cấp       |
+| `supplier2@confhub.local` | Nhà cung cấp       |
 | `staff@confhub.local`     | Nhân viên vận hành |
 | `admin@confhub.local`     | Quản trị viên      |
 

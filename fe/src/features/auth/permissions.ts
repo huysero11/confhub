@@ -10,6 +10,7 @@ export const Permissions = {
   TicketManage: "Ticket.Manage",
   RegistrationManage: "Registration.Manage",
   ScheduleManage: "Schedule.Manage",
+  ServiceManage: "Service.Manage",
   AccountManage: "Account.Manage",
 } as const;
 

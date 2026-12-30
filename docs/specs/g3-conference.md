@@ -31,7 +31,7 @@
   - Mở / đóng đăng ký, loại vé, hội nghị công khai (UC09–UC14, G4).
   - Ràng buộc sửa / xóa khi đã có đăng ký hoặc lịch (G4, G5 bổ sung — mục 14).
   - Thiết bị sẵn có tại phòng (RoomEquipment), danh mục dịch vụ (ServiceItem), suất phục vụ trong khung nghỉ
-    (`BreakSlot.ServiceItemId`, `IsOptional`) → **G6 (T6.2)**. G3–G5 chỉ cần tên phòng + sức chứa.
+    (`BreakSlot.ServiceItemId`, `IsServiceOptional`) → **G6 (T6.2)**. G3–G5 chỉ cần tên phòng + sức chứa.
   - Slide và tóm tắt của diễn giả (`SessionSpeaker.SlideKey`, `SlideSummary`) → G8 (T8.1).
 
 ## 2. Dữ liệu

@@ -6,4 +6,5 @@ public sealed record RegisterCommand(Guid ConferenceId,
     Guid TicketTypeId,
     string DietType,
     List<string> Allergies,
-    List<Guid> SessionIds) : IRequest<RegisterResponse>;
+    List<Guid> SessionIds,
+    List<Guid> OptionalBreakIds) : IRequest<RegisterResponse>;

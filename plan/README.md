@@ -5,10 +5,10 @@
 
 ## 0. Đang ở đâu
 
-- **Vừa xong:** T3.1 (BE hội nghị, ngày, khung nghỉ, phòng, track), T3.2 (BE phiên, lời mời diễn giả, giờ rảnh), T3.3 (FE Shell A: hội nghị, ngày, khung nghỉ, phòng), T3.6 (FE BTC: phiên, track, diễn giả), T3.4 (FE diễn giả: lời mời trình bày, tự khai giờ rảnh), T4.1 (BE loại vé, mở đăng ký, xem công khai), T4.4 (BE đăng ký, quan tâm, duyệt, danh sách chờ, email), T4.3 (FE BTC: vé, mở đăng ký, duyệt), T4.2 (FE người tham dự: tìm, chi tiết, đăng ký, đăng ký của tôi), T5.1 (BE chạy xếp lịch nền, xem bản lịch, job trạng thái hội nghị), T5.5 (BE chỉnh tay, công bố, email lịch), T5.4 (BE xếp lại, `Finished` chỉ xem), T5.2 (FE trang Lịch, thẻ Lịch), T5.3 (chương trình có giờ, lịch của tôi, cache Redis), T6.1 (QT quản lý tài khoản, BE + FE)
+- **Vừa xong:** T3.1 (BE hội nghị, ngày, khung nghỉ, phòng, track), T3.2 (BE phiên, lời mời diễn giả, giờ rảnh), T3.3 (FE Shell A: hội nghị, ngày, khung nghỉ, phòng), T3.6 (FE BTC: phiên, track, diễn giả), T3.4 (FE diễn giả: lời mời trình bày, tự khai giờ rảnh), T4.1 (BE loại vé, mở đăng ký, xem công khai), T4.4 (BE đăng ký, quan tâm, duyệt, danh sách chờ, email), T4.3 (FE BTC: vé, mở đăng ký, duyệt), T4.2 (FE người tham dự: tìm, chi tiết, đăng ký, đăng ký của tôi), T5.1 (BE chạy xếp lịch nền, xem bản lịch, job trạng thái hội nghị), T5.5 (BE chỉnh tay, công bố, email lịch), T5.4 (BE xếp lại, `Finished` chỉ xem), T5.2 (FE trang Lịch, thẻ Lịch), T5.3 (chương trình có giờ, lịch của tôi, cache Redis), T6.1 (QT quản lý tài khoản, BE + FE), T6.2 (danh mục dịch vụ, suất ăn, voucher, thiết bị, BE + FE)
 - **Đang làm:** D6 slide + báo cáo nộp môn Dự án Công nghệ (bản nháp, chờ Huy duyệt)
-- **Tiếp theo:** T6.2 (danh mục dịch vụ, voucher, thiết bị)
-- **Nhánh đang mở:** không có (`task/T6.1-accounts` merge vào `main`, kèm 5 commit của `chore/doc-lai-p1`)
+- **Tiếp theo:** T6.3 (tổng hợp nhu cầu + gửi đơn cho nhà cung cấp) — chờ Claude viết đặc tả `plan/tasks/T6.3.md`
+- **Nhánh đang mở:** `task/T6.3-service-orders` (tạo từ `main` sau khi merge T6.2)
 
 ## 1. Quy trình một task
 
@@ -232,7 +232,7 @@ Task thiết kế nhóm (D7–D14) chạy trước code; code của nhóm bắt 
 | ID   | Việc                                          | Phụ thuộc  | Trạng thái |
 |------|-----------------------------------------------|------------|------------|
 | T6.1 | QT quản lý tài khoản (UC20)                   | D11, T1.2  | done       |
-| T6.2 | Danh mục dịch vụ, voucher, thiết bị (UC21–24) | T4.1, T6.1 | todo       |
+| T6.2 | Danh mục dịch vụ, voucher, thiết bị (UC21–24) | T4.1, T6.1 | done       |
 | T6.3 | Tổng hợp nhu cầu + gửi đơn (UC25–26)          | T6.2, T5.2 | todo       |
 | T6.4 | NCC xử lý đơn + tính lại (UC27–28)            | T6.3, T5.4 | todo       |
 
@@ -744,3 +744,49 @@ Chỉ chia task khi P1–P4 xong.
 - 2026-12-23 T6.1 → `done`: sau khi đổi tên email, build + nhóm test tài khoản đạt 13/13. Huy xem qua FE, cho commit; thư mục
   giống hệt `ref/T6.1`. Merge kèm 5 commit của `chore/doc-lai-p1` (có viết lại `HungarianAlgorithm`) → chạy
   `ConfHub.Scheduling.Tests` trước khi merge.
+- 2026-12-23 Huy commit T6.1 (`0f3cc1a`) + merge `--no-ff` vào `main` (`7d684d3`), đã push. Claude kiểm: `main` khớp
+  `ref/T6.1`. T6.2 → `spec`: tạo nhánh `task/T6.2-services`, viết `plan/tasks/T6.2.md`. Không có quyết định nghiệp vụ mới;
+  đổi tên `BreakServiceChangedMessage` → `BreakServiceIncludedMessage` cho đúng nghĩa. Làm BE trước, đạt rồi mới làm FE.
+- 2026-12-23 Huy duyệt T6.2; giữ suất tự chọn **không phụ thu** (giá mặt hàng là tiền BTC trả NCC, không hiện cho người tham
+  dự). T6.2 → `review`: Claude code BE — `ServiceItem`, `SessionEquipmentRequest`, `Voucher` (trong `Registration`), suất
+  trong khung nghỉ, 2 consumer cấp voucher, 4 controller, quyền `Service.Manage`, tài khoản mẫu `supplier2@confhub.local`.
+  **Chưa build**, chờ log.
+- 2026-12-23 T6.2: `t62-be-check` lần 1 lỗi CS1503 (`EnsureNotRequestedAsync` nhận sai kiểu repository) → sửa. Claude build
+  thử được ở máy ảo (SDK từ apt, DLL từ `bin`): cả solution 0 lỗi, App 373/373, bảng và SQL đúng đặc tả. Chờ Huy chạy lại.
+- 2026-12-24 T6.2 → `ui-test`: log của Huy đạt hết (build, migration `T6_2_Services` đã áp vào CSDL dev, App 373/373,
+  Infrastructure 43/43, Api 149/149). Claude làm FE: trang Dịch vụ 3 tab, thẻ Suất ăn ở form đăng ký + Đăng ký của tôi,
+  ngăn kéo Thiết bị của diễn giả, số voucher ở hộp xóa khung / ngày. FE đạt format, lint, typecheck, test 135/135, build; đã
+  xem các màn bằng dữ liệu giả ở máy tính + điện thoại, chưa chạy với API thật. `formatThousands`, `parseThousands` chuyển
+  sang `ticketTypes/priceText.ts` để dùng chung. Mục 9: 8 nhóm (1–4 BE, 5–8 FE), 87 mục, tag `ref/T6.2`.
+- 2026-12-24 T6.2: Huy thử giao diện, thấy phải vào hẳn tab Yêu cầu thiết bị mới biết có yêu cầu → thêm dòng "Cần xử lý" ở thẻ
+  hội nghị (đăng ký + yêu cầu thiết bị chờ duyệt) và số ở mục Dịch vụ của menu; `GET /api/manage/conferences` trả thêm 2 số
+  đếm, không đổi CSDL. Chuông thông báo vẫn để G9. Claude kiểm ở máy ảo: build 0 lỗi, App 373/373, FE 136/136; test Api chờ
+  Huy chạy `scratch\t62-recheck.cmd`. Mục 9 còn 8 nhóm, thành 90 mục; gắn lại tag `ref/T6.2`.
+- 2026-12-24 T6.2: `t62-recheck` đạt (build 0 cảnh báo, Api 41/41 nhóm hội nghị + dịch vụ). Huy thấy `QtyPerActiveRoom` viết tắt →
+  đổi thành `QuantityPerActiveRoom` ở mọi nơi (Domain, API, FE, mã lỗi `QuantityPerRoomRange`, ERD, đặc tả). T6.2 chưa commit
+  nên sửa thẳng migration `T6_2_Services`; CSDL dev đổi tên cột bằng `scratch\t62-rename-column.ps1`, giữ dữ liệu. Ghi quy ước
+  "không viết tắt từ" vào `CLAUDE.md`. Gắn lại tag `ref/T6.2`.
+- 2026-12-24 T6.2: `t62-rename` đạt (build, đổi tên cột, model khớp migration, Api 7/7, Infrastructure 3/3 nhóm dịch vụ). Huy yêu cầu
+  một file DBML cập nhật theo task → chuyển `Claude outputs/confhub-db.dbml` (dừng ở T5.1) sang `docs/design/confhub-db.dbml`,
+  bổ sung T6.2: 22 bảng (19 nghiệp vụ + 3 outbox), 34 khóa ngoại, khớp `ModelSnapshot`. Ghi quy ước vào `CLAUDE.md`.
+- 2026-12-24 T6.2: Huy thấy chữ "Active" thừa → `QuantityPerActiveRoom` thành `QuantityPerRoom` (tên chỉ nói mỗi phòng cần mấy
+  cái; đếm phòng đang có phiên cùng lúc là việc của phép tính nhu cầu T6.3, ghi comment ở `ServiceItem`). Chờ Huy chạy lại
+  `scratch\t62-rename.cmd`. Gắn lại tag `ref/T6.2`.
+- 2026-12-28 T6.2: `t62-rename` lần 2 đạt (`QuantityPerRoom`). Huy thấy `BreakSlot.IsOptional` dễ hiểu nhầm là khung nghỉ tự chọn →
+  `IsServiceOptional` (API trang quản lý: `isServiceOptional`); `isOptional` của suất ăn (`meals`) và của yêu cầu gắn suất giữ
+  nguyên vì đã rõ nghĩa. Rà tên cột của cả 22 bảng, đề xuất đổi thêm ở `ScheduleVersions`, `ScheduleItems`, chờ Huy chốt.
+  Gắn lại tag `ref/T6.2`; chờ chạy lại `scratch\t62-rename.cmd`.
+- 2026-12-28 Huy chốt đổi thêm 2 nhóm cột cũ cho trùng tên với code: `ScheduleVersions.W1/W2/W3` → `ConflictWeight`, `LoadWeight`,
+  `WasteWeight`; `Registrations.AllergyFlags` → `Allergies` (migration `T6_2_RenameColumns`). Giữ `LoadStdDev`,
+  `ScheduleItems.VersionId`, `DurationMs`. Đã sửa ERD, DBML, đặc tả G4–G6. Chờ Huy chạy `scratch\t62-rename.cmd`.
+- 2026-12-28 T6.2: `t62-rename` đạt trọn bộ (migration `T6_2_RenameColumns` chỉ có `RenameColumn`, model khớp, Infrastructure 43/43,
+  Api 149/149). Huy yêu cầu dùng một tên cho cả luồng → `isOptional` còn lại ở request, command, tham số, `MealResponse` và FE
+  đổi hết thành `isServiceOptional`; không đụng CSDL. Gắn lại tag `ref/T6.2`.
+- 2026-12-28 Mục 9 T6.2: mỗi nhóm thêm phần **Trên web** (tài khoản → chỗ bấm → địa chỉ → thao tác gọi lệnh nào) bên cạnh
+  mockup; ghi quy ước vào `CLAUDE.md` cho các task sau.
+- 2026-12-29 Mockup `docs/ui/g6-services.html` vẽ đủ các màn của T6.2: form đăng ký (loại vé, suất ăn, phiên quan tâm), Đăng ký
+  của tôi, Lời mời trình bày như bản đang chạy; thêm màn Hội nghị của tôi (dòng "Cần xử lý") và Ngày và khung nghỉ (hộp xóa nêu
+  số voucher). 11 màn, 29 trạng thái. Mục 9 T6.2 ghi thêm trường nào của form vào trường nào của request.
+- 2026-12-30 T6.2 → `done`: Huy xem hết BE, tạm bỏ qua FE, cho commit. Claude kiểm: BE chỉ khác `ref/T6.2` ở comment Huy thêm
+  (3 file); DBML khớp model; build 0 cảnh báo, Application 373/373, FE 136/136, lint + typecheck đạt. Thêm `start-dev.cmd` ở gốc
+  repo (bật Docker, API, giao diện bằng một lần bấm) + hướng dẫn trong `README.md`.

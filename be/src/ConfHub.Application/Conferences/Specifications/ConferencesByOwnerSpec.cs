@@ -21,6 +21,8 @@ public sealed class ConferencesByOwnerSpec : Specification<Conference, Conferenc
             0,
             0,
             0,
+            0,
+            0,
             0));
     }
 }

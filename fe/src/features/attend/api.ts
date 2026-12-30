@@ -42,6 +42,11 @@ export async function updatePreferences(conferenceId: string, request: Preferenc
   await apiClient.put(`${myRegistrationsPath}/${conferenceId}`, request);
 }
 
+// Gửi cả bộ suất tự chọn sau khi đổi (backend thay cả bộ).
+export async function updateMeals(conferenceId: string, breakIds: string[]) {
+  await apiClient.put(`${myRegistrationsPath}/${conferenceId}/meals`, { breakIds });
+}
+
 // Gửi cả bộ phiên quan tâm sau khi đổi (backend thay cả bộ).
 export async function updateInterests(conferenceId: string, sessionIds: string[]) {
   await apiClient.put(`${myRegistrationsPath}/${conferenceId}/interests`, { sessionIds });

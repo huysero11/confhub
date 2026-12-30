@@ -2,13 +2,14 @@
 // lỗi số vé vừa đổi, đã đăng ký thì chuyển trang, không nhận đăng ký, khách phải đăng nhập),
 // Đăng ký của tôi (danh sách, rỗng, menu người dùng), Chi tiết đăng ký (sửa chế độ ăn / phiên, khóa, từ chối),
 // Lịch của tôi (T5.3: theo ngày, trùng giờ, bỏ sao, chưa công bố).
-import { screen, waitFor } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import viText from "@/i18n/locales/vi.json";
 import { apiMock } from "@/test/apiMock";
 import {
   guestProgram,
+  meals,
   myRegistration,
   myRegistrationItems,
   publicConference,
@@ -64,6 +65,7 @@ describe("Form đăng ký", () => {
       dietType: "Vegetarian",
       allergies: ["Seafood"],
       sessionIds: ["session-1"],
+      optionalBreakIds: [],
     });
   });
 
@@ -373,5 +375,62 @@ describe("Lịch của tôi (T5.3)", () => {
     expect(
       screen.getByRole("button", { name: "Bỏ «Keynote: Kinh tế tuần hoàn» khỏi lịch của tôi" }),
     ).toBeDisabled();
+  });
+});
+
+describe("Suất ăn trong khung nghỉ (T6.2)", () => {
+  it("form đăng ký: suất gồm trong vé tick sẵn và khóa, chọn suất tự chọn → gửi đúng khung", async () => {
+    mockRegisterPage({ ...publicConference, meals });
+    apiMock
+      .onPost(`${conferenceApiPath}/registrations`)
+      .reply(201, { status: "Pending", waitlistPosition: null });
+    const user = userEvent.setup();
+    await renderApp(registerPath);
+
+    const included = await screen.findByRole("checkbox", { name: /Cơm trưa/ });
+    expect(included).toBeChecked();
+    expect(included).toBeDisabled();
+    await user.click(screen.getByRole("checkbox", { name: /Tea break/ }));
+    await user.click(screen.getByRole("button", { name: viText.attend.submit }));
+
+    expect(await screen.findByText(viText.attend.result.pendingTitle)).toBeInTheDocument();
+    expect(JSON.parse(apiMock.history.post.at(-1)?.data as string)).toMatchObject({
+      optionalBreakIds: ["break-2"],
+    });
+  });
+
+  it("chi tiết đăng ký: bỏ suất tự chọn → Lưu gọi cả chế độ ăn lẫn suất", async () => {
+    mockMyRegistrationPage({ ...myRegistration, meals, selectedBreakIds: ["break-2"] });
+    apiMock.onPut("/me/registrations/conf-1").reply(204);
+    apiMock.onPut("/me/registrations/conf-1/meals").reply(204);
+    const user = userEvent.setup();
+    await renderApp("/me/registrations/conf-1");
+
+    const optional = await screen.findByRole("checkbox", { name: /Tea break/ });
+    expect(optional).toBeChecked();
+    await user.click(optional);
+    const mealForm = screen.getByRole("form", { name: viText.attend.mealTitle });
+    await user.click(within(mealForm).getByRole("button", { name: viText.common.save }));
+
+    expect(await screen.findByText(viText.attend.saved)).toBeInTheDocument();
+    expect(apiMock.history.put.map((request) => request.url)).toEqual([
+      "/me/registrations/conf-1",
+      "/me/registrations/conf-1/meals",
+    ]);
+    expect(JSON.parse(apiMock.history.put[1].data as string)).toEqual({ breakIds: [] });
+  });
+
+  it("đã đóng đăng ký → suất tự chọn chỉ còn xem", async () => {
+    mockMyRegistrationPage({
+      ...myRegistration,
+      meals,
+      selectedBreakIds: ["break-2"],
+      canEdit: false,
+      canEditInterests: false,
+    });
+    await renderApp("/me/registrations/conf-1");
+
+    expect(await screen.findByRole("checkbox", { name: /Tea break/ })).toBeDisabled();
+    expect(screen.getByText(viText.attend.lockedNote)).toBeInTheDocument();
   });
 });

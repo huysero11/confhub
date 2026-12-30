@@ -62,7 +62,17 @@ export const conferenceDetail: ConferenceDetail = {
       endTime: "17:00",
       availabilityCount: 0,
       publishedSessionCount: 0,
-      breaks: [{ id: "break-1", name: "Nghỉ trưa", startTime: "11:30", endTime: "13:00" }],
+      breaks: [
+        {
+          id: "break-1",
+          name: "Nghỉ trưa",
+          startTime: "11:30",
+          endTime: "13:00",
+          serviceItemId: null,
+          isServiceOptional: false,
+          voucherCount: 0,
+        },
+      ],
     },
     {
       id: "day-2",
@@ -71,7 +81,17 @@ export const conferenceDetail: ConferenceDetail = {
       endTime: "12:00",
       availabilityCount: 2,
       publishedSessionCount: 0,
-      breaks: [{ id: "break-2", name: "Tea break sáng", startTime: "10:00", endTime: "10:15" }],
+      breaks: [
+        {
+          id: "break-2",
+          name: "Tea break sáng",
+          startTime: "10:00",
+          endTime: "10:15",
+          serviceItemId: null,
+          isServiceOptional: false,
+          voucherCount: 0,
+        },
+      ],
     },
   ],
 };
@@ -88,6 +108,8 @@ export const conferenceListItem: ConferenceListItem = {
   sessionCount: 6,
   invitedSpeakerCount: 5,
   acceptedSpeakerCount: 4,
+  pendingRegistrationCount: 0,
+  pendingEquipmentRequestCount: 0,
 };
 
 export const conferencePath = "/manage/conferences/conf-1";

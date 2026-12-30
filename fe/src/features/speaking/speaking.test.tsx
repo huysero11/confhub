@@ -8,6 +8,7 @@ import viText from "@/i18n/locales/vi.json";
 import { apiMock } from "@/test/apiMock";
 import { attendeeSession, myInvitations, undeclaredAvailability } from "@/test/conferenceFixtures";
 import { renderApp } from "@/test/renderApp";
+import { sessionEquipment } from "@/test/serviceFixtures";
 
 const availabilityApiPath = "/me/speaking/conferences/conf-1/availability";
 
@@ -210,5 +211,68 @@ describe("màn Khai giờ rảnh", () => {
       screen.getByRole("button", { name: viText.speaking.availability.backToInvitations }),
     );
     await waitFor(() => expect(memoryRouter.state.location.pathname).toBe("/me/speaking"));
+  });
+});
+
+describe("ngăn kéo Thiết bị (T6.2)", () => {
+  // Phiên đã nhận lời trong dữ liệu mẫu
+  const acceptedSessionId = myInvitations
+    .flatMap((conference) => conference.sessions)
+    .find((invitation) => invitation.myStatus === "Accepted")?.sessionId;
+  const equipmentApiPath = `/me/speaking/sessions/${acceptedSessionId}/equipment`;
+
+  async function openEquipment(user: ReturnType<typeof userEvent.setup>) {
+    mockSignedIn();
+    apiMock.onGet(equipmentApiPath).reply(200, sessionEquipment);
+    await renderApp("/me/speaking");
+    await user.click(await screen.findByRole("button", { name: viText.speaking.equipment.open }));
+    const drawer = await screen.findByRole("dialog");
+    await within(drawer).findByText("Micro × 1");
+
+    return within(drawer);
+  }
+
+  it("hiện mức chuẩn, xin thêm món chưa xin", async () => {
+    const user = userEvent.setup();
+    const drawer = await openEquipment(user);
+    apiMock.onPost(equipmentApiPath).reply(201, { id: "request-new" });
+
+    expect(
+      drawer.getByText("Phòng nào cũng có: 2 Micro. Chỉ xin những gì cần thêm."),
+    ).toBeInTheDocument();
+    await user.click(drawer.getByRole("combobox"));
+    // Micro đã xin nên không còn trong ô chọn
+    expect(
+      screen.queryByText("Micro", { selector: ".ant-select-item-option-content" }),
+    ).not.toBeInTheDocument();
+    await user.click(
+      await screen.findByText("Bảng viết", { selector: ".ant-select-item-option-content" }),
+    );
+    await user.click(drawer.getByRole("button", { name: viText.speaking.equipment.send }));
+
+    expect(await screen.findByText(viText.speaking.equipment.sent)).toBeInTheDocument();
+    expect(JSON.parse(apiMock.history.post.at(-1)?.data as string)).toEqual({
+      serviceItemId: "item-board",
+      quantity: 1,
+    });
+  });
+
+  it("sửa số lượng rồi rút yêu cầu đang chờ", async () => {
+    const user = userEvent.setup();
+    const drawer = await openEquipment(user);
+    apiMock.onPut(`${equipmentApiPath}/request-1`).reply(204);
+    apiMock.onDelete(`${equipmentApiPath}/request-1`).reply(204);
+
+    await user.click(drawer.getByRole("button", { name: viText.common.edit }));
+    const quantity = drawer.getAllByRole("spinbutton")[0];
+    await user.clear(quantity);
+    await user.type(quantity, "3");
+    await user.click(drawer.getByRole("button", { name: viText.common.save }));
+    expect(await screen.findByText(viText.speaking.equipment.saved)).toBeInTheDocument();
+    expect(JSON.parse(apiMock.history.put.at(-1)?.data as string)).toEqual({ quantity: 3 });
+
+    await user.click(drawer.getByRole("button", { name: viText.speaking.equipment.withdraw }));
+    await confirmPopover(user, 'Rút yêu cầu "Micro"?');
+    await waitFor(() => expect(apiMock.history.delete).toHaveLength(1));
   });
 });

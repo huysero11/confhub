@@ -60,7 +60,7 @@ Kiểu dữ liệu: **Guid** (khóa), **chuỗi**, **số nguyên**, **số th�
 
 ## 2. Hội nghị, phòng, dịch vụ (P1 — 4 bảng · P2 — 1 bảng)
 
-> D8 (2026-11-05): RoomEquipment, ServiceItem và 2 cột dịch vụ của BreakSlot (`ServiceItemId`, `IsOptional`) dời sang **G6 (T6.2)** — G3–G5 chỉ cần tên phòng + sức chứa. Chi tiết G3: `docs/specs/g3-conference.md`.
+> D8 (2026-11-05): RoomEquipment, ServiceItem và 2 cột dịch vụ của BreakSlot (`ServiceItemId`, `IsServiceOptional`) dời sang **G6 (T6.2)** — G3–G5 chỉ cần tên phòng + sức chứa. Chi tiết G3: `docs/specs/g3-conference.md`.
 >
 > D11 (2026-12-22): **bỏ RoomEquipment** — số thiết bị có sẵn khai chung cho cả hội nghị ở `ServiceItem.AvailableQuantity`; tên mặt hàng song ngữ. Chi tiết G6: `docs/specs/g6-services.md`.
 
@@ -88,7 +88,7 @@ Kiểu dữ liệu: **Guid** (khóa), **chuỗi**, **số nguyên**, **số th�
 | Name | chuỗi | vd "Nghỉ trưa", "Tea break chiều" |
 | StartTime, EndTime | giờ | Không xếp phiên vào khoảng này |
 | ServiceItemId | FK, null | (G6) Suất phục vụ trong khung; null = nghỉ không kèm dịch vụ |
-| IsOptional | logic | (G6) `false`: suất gồm trong vé, tự tạo voucher. `true`: người tham dự tự chọn (UC22) |
+| IsServiceOptional | logic | (G6) `false`: suất gồm trong vé, tự tạo voucher. `true`: người tham dự tự chọn (UC22) |
 
 **Room**
 | Cột | Kiểu | Mô tả |
@@ -104,7 +104,7 @@ Kiểu dữ liệu: **Guid** (khóa), **chuỗi**, **số nguyên**, **số th�
 | Name_Vi/En | chuỗi | vd "Suất ăn trưa" / "Lunch" — cả hai bắt buộc (BR17, D11) |
 | Kind | enum | `Consumable` (tính theo người) · `Rental` (tính theo số phòng chạy đồng thời) |
 | UnitPrice | tiền | Đơn giá dự toán |
-| QtyPerActiveRoom | số nguyên, null | Chỉ hàng thuê: mỗi phòng đang có phiên cần bao nhiêu (vd micro = 2) |
+| QuantityPerRoom | số nguyên, null | Chỉ hàng thuê: mỗi phòng đang có phiên cần bao nhiêu (vd micro = 2) |
 | AvailableQuantity | số nguyên, null | Chỉ hàng thuê: tổng số đã có sẵn, các phòng dùng chung → trừ đi khi tính số cần thuê (D11) |
 | SupplierId | FK → User | Nhà cung cấp mặt hàng này → dùng để tách đơn theo NCC |
 
@@ -154,7 +154,7 @@ Kiểu dữ liệu: **Guid** (khóa), **chuỗi**, **số nguyên**, **số th�
 | Number | số nguyên | Số thứ tự bản trong hội nghị (Bản 1, 2…); unique (ConferenceId, Number) (D10) |
 | BaseVersionId | FK → ScheduleVersion, null | Khác null = lần **xếp lại**: bản gốc để phạt xáo trộn |
 | Method | enum | `LocalSearch` (M3) · `Restart` (M3R) · `Annealing` (M4) · `Reschedule` (D10) |
-| W1, W2, W3 | số thực | Trọng số dùng cho lần chạy này (phục vụ phân tích độ nhạy) |
+| ConflictWeight, LoadWeight, WasteWeight | số thực | Trọng số w1 (xung đột), w2 (cân bằng tải), w3 (lãng phí chỗ) dùng cho lần chạy này (phục vụ phân tích độ nhạy) |
 | Status | enum | `Running` · `Failed` · `Draft` · `Published` · `Superseded`. Mỗi hội nghị tối đa 1 bản `Published` và 1 bản `Running` (unique có lọc) |
 | PublishedAt | thời điểm, null | Lúc công bố (D10) |
 | DurationMs | số nguyên | Thời gian chạy thuật toán |
@@ -196,7 +196,7 @@ Kiểu dữ liệu: **Guid** (khóa), **chuỗi**, **số nguyên**, **số th�
 | ConferenceId, UserId, TicketTypeId | FK | Unique (ConferenceId, UserId) |
 | Status | enum | `Pending` · `Approved` · `Rejected` · `Waitlisted` · `Cancelled`. Thứ tự chờ theo CreatedAt (từng loại vé). `Pending` cũng giữ chỗ (D9) |
 | DietType | enum | `Regular` (mặn) · `Vegetarian` (chay) |
-| AllergyFlags | số nguyên | Dị ứng dạng cờ bit: 1 hải sản, 2 đậu phộng, 4 sữa, 8 gluten |
+| Allergies | số nguyên | Dị ứng dạng cờ bit: 1 hải sản, 2 đậu phộng, 4 sữa, 8 gluten |
 | TicketCode | chuỗi, null | Chuỗi trên QR vé; sinh khi được duyệt, unique khi khác null (D9) |
 | CheckedInAt | thời điểm, null | Check-in cổng; null = chưa đến. Tạo ở G7 (T7.2) |
 
@@ -214,7 +214,7 @@ Kiểu dữ liệu: **Guid** (khóa), **chuỗi**, **số nguyên**, **số th�
 
 ## 6. Dịch vụ đi kèm (P2 — 4 bảng)
 
-> D11 (2026-12-22): đơn có `Number`, `SentAt`, `Revision`, trạng thái `Rejected` + `RejectReason`; dòng đơn có `ExtraQuantity`, `DeliveredAt`, thay `Variant` bằng `DietType` + `AllergyFlags`. `Voucher.RedeemedAt` tạo ở G7. Chi tiết G6: `docs/specs/g6-services.md`.
+> D11 (2026-12-22): đơn có `Number`, `SentAt`, `Revision`, trạng thái `Rejected` + `RejectReason`; dòng đơn có `ExtraQuantity`, `DeliveredAt`, thay `Variant` bằng `DietType` + `Allergies`. `Voucher.RedeemedAt` tạo ở G7. Chi tiết G6: `docs/specs/g6-services.md`.
 
 **SessionEquipmentRequest** — diễn giả yêu cầu thiết bị
 | Cột | Kiểu | Mô tả |
@@ -247,7 +247,7 @@ Kiểu dữ liệu: **Guid** (khóa), **chuỗi**, **số nguyên**, **số th�
 | OrderId, ServiceItemId | FK | |
 | ConferenceDayId | FK | Ngày sử dụng |
 | BreakSlotId | FK, null | Với suất ăn: khung nghỉ nào |
-| DietType, AllergyFlags | enum null, số nguyên | Biến thể suất ăn (cùng kiểu với Registration): chay, mặn không hải sản… (D11, thay `Variant`) |
+| DietType, Allergies | enum null, số nguyên | Biến thể suất ăn (cùng kiểu với Registration): chay, mặn không hải sản… (D11, thay `Variant`) |
 | Quantity | số nguyên | Số lượng tổng hợp tự động |
 | ExtraQuantity | số nguyên | Số dự phòng BTC nhập; số đặt = Quantity + ExtraQuantity (D11) |
 | PreviousQuantity | số nguyên, null | Số lượng trước lần tính lại → hiện "3 → 2" cho NCC |
@@ -297,7 +297,7 @@ Kiểu dữ liệu: **Guid** (khóa), **chuỗi**, **số nguyên**, **số th�
 |---|---|---|
 | Notification | UserId, Title, Body, ReadAt | Thông báo trong app (UC43). ReadAt null = chưa đọc |
 | SystemSetting | Key, Value | Tham số QT cấu hình (UC46), vd trọng số mặc định |
-| EquipmentHandover | RoomId, ServiceItemId, ExpectedQty, ActualQty, StaffId | Bàn giao thiết bị vào phòng (UC47). Lệch số → cảnh báo BTC |
+| EquipmentHandover | RoomId, ServiceItemId, ExpectedQuantity, ActualQuantity, StaffId | Bàn giao thiết bị vào phòng (UC47). Lệch số → cảnh báo BTC |
 
 ## 9. Mở rộng (P5 — 6 bảng)
 

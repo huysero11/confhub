@@ -1,5 +1,6 @@
-// types.ts — kiểu dữ liệu gửi / nhận của API diễn giả tự phản hồi lời mời (UC06) và tự khai giờ
-// rảnh (UC07). Giờ rảnh dùng lại kiểu của features/speakers (cùng dạng với khi BTC sửa thay).
+// types.ts — kiểu dữ liệu gửi / nhận của API diễn giả tự phản hồi lời mời (UC06), xin thiết bị (UC23) và tự khai
+// giờ rảnh (UC07). Giờ rảnh dùng lại kiểu của features/speakers (cùng dạng với khi BTC sửa thay).
+import type { EquipmentRequestStatus } from "@/features/services/types";
 import type { InvitationStatus } from "@/features/sessions/types";
 
 // ---------- LỜI MỜI CỦA TÔI ----------
@@ -59,4 +60,33 @@ export type RespondInvitationResult = {
   invitationStatus: InvitationStatus;
   // false → giao diện nhắc khai giờ rảnh sau khi nhận lời (UC06 bước 5).
   availabilityDeclared: boolean;
+};
+
+// ---------- THIẾT BỊ CỦA PHIÊN (UC23) ----------
+
+// quantityPerRoom: số phòng nào cũng có sẵn, không cần xin.
+export type EquipmentOption = {
+  id: string;
+  nameVi: string;
+  nameEn: string;
+  quantityPerRoom: number;
+};
+
+export type MyEquipmentRequest = {
+  id: string;
+  serviceItemId: string;
+  quantity: number;
+  status: EquipmentRequestStatus;
+};
+
+export type SessionEquipment = {
+  // false: hội nghị đã kết thúc, chỉ còn xem.
+  canEdit: boolean;
+  items: EquipmentOption[];
+  requests: MyEquipmentRequest[];
+};
+
+export type NewEquipmentRequest = {
+  serviceItemId: string;
+  quantity: number;
 };

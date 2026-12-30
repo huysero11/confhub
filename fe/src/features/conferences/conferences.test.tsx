@@ -112,6 +112,37 @@ describe("hội nghị của tôi", () => {
     await waitFor(() => expect(memoryRouter.state.location.pathname).toBe(conferencePath));
   });
 
+  it("có việc chờ duyệt → thẻ hiện dòng Cần xử lý, bấm sang thẳng tab yêu cầu thiết bị", async () => {
+    apiMock.onPost("/auth/refresh").reply(200, organizerSession);
+    apiMock.onGet("/manage/conferences").reply(200, [
+      {
+        ...conferenceListItem,
+        status: "RegistrationOpen",
+        pendingRegistrationCount: 2,
+        pendingEquipmentRequestCount: 1,
+      },
+      // Đã kết thúc thì không duyệt được nữa → không nhắc
+      {
+        ...conferenceListItem,
+        id: "conf-2",
+        nameVi: "Hội nghị cũ",
+        status: "Finished",
+        pendingEquipmentRequestCount: 5,
+      },
+    ]);
+    await renderApp("/manage/conferences");
+
+    expect(await screen.findByRole("link", { name: "2 đăng ký chờ duyệt" })).toHaveAttribute(
+      "href",
+      `${conferencePath}/registrations`,
+    );
+    expect(screen.getByRole("link", { name: "1 yêu cầu thiết bị" })).toHaveAttribute(
+      "href",
+      `${conferencePath}/services?tab=requests`,
+    );
+    expect(screen.queryByText("5 yêu cầu thiết bị")).toBeNull();
+  });
+
   it("chưa có hội nghị → màn trống có nút tạo", async () => {
     apiMock.onPost("/auth/refresh").reply(200, organizerSession);
     apiMock.onGet("/manage/conferences").reply(200, []);

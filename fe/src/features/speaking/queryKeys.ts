@@ -3,6 +3,7 @@
 export const speakingKeys = {
   all: ["speaking"] as const,
   invitations: ["speaking", "invitations"] as const,
+  equipment: (sessionId: string) => ["speaking", "sessions", sessionId, "equipment"] as const,
   availability: (conferenceId: string) =>
     ["speaking", "conferences", conferenceId, "availability"] as const,
 };

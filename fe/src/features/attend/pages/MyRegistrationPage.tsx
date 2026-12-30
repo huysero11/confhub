@@ -1,5 +1,5 @@
 // MyRegistrationPage.tsx — Chi tiết đăng ký của tôi (cần đăng nhập — UC12, UC13, UC18), hai tab theo route:
-// - /me/registrations/:conferenceId — trạng thái, loại vé, thời gian; sửa chế độ ăn khi còn nhận đăng ký (canEdit —
+// - /me/registrations/:conferenceId — trạng thái, loại vé, thời gian; sửa suất ăn khi còn nhận đăng ký (canEdit —
 //   BR54), sửa phiên quan tâm khi còn nhận đăng ký hoặc đã công bố lịch (canEditInterests — BR55, BR76).
 // - /me/registrations/:conferenceId/agenda — Lịch của tôi (MyAgendaTab).
 import { useState } from "react";
@@ -32,8 +32,8 @@ import { InterestPicker } from "../components/InterestPicker";
 import { MealFields } from "../components/MealFields";
 import { MyAgendaTab } from "../components/MyAgendaTab";
 import { useMyRegistration } from "../hooks/useMyRegistrations";
-import { useUpdateInterests, useUpdatePreferences } from "../hooks/useRegistrationMutations";
-import type { MyRegistration, PreferencesRequest } from "../types";
+import { useUpdateInterests, useUpdateMealChoices } from "../hooks/useRegistrationMutations";
+import type { MealChoices, MyRegistration } from "../types";
 
 type MyRegistrationTab = "registration" | "agenda";
 
@@ -109,10 +109,10 @@ export function MyRegistrationPage({ activeTab = "registration" }: MyRegistratio
         />
       </Card>
 
-      {/* Chế độ ăn, phiên quan tâm (vẽ lại theo dữ liệu mới sau mỗi lần lưu) */}
+      {/* Suất ăn, phiên quan tâm (vẽ lại theo dữ liệu mới sau mỗi lần lưu) */}
       {!isRejected && (
-        <PreferencesCard
-          key={`${registration.dietType}-${registration.allergies.join(",")}`}
+        <MealCard
+          key={`${registration.dietType}-${registration.allergies.join(",")}-${registration.selectedBreakIds.join(",")}`}
           registration={registration}
         />
       )}
@@ -172,23 +172,27 @@ export function MyRegistrationPage({ activeTab = "registration" }: MyRegistratio
   );
 }
 
-// ---------- CHẾ ĐỘ ĂN ----------
+// ---------- SUẤT ĂN ----------
 
 type RegistrationCardProps = {
   registration: MyRegistration;
 };
 
-// Helper của MyRegistrationPage (cùng file): thẻ sửa chế độ ăn, nút Lưu chỉ bật khi đã đổi.
-function PreferencesCard({ registration }: RegistrationCardProps) {
+// Helper của MyRegistrationPage (cùng file): thẻ sửa chế độ ăn và suất tự chọn, nút Lưu chỉ bật khi đã đổi.
+function MealCard({ registration }: RegistrationCardProps) {
   const { t } = useTranslation();
   const { message } = App.useApp();
-  const [form] = Form.useForm<PreferencesRequest>();
+  const [form] = Form.useForm<MealChoices>();
   const [isChanged, setIsChanged] = useState(false);
-  const updatePreferences = useUpdatePreferences(registration.conferenceId);
+  const updateMealChoices = useUpdateMealChoices(registration.conferenceId);
 
-  function submit(fields: PreferencesRequest) {
-    updatePreferences.mutate(
-      { dietType: fields.dietType, allergies: fields.allergies },
+  function submit(fields: MealChoices) {
+    updateMealChoices.mutate(
+      {
+        dietType: fields.dietType,
+        allergies: fields.allergies,
+        optionalBreakIds: fields.optionalBreakIds,
+      },
       {
         onSuccess: () => void message.success(t("attend.saved")),
         onError: (failure) => void message.error(getErrorMessage(t, failure)),
@@ -202,18 +206,22 @@ function PreferencesCard({ registration }: RegistrationCardProps) {
         form={form}
         aria-label={t("attend.mealTitle")}
         layout="vertical"
-        initialValues={{ dietType: registration.dietType, allergies: registration.allergies }}
+        initialValues={{
+          dietType: registration.dietType,
+          allergies: registration.allergies,
+          optionalBreakIds: registration.selectedBreakIds,
+        }}
         onValuesChange={() => setIsChanged(true)}
         onFinish={submit}
-        disabled={!registration.canEdit || updatePreferences.isPending}
+        disabled={!registration.canEdit || updateMealChoices.isPending}
       >
-        <MealFields disabled={!registration.canEdit} />
+        <MealFields meals={registration.meals} disabled={!registration.canEdit} />
         {registration.canEdit && (
           <Button
             type="primary"
             htmlType="submit"
             disabled={!isChanged}
-            loading={updatePreferences.isPending}
+            loading={updateMealChoices.isPending}
           >
             {t("common.save")}
           </Button>

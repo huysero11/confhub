@@ -57,6 +57,20 @@ export type PublicMyRegistration = {
   waitlistPosition: number | null;
 };
 
+// Một suất ăn phục vụ trong khung nghỉ (không có giá: đó là tiền ban tổ chức trả nhà cung cấp).
+export type PublicMeal = {
+  breakId: string;
+  date: string;
+  breakName: string;
+  // "11:30:00"
+  startTime: string;
+  endTime: string;
+  nameVi: string;
+  nameEn: string;
+  // true: người tham dự tự chọn; false: gồm trong vé.
+  isServiceOptional: boolean;
+};
+
 export type PublicConferenceDetail = {
   id: string;
   nameVi: string;
@@ -69,6 +83,7 @@ export type PublicConferenceDetail = {
   requireApproval: boolean;
   days: PublicConferenceDay[];
   ticketTypes: PublicTicketType[];
+  meals: PublicMeal[];
   myRegistration: PublicMyRegistration | null;
 };
 

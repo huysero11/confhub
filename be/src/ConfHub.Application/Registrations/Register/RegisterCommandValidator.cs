@@ -10,5 +10,6 @@ public sealed class RegisterCommandValidator : AbstractValidator<RegisterCommand
         RuleFor(command => command.DietType).DietTypeName();
         RuleFor(command => command.Allergies).AllergyNames();
         RuleFor(command => command.SessionIds).SessionIdList();
+        RuleFor(command => command.OptionalBreakIds).BreakIdList();
     }
 }

@@ -77,7 +77,7 @@ package "Hội nghị, phòng, dịch vụ" {
     * Name : nvarchar
     * StartTime, EndTime : time
     ServiceItemId : uniqueidentifier <<FK>>
-    * IsOptional : bit
+    * IsServiceOptional : bit
   }
   entity Room {
     * Id : uniqueidentifier <<PK>>
@@ -94,7 +94,7 @@ package "Hội nghị, phòng, dịch vụ" {
     * Name_En : nvarchar
     * Kind : nvarchar
     * UnitPrice : decimal
-    QtyPerActiveRoom : int
+    QuantityPerRoom : int
     AvailableQuantity : int
     * SupplierId : uniqueidentifier <<FK>>
   }
@@ -147,7 +147,9 @@ package "Xếp lịch" {
     * Number : int
     BaseVersionId : uniqueidentifier <<FK>>
     * Method : nvarchar
-    * W1, W2, W3 : float
+    * ConflictWeight : float
+    * LoadWeight : float
+    * WasteWeight : float
     * Status : nvarchar
     PublishedAt : datetime2
     DurationMs : int
@@ -189,7 +191,7 @@ package "Đăng ký, check-in" {
     * TicketTypeId : uniqueidentifier <<FK>>
     * Status : nvarchar
     * DietType : nvarchar
-    * AllergyFlags : int
+    * Allergies : int
     TicketCode : nvarchar <<UQ>>
     CheckedInAt : datetime2
   }
@@ -243,7 +245,7 @@ package "Dịch vụ đi kèm" {
     * ConferenceDayId : uniqueidentifier <<FK>>
     BreakSlotId : uniqueidentifier <<FK>>
     DietType : nvarchar
-    * AllergyFlags : int
+    * Allergies : int
     * Quantity : int
     * ExtraQuantity : int
     PreviousQuantity : int

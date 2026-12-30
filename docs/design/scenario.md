@@ -16,7 +16,7 @@
 **B3. Lan khai danh mục dịch vụ** — UC21 *(bảng dùng từ P1 vì bước 4 cần)*
 - ✎ `ServiceItem`:
 
-| Name | Kind | UnitPrice | QtyPerActiveRoom | Supplier |
+| Name | Kind | UnitPrice | QuantityPerRoom | Supplier |
 |---|---|---|---|---|
 | Suất ăn trưa | Consumable | 85.000 | – | chị Mai (nhà hàng) |
 | Trà bánh | Consumable | 30.000 | – | chị Mai |
@@ -28,7 +28,7 @@
 - ✎ `ServiceItem`.AvailableQuantity: Máy chiếu = 2 (P101, P102 đã có) · Micro = 0
 
 **B5. Lan khai khung nghỉ** — UC03
-- ✎ `BreakSlot`: Ngày 1 "Nghỉ trưa" 11:30–13:00 → Suất ăn trưa, IsOptional = false (gồm trong vé) · Ngày 1 "Tea break" 15:00–15:15 → Trà bánh, IsOptional = true (ai muốn thì chọn)
+- ✎ `BreakSlot`: Ngày 1 "Nghỉ trưa" 11:30–13:00 → Suất ăn trưa, IsServiceOptional = false (gồm trong vé) · Ngày 1 "Tea break" 15:00–15:15 → Trà bánh, IsServiceOptional = true (ai muốn thì chọn)
 
 **B6. Lan tạo track, phiên, mời diễn giả** — UC08, UC05
 - ✎ `Track`: Công nghệ · Kinh tế · Khởi nghiệp
@@ -46,9 +46,9 @@
 
 **B9. Anh Minh xem hội nghị, đăng ký** — UC10, UC11, UC12, UC13, UC22
 - 👁 `Conference`, `Session`, `Track`
-- ✎ `Registration` (Minh, Vé thường, `Pending`, DietType = Vegetarian, AllergyFlags = 0, TicketCode = "K7Q2…")
+- ✎ `Registration` (Minh, Vé thường, `Pending`, DietType = Vegetarian, Allergies = 0, TicketCode = "K7Q2…")
 - ✎ `SessionInterest`: (Minh, A) · (Minh, C) — Minh tick 2 phiên quan tâm
-- Minh tick thêm tea break (IsOptional = true) → ✎ `Voucher` (Minh, Tea break N1) ngay lúc chọn; voucher chỉ quét được khi đăng ký `Approved`
+- Minh tick thêm tea break (IsServiceOptional = true) → ✎ `Voucher` (Minh, Tea break N1) ngay lúc chọn; voucher chỉ quét được khi đăng ký `Approved`
 
 **B10. Lan duyệt đăng ký** — UC14
 - ✎ `Registration`: Status → `Approved`
@@ -76,7 +76,7 @@
 - ✎ `SessionEquipmentRequest` (A, Loa, 1, `Pending` → `Approved`)
 
 **B15. Lan bấm "Tổng hợp nhu cầu", gửi đơn** — UC25, UC26
-- **Suất ăn** (hàng tiêu hao = phép cộng): 👁 `Voucher` của khung Nghỉ trưa N1 + `Registration` (DietType, AllergyFlags) → 234 mặn · 12 mặn không hải sản · 41 chay
+- **Suất ăn** (hàng tiêu hao = phép cộng): 👁 `Voucher` của khung Nghỉ trưa N1 + `Registration` (DietType, Allergies) → 234 mặn · 12 mặn không hải sản · 41 chay
 - **Thiết bị** (hàng thuê = đỉnh đồng thời): 👁 `ScheduleItem` → ngày 1 có tối đa **3 phòng chạy song song**
   - Máy chiếu: 3 phòng × 1 − sẵn có 2 (`AvailableQuantity`) = **thuê 1**
   - Micro: 3 phòng × 2 − 0 = **thuê 6**

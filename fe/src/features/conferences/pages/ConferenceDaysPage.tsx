@@ -43,7 +43,7 @@ export function ConferenceDaysPage() {
 
   // ---------- XÓA ----------
 
-  // Hỏi xác nhận, nêu số khung nghỉ và khoảng giờ rảnh bị xóa theo (BR25).
+  // Hỏi xác nhận, nêu số khung nghỉ, voucher và khoảng giờ rảnh bị xóa theo (BR25, BR94).
   function confirmDeleteDay(day: ConferenceDay, dayNumber: number) {
     modal.confirm({
       title: t("days.deleteDayTitle", {
@@ -70,6 +70,15 @@ export function ConferenceDaysPage() {
 
     if (day.breaks.length > 0) {
       parts.push(t("days.deleteDayBreaks", { count: day.breaks.length }));
+    }
+
+    let voucherCount = 0;
+    for (const breakSlot of day.breaks) {
+      voucherCount += breakSlot.voucherCount;
+    }
+
+    if (voucherCount > 0) {
+      parts.push(t("days.deleteDayVouchers", { count: voucherCount }));
     }
 
     if (day.availabilityCount > 0) {

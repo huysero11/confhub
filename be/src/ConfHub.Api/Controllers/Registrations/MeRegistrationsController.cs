@@ -4,6 +4,7 @@ using ConfHub.Application.Registrations.GetMyAgenda;
 using ConfHub.Application.Registrations.GetMyRegistration;
 using ConfHub.Application.Registrations.GetMyRegistrations;
 using ConfHub.Application.Registrations.UpdateMyInterests;
+using ConfHub.Application.Registrations.UpdateMyMeals;
 using ConfHub.Application.Registrations.UpdateMyPreferences;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -50,6 +51,17 @@ public sealed class MeRegistrationsController(ISender sender) : ControllerBase
     {
         var command = new UpdateMyPreferencesCommand(conferenceId, request.DietType, request.Allergies ?? []);
         await sender.Send(command, cancellationToken);
+        return NoContent();
+    }
+
+    [HttpPut("{conferenceId:guid}/meals")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public async Task<IActionResult> UpdateMyMeals(
+        Guid conferenceId,
+        MealsRequest request,
+        CancellationToken cancellationToken)
+    {
+        await sender.Send(new UpdateMyMealsCommand(conferenceId, request.BreakIds), cancellationToken);
         return NoContent();
     }
 

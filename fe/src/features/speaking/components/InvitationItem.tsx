@@ -1,7 +1,8 @@
 // InvitationItem.tsx — một dòng lời mời trong thẻ hội nghị: vạch màu track, tiêu đề, thời lượng +
 // track, ngày giờ phòng (khi đã công bố — BR85), người cùng trình bày; bên phải nút / nhãn theo trạng thái
-// của tôi (UC06, BR34).
+// của tôi (UC06, BR34). Đã nhận lời thì có nút Thiết bị mở EquipmentDrawer (UC23).
 // Từ chối và rút lui hỏi xác nhận: đã từ chối thì không tự nhận lại được, phải chờ BTC mời lại.
+import { useState } from "react";
 import { Button, Flex, Popconfirm, Space, Typography, theme } from "antd";
 import { ClockCircleOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
@@ -10,6 +11,7 @@ import { getSessionTitle, getTrackName } from "@/features/sessions/sessionText";
 import { getTrackColorByIndex } from "@/features/sessions/trackColors";
 import { InvitationStatusTag } from "@/features/speakers/components/InvitationStatusTag";
 import type { InvitationResponse, MyInvitation } from "../types";
+import { EquipmentDrawer } from "./EquipmentDrawer";
 
 type InvitationItemProps = {
   invitation: MyInvitation;
@@ -20,6 +22,7 @@ type InvitationItemProps = {
 export function InvitationItem({ invitation, isResponding, onRespond }: InvitationItemProps) {
   const { t, i18n } = useTranslation();
   const { token } = theme.useToken();
+  const [isEquipmentOpen, setIsEquipmentOpen] = useState(false);
 
   // Dòng phụ: "60 phút · Công nghệ" (phiên không có track thì chỉ thời lượng)
   const metaParts = [t("speaking.minutes", { minutes: invitation.durationMinutes })];
@@ -52,9 +55,12 @@ export function InvitationItem({ invitation, isResponding, onRespond }: Invitati
         paddingInlineStart: token.paddingSM,
       }}
     >
-      {/* Tiêu đề, thời lượng + track, người cùng trình bày */}
+      {/* Tiêu đề (kèm nhãn đã nhận lời), thời lượng + track, người cùng trình bày */}
       <Flex vertical gap="small">
-        <Typography.Text strong>{getSessionTitle(invitation, i18n.language)}</Typography.Text>
+        <Flex align="center" gap="small" wrap>
+          <Typography.Text strong>{getSessionTitle(invitation, i18n.language)}</Typography.Text>
+          {invitation.myStatus === "Accepted" && <InvitationStatusTag status="Accepted" />}
+        </Flex>
         <Typography.Text type="secondary">{metaParts.join(" · ")}</Typography.Text>
         {placementText && (
           <Typography.Text>
@@ -101,7 +107,9 @@ export function InvitationItem({ invitation, isResponding, onRespond }: Invitati
 
       {invitation.myStatus === "Accepted" && (
         <Space>
-          <InvitationStatusTag status="Accepted" />
+          <Button size="small" onClick={() => setIsEquipmentOpen(true)}>
+            {t("speaking.equipment.open")}
+          </Button>
           <Popconfirm
             title={t("speaking.withdrawConfirm")}
             description={t("speaking.reinviteNeeded")}
@@ -122,6 +130,11 @@ export function InvitationItem({ invitation, isResponding, onRespond }: Invitati
           <InvitationStatusTag status="Declined" />
           <Typography.Text type="secondary">{t("speaking.declinedHint")}</Typography.Text>
         </Flex>
+      )}
+
+      {/* Ngăn kéo thiết bị của phiên */}
+      {isEquipmentOpen && (
+        <EquipmentDrawer invitation={invitation} onClose={() => setIsEquipmentOpen(false)} />
       )}
     </Flex>
   );
